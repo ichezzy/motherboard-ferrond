@@ -144,6 +144,34 @@ Every character has a **workbench**: the **Crafting** bar at the top of the inve
 The compendium has every product: devices, armor parts and blueprints as loot with their own
 inventory sections, consumables as Daggerheart consumables, augments as before.
 
+**Take apart and study** (workbench, *Take apart*): an augment, device or armor part gives all its
+parts back. A piece from Rare on can be **studied** instead – a Knowledge roll against the
+Difficulty + 5 (Rare 20 · Very Rare 23 · Legendary 26). The piece is taken apart either way;
+Critical and Success give the blueprint, Fear breaks one Component (the GM picks it on the chat
+card, the other parts come back then). The study roll comes from the downtime move
+**Study a Blueprint**, which the module adds to Daggerheart's rest window and to the custom moves of
+*Daggerheart: Quick Actions* (setting), or the GM allows one by hand.
+
+### Having something built (Scrap Shack)
+
+The GM gives the open shop a **workshop**: **Scraphead** (the body: metal, mechanics, current),
+**Patcher** (the Aether: everything with Crystal or Silver in its recipe) or **both**. The shop
+window's tab **Commission** lists what this workshop builds:
+
+- No roll, no countdown. The wage is the most valuable part × the stage factor
+  (Magnetzug: Relay 8 Chunks × 2 = 16 Chunks), in that part's currency; consumables per piece.
+- Parts come from the inventory; missing ones are bought from the shop's stock at their worth.
+- From Rare on without the blueprint, and from Very Rare on always (a favour), the GM is asked.
+  Whoever had a Rare or better piece built gets its blueprint.
+- The chat says what was built, the price and how long it takes.
+
+### Armor parts
+
+Daggerheart's armor sheet gets a tab **Armor Part** with one slot. The owner builds a part in
+(Prallblech, Hitzefutter) or takes it out again; the swap is posted in the chat. Installed, the part
+is an armor feature with an action that works once per long rest (Prallblech pays a Stress);
+Daggerheart's rest refreshes it.
+
 ### Tech damage
 
 Ferrond knows only physical and tech damage. The module names Daggerheart's magic damage **Tech**
@@ -154,11 +182,14 @@ Ferrond knows only physical and tech damage. The module names Daggerheart's magi
 - **Bits, Bytes and Chunks** – on by default. Off keeps whatever currency is set.
 - **Edit loot table** – dice per player for every row and column.
 - **Tech instead of Magic damage** – on by default.
+- **Downtime move "Study a Blueprint"** – on by default; adds the move to both rest windows.
 
 For macros: `game.modules.get("motherboard-ferrond").api` has `openScrapReward()`,
 `openShopManager()`, `openShopWindow()`,
 `makeIkonis(weapon)`, `installAugment(weapon, item)`, `removeAugment(weapon, key)`, `addAugmentItem(actor, key)`,
-`openWorkbench(actor)`, `setRollReady(actor, true)` and `addProduct(actor, key, count)`.
+`openWorkbench(actor)`, `setRollReady(actor, true, "project" | "study")`, `addProduct(actor, key, count)`,
+`commission(actor, key, pieces)`, `disassemble(actor, item)`, `studyPiece(actor, item)`,
+`installArmorPart(armor, item)` and `removeArmorPart(armor)`.
 
 ## Install
 

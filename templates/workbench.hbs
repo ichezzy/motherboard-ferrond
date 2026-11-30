@@ -5,9 +5,20 @@
       <span>{{#if rollReady}}{{localize "MBF.Crafting.RollReady"}}{{else}}{{localize "MBF.Crafting.RollNotReady"}}{{/if}}</span>
       {{#if isGM}}
       {{#if rollReady}}
-      <button type="button" data-action="mbfGrantRoll" data-ready="false"><i class="fa-solid fa-ban"></i> {{localize "MBF.Crafting.TakeBack"}}</button>
+      <button type="button" data-action="mbfGrantRoll" data-kind="project" data-ready="false"><i class="fa-solid fa-ban"></i> {{localize "MBF.Crafting.TakeBack"}}</button>
       {{else}}
-      <button type="button" data-action="mbfGrantRoll" data-ready="true"><i class="fa-solid fa-dice-d12"></i> {{localize "MBF.Crafting.AllowRoll"}}</button>
+      <button type="button" data-action="mbfGrantRoll" data-kind="project" data-ready="true"><i class="fa-solid fa-dice-d12"></i> {{localize "MBF.Crafting.AllowRoll"}}</button>
+      {{/if}}
+      {{/if}}
+    </div>
+    <div class="mbf-wb-roll {{#if studyReady}}mbf-ready{{/if}}">
+      <i class="fa-solid {{#if studyReady}}fa-scroll{{else}}fa-bed{{/if}}"></i>
+      <span>{{#if studyReady}}{{localize "MBF.Crafting.StudyReady"}}{{else}}{{localize "MBF.Crafting.StudyNotReady"}}{{/if}}</span>
+      {{#if isGM}}
+      {{#if studyReady}}
+      <button type="button" data-action="mbfGrantRoll" data-kind="study" data-ready="false"><i class="fa-solid fa-ban"></i> {{localize "MBF.Crafting.TakeBack"}}</button>
+      {{else}}
+      <button type="button" data-action="mbfGrantRoll" data-kind="study" data-ready="true"><i class="fa-solid fa-scroll"></i> {{localize "MBF.Crafting.AllowStudy"}}</button>
       {{/if}}
       {{/if}}
     </div>
@@ -15,6 +26,7 @@
       <button type="button" data-action="mbfView" data-view="projects" class="{{#if isProjects}}active{{/if}}"><i class="fa-solid fa-hourglass-half"></i> {{localize "MBF.Crafting.ViewProjects"}}</button>
       <button type="button" data-action="mbfView" data-view="new" class="{{#if isNew}}active{{/if}}"><i class="fa-solid fa-plus"></i> {{localize "MBF.Crafting.ViewNew"}}</button>
       <button type="button" data-action="mbfView" data-view="consumables" class="{{#if isConsumables}}active{{/if}}"><i class="fa-solid fa-flask"></i> {{localize "MBF.Crafting.ViewConsumables"}}</button>
+      <button type="button" data-action="mbfView" data-view="disassemble" class="{{#if isDisassemble}}active{{/if}}"><i class="fa-solid fa-screwdriver"></i> {{localize "MBF.Crafting.ViewDisassemble"}}</button>
     </nav>
   </header>
 
@@ -98,6 +110,30 @@
       </div>
       {{/if}}
     </section>
+    {{/each}}
+    {{/if}}
+
+    {{#if isDisassemble}}
+    <p class="hint">{{localize "MBF.Crafting.DisassembleViewHint"}}</p>
+    {{#each pieces}}
+    <section class="mbf-wb-recipe">
+      <img src="{{img}}" alt="">
+      <div class="mbf-wb-main">
+        <div class="mbf-wb-title"><strong>{{name}}</strong>{{#if multi}} ×{{qty}}{{/if}} <span class="mbf-wb-sub">{{type}} · {{stage}}</span></div>
+        <div class="mbf-wb-parts">
+          {{#each parts}}<span class="mbf-wb-part"><img src="{{img}}" alt="">{{count}} {{name}}</span>{{/each}}
+        </div>
+        {{#if studyable}}<div class="mbf-wb-cost"><i class="fa-solid fa-scroll"></i> {{localize "MBF.Crafting.StudyLine"}} {{studyDC}}</div>{{/if}}
+      </div>
+      {{#if @root.canEdit}}
+      <div class="mbf-wb-buttons">
+        <button type="button" data-action="mbfDisassemble" data-id="{{id}}"><i class="fa-solid fa-screwdriver"></i> {{localize "MBF.Crafting.Disassemble"}}</button>
+        {{#if studyable}}<button type="button" data-action="mbfStudy" data-id="{{id}}" {{#unless canStudy}}disabled{{/unless}}><i class="fa-solid fa-scroll"></i> {{localize "MBF.Crafting.Study.button"}}</button>{{/if}}
+      </div>
+      {{/if}}
+    </section>
+    {{else}}
+    <p class="mbf-wb-empty">{{localize "MBF.Crafting.NothingToDisassemble"}}</p>
     {{/each}}
     {{/if}}
   </div>

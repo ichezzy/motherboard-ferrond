@@ -5,6 +5,9 @@
  */
 import { SCRAP_ITEMS, KINDS, scrapItem } from "./data.mjs";
 
+/** Which work a shop does (Scraphead: body, Patcher: Aether, both) – see commission-rules.mjs. */
+const SHOP_WORKSHOPS = ["scraphead", "patcher", "both"];
+
 export const STOCK_DIE = { shard: 10, metal: 8, component: 6 };
 
 export const MAX_STOCK = 99;
@@ -12,7 +15,7 @@ export const MAX_STOCK = 99;
 const whole = n => Math.max(0, Math.trunc(Number(n) || 0));
 
 /** The shop as the world setting stores it. */
-export const CLOSED_SHOP = Object.freeze({ open: false, name: "", day: 0, stock: {} });
+export const CLOSED_SHOP = Object.freeze({ open: false, name: "", day: 0, stock: {}, workshop: "scraphead" });
 
 /** Stock for every scrap piece, missing ones 0, numbers clamped. */
 export function cleanStock(stock) {
@@ -24,7 +27,8 @@ export function cleanShop(shop) {
     open: Boolean(shop?.open),
     name: String(shop?.name ?? "").trim().slice(0, 80),
     day: whole(shop?.day),
-    stock: cleanStock(shop?.stock)
+    stock: cleanStock(shop?.stock),
+    workshop: SHOP_WORKSHOPS.includes(shop?.workshop) ? shop.workshop : "scraphead"
   };
 }
 

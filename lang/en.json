@@ -8,6 +8,10 @@
       "Tech": {
         "Name": "Tech instead of Magic damage",
         "Hint": "Ferrond knows only physical and tech damage. Renames Daggerheart's magic damage to Tech (name and icon in the Homebrew settings; the rules stay the same). A name you set there yourself is kept."
+      },
+      "StudyMove": {
+        "Name": "Downtime move \"Study a Blueprint\"",
+        "Hint": "Adds the long-rest move \"Study a Blueprint\" to Daggerheart's rest window and to the custom moves of Daggerheart: Quick Actions. Taking it makes one Knowledge roll ready at the workbench."
       }
     },
     "Currency": {
@@ -250,7 +254,8 @@
         "augment": "Augments",
         "device": "Devices",
         "armorPart": "Armor Parts",
-        "blueprint": "Blueprints"
+        "blueprint": "Blueprints",
+        "consumable": "Consumables"
       },
       "UnknownRecipe": "There is no such recipe.",
       "TierTooLow": "This needs a higher tier.",
@@ -258,7 +263,92 @@
       "MissingParts": "Not enough parts in the inventory.",
       "NoRoll": "No roll ready – take \"Work on a Project\" during a long rest (or ask the GM).",
       "NotYours": "You do not own this character.",
-      "RollsReadyChat": "Work on a Project: {actors} can roll at the workbench."
+      "RollsReadyChat": "Work on a Project: {actors} can roll at the workbench.",
+      "StudyReady": "Study a Blueprint: one Knowledge roll is ready.",
+      "StudyNotReady": "No study roll. Take \"Study a Blueprint\" during a long rest.",
+      "StudyReadyNote": "{actor} can study a piece for its blueprint at the workbench.",
+      "StudyReadyChat": "Study a Blueprint: {actors} can study a piece at the workbench.",
+      "AllowStudy": "Allow a study roll",
+      "ViewDisassemble": "Take apart",
+      "DisassembleViewHint": "Taking a piece apart gives all its parts back. Pieces from Rare on can be studied instead: Knowledge against the Difficulty + 5 – the piece is taken apart either way, and on a success you know its blueprint.",
+      "NothingToDisassemble": "No augments, devices or armor parts in the inventory.",
+      "Disassemble": "Take apart",
+      "DisassembleTitle": "Take apart",
+      "DisassembleHint": "Take {item} apart? All its parts go back into the inventory.",
+      "DisassembledChat": "{actor} takes <strong>{item}</strong> apart ({parts}).",
+      "StudyLine": "Study for the blueprint: Knowledge, Difficulty",
+      "StudyTitle": "Study a Blueprint: {item}",
+      "StudyConfirmTitle": "Study a Blueprint",
+      "StudyConfirmHint": "Study {item}? It is taken apart either way. Success: you know its blueprint. With Fear one Component breaks.",
+      "StudyMoveText": "Take a piece apart and study it (Rare or better): a Knowledge Roll against the Difficulty of its stage + 5. Success: you know its blueprint. With Fear one Component breaks.",
+      "Study": {
+        "button": "Study",
+        "learned": "{actor} studies <strong>{item}</strong> – {outcome}. The blueprint is understood.",
+        "failed": "{actor} studies <strong>{item}</strong> – {outcome}. Not understood this time; the parts are back in the inventory.",
+        "breaks": "One Component breaks – the GM picks which.",
+        "broken": "{part} broke; the other parts are back in the inventory.",
+        "gmPicks": "The GM picks the broken Component."
+      },
+      "NoStudy": "No study roll ready – take \"Study a Blueprint\" during a long rest (or ask the GM).",
+      "CannotDisassemble": "This cannot be taken apart.",
+      "CannotStudy": "Only pieces from Rare on have a blueprint to study.",
+      "AlreadyKnown": "You already have this blueprint."
+    },
+    "Commission": {
+      "Tab": "Commission",
+      "Hint": "The workshop builds it at once – no roll. You pay the wage (the most valuable part × the stage) and bring the parts; missing ones are bought from the stock. From Rare on without blueprint, and from Very Rare on always, the GM has to agree (gavel).",
+      "WorkshopLabel": "Workshop",
+      "WorkshopHint": "Scraphead: the body – metal, mechanics, current. Patcher: the Aether – everything with Crystal or Silver in it. Both: a workshop that does everything.",
+      "Workshop": {
+        "scraphead": "Scraphead",
+        "patcher": "Patcher",
+        "both": "Scraphead & Patcher"
+      },
+      "Wrong": {
+        "scraphead": "A Scraphead does not work the Aether – this needs a Patcher.",
+        "patcher": "A Patcher does not build plain mechanics – this needs a Scraphead.",
+        "both": "This workshop cannot build that."
+      },
+      "Wage": "Wage",
+      "TotalLabel": "Total",
+      "BuyShort": "buy",
+      "Order": "Commission",
+      "Nothing": "This workshop builds nothing here.",
+      "Needs": {
+        "blueprint": "Rare without the blueprint – the GM has to agree.",
+        "favour": "Very Rare or Legendary – the workshop wants a favour; the GM has to agree."
+      },
+      "ApproveTitle": "Commission",
+      "Approve": {
+        "blueprint": "{user} wants {shop} to build <strong>{item}</strong> for {actor} ({price}) – without the blueprint. Does the workshop have it?",
+        "favour": "{user} wants {shop} to build <strong>{item}</strong> for {actor} ({price}). From Very Rare on the workshop wants a favour or a job. Agree?"
+      },
+      "Denied": "The GM said no.",
+      "Done": "Commissioned.",
+      "Duration": {
+        "minutes": "ready in a few minutes",
+        "hours": "ready in a few hours",
+        "day": "ready in a day"
+      },
+      "Chat": "{actor} has {count} × <strong>{item}</strong> built at {shop} for {price} – {duration}.",
+      "BlueprintChat": "From now on {item} can be rebuilt (blueprint in the inventory)."
+    },
+    "ArmorPart": {
+      "Tab": "Armor Part",
+      "Intro": "One part per armor. It works as written; once per long rest, Daggerheart's rest refreshes it.",
+      "Empty": "Empty slot",
+      "Install": "Build in",
+      "InstallTitle": "Build in an armor part",
+      "InstallHint": "Armor parts from this character's inventory.",
+      "Remove": "Take out",
+      "RemoveTitle": "Take out the armor part",
+      "RemoveHint": "Take {part} out of {armor}? It goes back into the inventory.",
+      "NoPartsHint": "No armor part in the inventory.",
+      "InstalledChat": "{actor} builds <strong>{part}</strong> into {armor}.",
+      "RemovedChat": "{actor} takes <strong>{part}</strong> out of {armor}.",
+      "NotYours": "You do not own this armor.",
+      "NoPart": "That is not an armor part.",
+      "Full": "This armor already has a part – take it out first."
     }
   }
 }

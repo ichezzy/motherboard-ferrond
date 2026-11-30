@@ -34,7 +34,12 @@ const SAMPLE = {
   buyGroups: [{ label: "Shards", pieces: [{ key: "gear", name: "Gear", img: "g.webp", priceText: "1 Bit", stock: 0, qty: "" }] }],
   sellRows: [{ id: "i1", name: "Coil", img: "c.webp", have: 2, priceText: "2 Bits", qty: 1 }],
   // Ikonis tab
-  tabs: { ikonis: { cssClass: "active" } },
+  tabs: { ikonis: { cssClass: "active" }, mbfArmorPart: { cssClass: "active" } },
+  armorPart: {
+    canEdit: true, canInstall: false, noPartsHint: false,
+    installed: { key: "prallblech", name: "Prallblech", img: "p.webp", stage: "Uncommon", effect: "<p>x</p>" }
+  },
+  workshop: "Scraphead",
   ikonis: {
     isIkonis: true, isGM: true, name: "Ikonis", canEdit: true, owner: "Mara", used: 1, max: 2,
     unmakeLabel: "No longer an Ikonis", makeLabel: "Make Ikonis", intro: "hint",
@@ -60,11 +65,31 @@ const RECIPE_ROW = {
 
 test("the workbench renders one root element in every view", () => {
   const template = H.compile(fs.readFileSync(path.join(TEMPLATES, "workbench.hbs"), "utf8"));
-  for (const view of ["isProjects", "isNew", "isConsumables"]) {
-    const data = { ...SAMPLE, isProjects: false, [view]: true, groups: [{ label: "Augments", recipes: [RECIPE_ROW] }] };
+  const pieces = [{
+    id: "i1", name: "Zapfer", img: "z.webp", qty: 2, multi: true, type: "Augment", stage: "Rare",
+    parts: [{ name: "Crystal", img: "c.webp", count: 18 }], studyable: true, studyDC: 20, canStudy: false
+  }];
+  for (const view of ["isProjects", "isNew", "isConsumables", "isDisassemble"]) {
+    const data = { ...SAMPLE, isProjects: false, [view]: true, pieces, studyReady: true, groups: [{ label: "Augments", recipes: [RECIPE_ROW] }] };
     assert.equal(rootCount(template(data)), 1, view);
   }
   assert.equal(rootCount(template({ ...SAMPLE, projects: [], blueprints: [] })), 1, "empty");
+});
+
+test("the shop window renders one root element on every tab", () => {
+  const template = H.compile(fs.readFileSync(path.join(TEMPLATES, "shop-window.hbs"), "utf8"));
+  const commissionGroups = [{
+    label: "Devices",
+    recipes: [{
+      key: "seilwinde", name: "Seilwinde", img: "s.webp", stage: "Common", effect: "<p>x</p>", consumable: true, pieces: 2,
+      parts: [{ name: "Gear", img: "g.webp", need: 4, buy: 1, mine: 3 }], wageText: "1 Chunk", totalText: "1 Chunk · 1 Bit",
+      approval: "needs GM", problem: "", ok: true
+    }]
+  }];
+  for (const tab of ["isBuy", "isSell", "isCommission"]) {
+    const data = { ...SAMPLE, isBuy: false, isSell: false, isCommission: false, [tab]: true, commissionGroups };
+    assert.equal(rootCount(template(data)), 1, tab);
+  }
 });
 
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);

@@ -1,6 +1,6 @@
 <div class="mbf-shop-body">
   <header class="mbf-shop-head">
-    <div class="mbf-shop-name"><i class="fa-solid fa-store"></i> <strong>{{shopName}}</strong></div>
+    <div class="mbf-shop-name"><i class="fa-solid fa-store"></i> <strong>{{shopName}}</strong> <span class="mbf-shop-kind">{{workshop}}</span></div>
     {{#if actor}}
     <div class="mbf-shop-actor">
       {{#if multipleActors}}
@@ -21,6 +21,7 @@
   <nav class="mbf-shop-tabs">
     <button type="button" data-action="switchTab" data-tab="buy" class="{{#if isBuy}}active{{/if}}"><i class="fa-solid fa-cart-shopping"></i> {{localize "MBF.Shop.TabBuy"}}</button>
     <button type="button" data-action="switchTab" data-tab="sell" class="{{#if isSell}}active{{/if}}"><i class="fa-solid fa-hand-holding-dollar"></i> {{localize "MBF.Shop.TabSell"}}</button>
+    <button type="button" data-action="switchTab" data-tab="commission" class="{{#if isCommission}}active{{/if}}"><i class="fa-solid fa-hammer"></i> {{localize "MBF.Commission.Tab"}}</button>
   </nav>
 
   <div class="mbf-shop-list">
@@ -39,6 +40,32 @@
       {{/each}}
     </fieldset>
     {{/each}}
+    {{else if isCommission}}
+    <p class="hint">{{localize "MBF.Commission.Hint"}}</p>
+    {{#each commissionGroups}}
+    <h3 class="mbf-wb-group">{{label}}</h3>
+    {{#each recipes}}
+    <section class="mbf-wb-recipe {{#unless ok}}mbf-off{{/unless}}">
+      <img src="{{img}}" alt="">
+      <div class="mbf-wb-main">
+        <div class="mbf-wb-title"><strong>{{name}}</strong> <span class="mbf-wb-sub">{{stage}}</span>
+          {{#if approval}}<span class="mbf-wb-chip" data-tooltip="{{approval}}"><i class="fa-solid fa-gavel"></i></span>{{/if}}
+        </div>
+        <div class="mbf-wb-effect">{{{effect}}}</div>
+        <div class="mbf-wb-parts">
+          {{#each parts}}<span class="mbf-wb-part {{#if buy}}mbf-buy{{else}}mbf-have{{/if}}"><img src="{{img}}" alt="">{{need}} {{name}}{{#if buy}} ({{localize "MBF.Commission.BuyShort"}} {{buy}}){{/if}}</span>{{/each}}
+        </div>
+        <div class="mbf-wb-cost">{{localize "MBF.Commission.Wage"}}: {{wageText}} · <strong>{{localize "MBF.Commission.TotalLabel"}}: {{totalText}}</strong>{{#if problem}} · <span class="mbf-warning">{{problem}}</span>{{/if}}</div>
+      </div>
+      <div class="mbf-wb-buttons">
+        {{#if consumable}}<label class="mbf-wb-max">× <input type="number" min="1" max="20" value="{{pieces}}" data-mbf-pieces="{{key}}"></label>{{/if}}
+        <button type="button" data-action="commission" data-key="{{key}}" {{#unless ok}}disabled{{/unless}}><i class="fa-solid fa-hammer"></i> {{localize "MBF.Commission.Order"}}</button>
+      </div>
+    </section>
+    {{/each}}
+    {{else}}
+    <p class="mbf-empty">{{localize "MBF.Commission.Nothing"}}</p>
+    {{/each}}
     {{else}}
     {{#each sellRows}}
     <div class="mbf-shop-row">
@@ -54,6 +81,7 @@
     {{/if}}
   </div>
 
+  {{#unless isCommission}}
   <footer class="mbf-shop-foot">
     <span class="mbf-total" data-mbf-total></span>
     <span class="mbf-warning" data-mbf-warning></span>
@@ -63,6 +91,7 @@
     <button type="button" data-action="sell" data-mbf-submit><i class="fa-solid fa-hand-holding-dollar"></i> {{localize "MBF.Shop.Sell"}}</button>
     {{/if}}
   </footer>
+  {{/unless}}
   {{else}}
   <p class="mbf-empty">{{localize "MBF.Shop.NoCharacter"}}</p>
   {{/if}}

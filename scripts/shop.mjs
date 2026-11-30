@@ -10,6 +10,9 @@ import { CLOSED_SHOP, cleanShop, cleanBasket, basketProblem, basketCost, changeS
 import { pay, cleanWallet, formatCost, addCosts } from "./money.mjs";
 import { askGM, once, requireGM, esc } from "./gm.mjs";
 import { addScrap, scrapInfo } from "./scrap.mjs";
+import { recipe, needsBlueprint } from "./crafting-rules.mjs";
+import { workshopCan, commissionOrder, approvalReason, durationOf, cleanWorkshop } from "./commission-rules.mjs";
+import { scrapCounts, removeScrap, addProduct, blueprintKeys, addBlueprint } from "./crafted-items.mjs";
 
 const L = key => game.i18n.localize(key);
 const F = (key, data) => game.i18n.format(key, data);
@@ -27,6 +30,7 @@ export function registerShop() {
   });
   CONFIG.queries[QUERY.shopBuy] = handleBuy;
   CONFIG.queries[QUERY.shopSell] = handleSell;
+  CONFIG.queries[QUERY.shopCommission] = handleCommission;
 }
 
 export function shopState() {
@@ -48,16 +52,17 @@ export async function rollStock() {
   return Object.fromEntries(keys.map((key, n) => [key, roll.dice[n].results[0].result]));
 }
 
-export async function openShop(name, stock) {
+export async function openShop(name, stock, workshop) {
   requireGM();
   const before = shopState();
-  await saveShop({ open: true, name: name || L("MBF.Shop.DefaultName"), stock, day: before.day || 1 });
+  await saveShop({ open: true, name: name || L("MBF.Shop.DefaultName"), stock, day: before.day || 1, workshop: cleanWorkshop(workshop) });
   if (!before.open) await postShopCard("open");
 }
 
-export async function updateShop(name, stock) {
+export async function updateShop(name, stock, workshop) {
   requireGM();
-  await saveShop({ ...shopState(), name, stock });
+  const shop = shopState();
+  await saveShop({ ...shop, name, stock, workshop: workshop ? cleanWorkshop(workshop) : shop.workshop });
 }
 
 export async function newDay(name) {
@@ -199,6 +204,77 @@ async function handleSell({ actorUuid, items }, { user }) {
       })}</p>`
     });
     return { ok: true, earned };
+  });
+}
+
+/* -------------------------------------------- */
+/*  Having something built ("Bauen lassen")     */
+/* -------------------------------------------- */
+
+/** Ask the shop to build a recipe. pieces: only for consumables. */
+export function commission(actor, key, pieces = 1) {
+  const r = recipe(key);
+  // The GM may have to agree first (blueprint, favour) – give them time.
+  const slow = r && approvalReason(r, blueprintKeys(actor).has(key));
+  return askGM(QUERY.shopCommission, { actorUuid: actor.uuid, key, pieces }, { timeout: slow ? 180000 : 30000 });
+}
+
+function orderFor(actor, r, shop, pieces) {
+  const order = commissionOrder(r, scrapCounts(actor), shop.stock, r.type === "consumable" ? pieces : 1);
+  if (order.stockShort) throw new Error(L("MBF.Shop.OutOfStock"));
+  const wallet = pay(cleanWallet(actor.system.gold), order.cost);
+  if (!wallet) throw new Error(F("MBF.Shop.NotEnough", { price: formatCost(order.cost) }));
+  return { order, wallet };
+}
+
+async function handleCommission({ actorUuid, key, pieces }, { user }) {
+  requireGM();
+  return once("shop", async () => {
+    let shop = shopState();
+    if (!shop.open) throw new Error(L("MBF.Shop.Closed"));
+    const actor = await traderActor(actorUuid, user);
+    const r = recipe(key);
+    if (!r) throw new Error(L("MBF.Crafting.UnknownRecipe"));
+    if (!workshopCan(shop.workshop, r)) throw new Error(L(`MBF.Commission.Wrong.${shop.workshop}`));
+    let { order } = orderFor(actor, r, shop, pieces);
+
+    // Rare without blueprint, or Very Rare and up: the GM decides (no dialog when the GM orders).
+    const hasBlueprint = blueprintKeys(actor).has(key);
+    const reason = approvalReason(r, hasBlueprint);
+    if (reason && !user.isGM) {
+      const ok = await foundry.applications.api.DialogV2.confirm({
+        window: { title: L("MBF.Commission.ApproveTitle"), icon: "fa-solid fa-gavel" },
+        content: `<p>${F(`MBF.Commission.Approve.${reason}`, {
+          user: esc(user.name), actor: esc(actor.name), item: esc(r.name), shop: esc(shop.name), price: esc(formatCost(order.cost))
+        })}</p>`,
+        yes: { label: L("MBF.Sell.Approve"), icon: "fa-solid fa-check" },
+        no: { label: L("MBF.Sell.Deny"), icon: "fa-solid fa-xmark" },
+        rejectClose: false
+      });
+      if (!ok) throw new Error(L("MBF.Commission.Denied"));
+      // Money, parts or stock may have changed while the GM decided.
+      shop = shopState();
+      if (!shop.open) throw new Error(L("MBF.Shop.Closed"));
+    }
+    const settled = orderFor(actor, r, shop, pieces);
+    order = settled.order;
+
+    await saveShop({ ...shop, stock: changeStock(shop.stock, order.buy, -1) });
+    await actor.update({ "system.gold.coins": settled.wallet.coins, "system.gold.handfuls": settled.wallet.handfuls, "system.gold.bags": settled.wallet.bags });
+    await removeScrap(actor, Object.entries(order.take).map(([k, count]) => ({ key: k, count })));
+    await addProduct(actor, key, order.pieces);
+    // "Wer ein Stück einmal hat bauen lassen, kann es nachbauen."
+    const gotBlueprint = needsBlueprint(r) && !hasBlueprint;
+    if (gotBlueprint) await addBlueprint(actor, key);
+
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<p class="mbf-trade"><i class="fa-solid fa-hammer"></i> ${F("MBF.Commission.Chat", {
+        actor: esc(actor.name), count: order.pieces, item: esc(r.name), shop: esc(shop.name),
+        price: esc(formatCost(order.cost)), duration: esc(L(`MBF.Commission.Duration.${durationOf(r)}`))
+      })}${gotBlueprint ? ` ${F("MBF.Commission.BlueprintChat", { item: esc(r.name) })}` : ""}</p>`
+    });
+    return { ok: true, cost: order.cost };
   });
 }
 

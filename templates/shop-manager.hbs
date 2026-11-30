@@ -5,6 +5,15 @@
       <input type="text" name="name" value="{{name}}" placeholder="{{localize 'MBF.Shop.DefaultName'}}">
     </div>
   </div>
+  <div class="form-group">
+    <label>{{localize "MBF.Commission.WorkshopLabel"}}</label>
+    <div class="form-fields">
+      <select name="workshop">
+        {{#each workshops}}<option value="{{key}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
+      </select>
+    </div>
+    <p class="hint">{{localize "MBF.Commission.WorkshopHint"}}</p>
+  </div>
   <p class="mbf-shop-status{{#if open}} is-open{{/if}}">{{status}}</p>
 
   <div class="mbf-shop-groups">

@@ -108,3 +108,39 @@ test("Quick Actions: who took Work on a Project in a long rest", async () => {
   assert.deepEqual(quickActionProjectActors({ ...state, restType: "short" }, id => flags[id]), []);
   assert.deepEqual(quickActionProjectActors({}, () => null), []);
 });
+
+test("taking apart and studying", async () => {
+  const { canDisassemble, canStudy, studyDC, studyResult, splitForBreak } = await import("../scripts/crafting-rules.mjs");
+  const { scrapItem } = await import("../scripts/data.mjs");
+  assert.equal(canDisassemble(recipe("seilwinde")), true);
+  assert.equal(canDisassemble(recipe("flickblech")), false, "consumables are used up, not taken apart");
+  assert.equal(canStudy(recipe("magnetzug")), false, "Uncommon needs no blueprint");
+  assert.deepEqual([studyDC(recipe("zapfer")), studyDC(recipe("block")), studyDC(recipe("override"))], [20, 23, 26]);
+  assert.deepEqual(studyResult("hope"), { learn: true, breaks: false });
+  assert.deepEqual(studyResult("fear"), { learn: true, breaks: true });
+  assert.deepEqual(studyResult("failHope"), { learn: false, breaks: false });
+  assert.deepEqual(studyResult("failFear"), { learn: false, breaks: true });
+  const split = splitForBreak(recipe("zapfer").parts, key => scrapItem(key).kind === "component");
+  assert.deepEqual(split.now.map(p => p.key), ["crystal", "silver"]);
+  assert.deepEqual(split.components.map(p => p.key), ["relay", "battery"]);
+});
+
+test("Quick Actions: the custom move Study a Blueprint is read like Work on a Project", async () => {
+  const { quickActionMoveActors, QA_MOVES } = await import("../scripts/crafting-rules.mjs");
+  assert.equal(QA_MOVES.study, "custom_Study a Blueprint");
+  const state = { restType: "long", actors: { a1: { included: true }, a2: { included: true } } };
+  const flags = { a1: { actions: [{ key: "custom_Study a Blueprint" }] }, a2: { actions: [{ key: "workOnProject" }] } };
+  assert.deepEqual(quickActionMoveActors(state, id => flags[id], QA_MOVES.study), ["a1"]);
+  assert.deepEqual(quickActionMoveActors(state, id => flags[id], QA_MOVES.project), ["a2"]);
+});
+
+test("armor parts: once per long rest, Prallblech costs a Stress", async () => {
+  const { ARMOR_PARTS, armorFeatureFor, partFeatureId, keyOfPartFeature } = await import("../scripts/armor-part-rules.mjs");
+  assert.deepEqual(ARMOR_PARTS.map(r => r.key).sort(), ["hitzefutter", "prallblech"]);
+  const prall = armorFeatureFor(ARMOR_PARTS.find(r => r.key === "prallblech"));
+  assert.deepEqual(prall.actions[0].uses, { value: 0, max: "1", recovery: "longRest", consumeOnSuccess: false });
+  assert.deepEqual(prall.actions[0].cost, [{ key: "stress", value: 1 }]);
+  assert.deepEqual(armorFeatureFor(ARMOR_PARTS.find(r => r.key === "hitzefutter")).actions[0].cost, []);
+  assert.equal(keyOfPartFeature(partFeatureId("prallblech")), "prallblech");
+  assert.equal(keyOfPartFeature("ferrond-aug-force"), null);
+});

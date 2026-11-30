@@ -11,6 +11,7 @@ import { RECIPES } from "./recipes-data.mjs";
 import { scrapInfo } from "./scrap.mjs";
 import { AUGMENT_CATEGORY } from "./ikonis-rules.mjs";
 import { addAugmentItem } from "./augments.mjs";
+import { fromModulePack } from "./gm.mjs";
 import {
   recipe, DEVICE_CATEGORY, ARMOR_PART_CATEGORY, BLUEPRINT_CATEGORY, BLUEPRINT_RECIPES,
   productItemId, blueprintItemId, productIcon, BLUEPRINT_ICON
@@ -174,10 +175,15 @@ export function blueprintData(key) {
   };
 }
 
+/** Put a blueprint into an inventory (from the compendium, else built from the recipe). */
+export async function addBlueprint(actor, key) {
+  if (blueprintKeys(actor).has(key)) return;
+  const data = (await fromModulePack(ITEM_PACK, blueprintItemId(key))) ?? blueprintData(key);
+  return actor.createEmbeddedDocuments("Item", [data]);
+}
+
 async function sourceFor(key) {
-  const pack = game.packs.get(`${MODULE_ID}.${ITEM_PACK}`);
-  const doc = await pack?.getDocument(productItemId(key));
-  const data = doc ? game.items.fromCompendium(doc, { clearFolder: true }) : productData(key);
+  const data = (await fromModulePack(ITEM_PACK, productItemId(key))) ?? productData(key);
   data.flags ??= {};
   data.flags[MODULE_ID] = { ...(data.flags[MODULE_ID] ?? {}), crafted: key };
   return data;

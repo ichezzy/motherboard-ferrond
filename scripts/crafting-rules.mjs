@@ -122,7 +122,12 @@ export function countdownBoxes(project) {
 /*  "Daggerheart: Quick Actions" long rests      */
 /* -------------------------------------------- */
 
-const QA_WORK_ON_A_PROJECT = "workOnProject";
+/** The downtime move "Study a Blueprint" (Knowledge) that Ferrond adds to both rest windows. */
+export const STUDY_MOVE_LABEL = "Study a Blueprint";
+export const DH_STUDY_MOVE = "ferrondStudyBlueprint";
+
+/** Move keys in Quick Actions: its own "Work on a Project", and custom moves are "custom_<label>". */
+export const QA_MOVES = { project: "workOnProject", study: `custom_${STUDY_MOVE_LABEL}` };
 
 /** Move keys of a Quick Actions choice list (current shape: [{ key }], old shape: ["key"]). */
 export function quickActionKeys(list) {
@@ -130,13 +135,46 @@ export function quickActionKeys(list) {
 }
 
 /**
- * Characters that took "Work on a Project" in a finished Quick Actions long rest.
+ * Characters that took a move (default: "Work on a Project") in a finished Quick Actions long rest.
  * state = the setting "downtimeUIState"; choicesOf(actorId) = the owner's "downtimeChoices" flag.
  */
-export function quickActionProjectActors(state, choicesOf) {
+export function quickActionMoveActors(state, choicesOf, moveKey = QA_MOVES.project) {
   if (state?.restType !== "long" || !state.actors) return [];
   return Object.entries(state.actors)
     .filter(([, gm]) => gm?.included)
-    .filter(([id, gm]) => [...quickActionKeys(gm.actions), ...quickActionKeys(choicesOf(id)?.actions)].includes(QA_WORK_ON_A_PROJECT))
+    .filter(([id, gm]) => [...quickActionKeys(gm.actions), ...quickActionKeys(choicesOf(id)?.actions)].includes(moveKey))
     .map(([id]) => id);
+}
+export const quickActionProjectActors = (state, choicesOf) => quickActionMoveActors(state, choicesOf, QA_MOVES.project);
+
+/* -------------------------------------------- */
+/*  Taking apart and studying                   */
+/* -------------------------------------------- */
+
+/** What can be taken apart (SRD): augments, devices and armor parts – not consumables. */
+export const DISASSEMBLE_TYPES = ["augment", "device", "armorPart"];
+export const canDisassemble = r => DISASSEMBLE_TYPES.includes(r?.type);
+
+/** Studying a piece for its blueprint: Knowledge against the stage's Difficulty + 5 (Rare 20 · Very Rare 23 · Legendary 26). */
+export const studyDC = r => STAGES[r.stage].dc + 5;
+export const canStudy = r => canDisassemble(r) && needsBlueprint(r);
+
+/**
+ * Result of a study roll (vault table, ✅ Chezzy 26.11.2026). The piece is taken apart either way.
+ *  learn – the character gets the blueprint
+ *  breaks – one Component breaks (the GM chooses which)
+ */
+export function studyResult(outcome) {
+  return {
+    learn: outcome === "critical" || outcome === "hope" || outcome === "fear",
+    breaks: outcome === "fear" || outcome === "failFear"
+  };
+}
+
+/** Split a recipe's parts: what comes back at once, and the Components the GM picks one from. */
+export function splitForBreak(parts, isComponent) {
+  return {
+    now: parts.filter(p => !isComponent(p.key)),
+    components: parts.filter(p => isComponent(p.key))
+  };
 }

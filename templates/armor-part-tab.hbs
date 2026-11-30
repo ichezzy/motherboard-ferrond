@@ -1,0 +1,29 @@
+<section class="tab {{tabs.mbfArmorPart.cssClass}} mbf-ikonis-tab" data-tab="mbfArmorPart" data-group="primary">
+  <header class="mbf-ikonis-head">
+    <h3><i class="fa-solid fa-shield-halved"></i> {{localize "MBF.ArmorPart.Tab"}}</h3>
+    <span class="mbf-ikonis-slots">{{#if armorPart.installed}}1{{else}}0{{/if}} / 1</span>
+  </header>
+  <p class="mbf-ikonis-bond">{{localize "MBF.ArmorPart.Intro"}}</p>
+  <ul class="mbf-augment-list">
+    {{#if armorPart.installed}}
+    <li class="mbf-augment">
+      <img src="{{armorPart.installed.img}}" alt="">
+      <div class="mbf-augment-text">
+        <div class="mbf-augment-name"><strong>{{armorPart.installed.name}}</strong> <span class="mbf-augment-stage">{{armorPart.installed.stage}}</span></div>
+        <div class="mbf-augment-effect">{{{armorPart.installed.effect}}}</div>
+      </div>
+      {{#if armorPart.canEdit}}
+      <button type="button" class="mbf-augment-remove" data-action="mbfPartRemove" data-tooltip="MBF.ArmorPart.Remove"><i class="fa-solid fa-eject"></i></button>
+      {{/if}}
+    </li>
+    {{else}}
+    <li class="mbf-augment mbf-augment-empty"><i class="fa-regular fa-square"></i> {{localize "MBF.ArmorPart.Empty"}}</li>
+    {{/if}}
+  </ul>
+  {{#if armorPart.noPartsHint}}<p class="hint">{{localize "MBF.ArmorPart.NoPartsHint"}}</p>{{/if}}
+  {{#if armorPart.canEdit}}
+  <div class="mbf-ikonis-buttons">
+    <button type="button" data-action="mbfPartInstall"{{#unless armorPart.canInstall}} disabled{{/unless}}><i class="fa-solid fa-wrench"></i> {{localize "MBF.ArmorPart.Install"}}</button>
+  </div>
+  {{/if}}
+</section>

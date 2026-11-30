@@ -6,10 +6,13 @@
 import { MODULE_ID, SCRAP_ITEMS, scrapIcon } from "./data.mjs";
 import { STAGES, PRODUCT_TYPES } from "./recipes.mjs";
 import { RECIPES } from "./recipes-data.mjs";
-import { recipe, needsBlueprint, partRows, piecesAffordable, startProblem, countdownBoxes, productIcon } from "./crafting-rules.mjs";
+import {
+  recipe, needsBlueprint, partRows, piecesAffordable, startProblem, countdownBoxes, productIcon, canStudy, studyDC
+} from "./crafting-rules.mjs";
 import { blueprintKeys, scrapCounts } from "./crafted-items.mjs";
 import {
-  craftingState, actorTier, startProject, cancelProject, setProjectDC, setRollReady, rollProject, buildConsumables
+  craftingState, actorTier, startProject, cancelProject, setProjectDC, setRollReady, rollProject, buildConsumables,
+  disassemblyKey, disassemble, studyPiece
 } from "./crafting.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -30,7 +33,9 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
       mbfCancel: Workbench.#onCancel,
       mbfRoll: Workbench.#onRoll,
       mbfBuild: Workbench.#onBuild,
-      mbfGrantRoll: Workbench.#onGrantRoll
+      mbfGrantRoll: Workbench.#onGrantRoll,
+      mbfDisassemble: Workbench.#onDisassemble,
+      mbfStudy: Workbench.#onStudy
     }
   };
 
@@ -101,12 +106,37 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
       return { ...row(r), affordable, max: Math.max(1, affordable), canBuild: canEdit && state.rollReady && affordable > 0 };
     });
 
+    const pieces = actor.items
+      .filter(item => disassemblyKey(item))
+      .map(item => {
+        const key = disassemblyKey(item);
+        const r = recipe(key);
+        const studyable = canStudy(r) && !blueprints.has(key);
+        return {
+          id: item.id,
+          name: item.name,
+          img: item.img,
+          qty: item.system.quantity ?? 1,
+          multi: (item.system.quantity ?? 1) > 1,
+          type: PRODUCT_TYPES[r.type].label,
+          stage: STAGES[r.stage].label,
+          parts: r.parts.map(x => ({ name: SCRAP_NAME[x.key] ?? x.key, img: scrapIcon(x.key), count: x.count })),
+          studyable,
+          studyDC: studyable ? studyDC(r) : null,
+          canStudy: studyable && canEdit && state.studyReady
+        };
+      })
+      .sort((a, b) => a.name.localeCompare(b.name));
+
     return {
       actorName: actor.name,
       tier,
       isGM,
       canEdit,
       rollReady: state.rollReady,
+      studyReady: state.studyReady,
+      isDisassemble: this.#view === "disassemble",
+      pieces,
       view: this.#view,
       isProjects: this.#view === "projects",
       isNew: this.#view === "new",
@@ -167,7 +197,29 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #onGrantRoll(event, target) {
-    await run(() => setRollReady(this.actor, target.dataset.ready === "true"));
+    await run(() => setRollReady(this.actor, target.dataset.ready === "true", target.dataset.kind));
+  }
+
+  static async #onDisassemble(event, target) {
+    const item = this.actor.items.get(target.dataset.id);
+    if (!item) return;
+    const yes = await foundry.applications.api.DialogV2.confirm({
+      window: { title: L("MBF.Crafting.DisassembleTitle") },
+      content: `<p>${F("MBF.Crafting.DisassembleHint", { item: foundry.utils.escapeHTML(item.name) })}</p>`,
+      rejectClose: false
+    });
+    if (yes) await run(() => disassemble(this.actor, item));
+  }
+
+  static async #onStudy(event, target) {
+    const item = this.actor.items.get(target.dataset.id);
+    if (!item) return;
+    const yes = await foundry.applications.api.DialogV2.confirm({
+      window: { title: L("MBF.Crafting.StudyConfirmTitle") },
+      content: `<p>${F("MBF.Crafting.StudyConfirmHint", { item: foundry.utils.escapeHTML(item.name) })}</p>`,
+      rejectClose: false
+    });
+    if (yes) await run(() => studyPiece(this.actor, item));
   }
 }
 

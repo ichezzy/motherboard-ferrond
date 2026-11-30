@@ -2,11 +2,18 @@
  * Shop window for players (and the GM): buy from the open Scrap Shack, sell scrap to it.
  * Quantities survive re-renders (another player buying, money changing) until a trade went through.
  */
-import { MODULE_ID, SCRAP_ITEMS, KINDS, KIND_ORDER, CURRENCY, formatAmount, salePrice } from "./data.mjs";
+import { MODULE_ID, SCRAP_ITEMS, KINDS, KIND_ORDER, CURRENCY, formatAmount, salePrice, scrapIcon } from "./data.mjs";
 import { basketCost, cleanBasket } from "./shop-rules.mjs";
 import { pay, cleanWallet, formatCost, addCosts, DENOMINATIONS } from "./money.mjs";
-import { shopState, pieceView, buy, sell, SHOP_HOOK } from "./shop.mjs";
+import { shopState, pieceView, buy, sell, commission, SHOP_HOOK } from "./shop.mjs";
 import { scrapInfo } from "./scrap.mjs";
+import { STAGES } from "./recipes.mjs";
+import { RECIPES } from "./recipes-data.mjs";
+import { productIcon } from "./crafting-rules.mjs";
+import { workshopCan, commissionOrder, approvalReason, wageFor } from "./commission-rules.mjs";
+import { scrapCounts, blueprintKeys } from "./crafted-items.mjs";
+
+const COMMISSION_TYPES = ["augment", "device", "armorPart", "consumable"];
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = key => game.i18n.localize(key);
@@ -29,7 +36,8 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     actions: {
       switchTab: ShopWindow.#onSwitchTab,
       buy: ShopWindow.#onBuy,
-      sell: ShopWindow.#onSell
+      sell: ShopWindow.#onSell,
+      commission: ShopWindow.#onCommission
     }
   };
 
@@ -41,6 +49,7 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   #actorUuid = null;
   #buy = {};
   #sell = {};
+  #pieces = {};
 
   get actor() {
     const list = traders();
@@ -60,8 +69,11 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       multipleActors: traders().length > 1,
       wallet: [...DENOMINATIONS].reverse().map(d => ({ icon: CURRENCY[d].icon, label: CURRENCY[d].label, value: wallet[d] })),
       isBuy: this.#tab === "buy",
-      isSell: this.#tab === "sell"
+      isSell: this.#tab === "sell",
+      isCommission: this.#tab === "commission",
+      workshop: L(`MBF.Commission.Workshop.${shop.workshop}`)
     };
+    if (this.#tab === "commission" && actor) context.commissionGroups = this.#commissionGroups(actor, shop, wallet);
 
     context.buyGroups = KIND_ORDER.map(kind => ({
       label: KINDS[kind].plural,
@@ -89,6 +101,41 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     return context;
   }
 
+  /** Everything this workshop can build, with parts, wage and total for this character. */
+  #commissionGroups(actor, shop, wallet) {
+    const have = scrapCounts(actor);
+    const blueprints = blueprintKeys(actor);
+    return COMMISSION_TYPES.map(type => ({
+      label: L(`MBF.Crafting.Group.${type}`),
+      recipes: RECIPES.filter(r => r.type === type && workshopCan(shop.workshop, r)).map(r => {
+        const pieces = r.type === "consumable" ? Math.max(1, this.#pieces[r.key] ?? 1) : 1;
+        const order = commissionOrder(r, have, shop.stock, pieces);
+        const enough = pay(wallet, order.cost) !== null;
+        const reason = approvalReason(r, blueprints.has(r.key));
+        const wage = wageFor(r);
+        return {
+          key: r.key,
+          name: r.name,
+          img: productIcon(r.key),
+          stage: STAGES[r.stage].label,
+          effect: r.effect,
+          consumable: r.type === "consumable",
+          pieces,
+          parts: r.parts.map(p => {
+            const need = p.count * pieces;
+            const buyN = order.buy[p.key] ?? 0;
+            return { name: pieceView(p.key).name, img: scrapIcon(p.key), need, buy: buyN, mine: need - buyN };
+          }),
+          wageText: formatAmount(wage.amount * pieces, wage.currency),
+          totalText: formatCost(order.cost),
+          approval: reason ? L(`MBF.Commission.Needs.${reason}`) : "",
+          problem: order.stockShort ? L("MBF.Shop.OutOfStock") : !enough ? L("MBF.Shop.NotEnoughShort") : "",
+          ok: !order.stockShort && enough && shop.open
+        };
+      })
+    })).filter(g => g.recipes.length);
+  }
+
   _onRender(context, options) {
     super._onRender(context, options);
     const root = this.element;
@@ -97,6 +144,12 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       this.#sell = {};
       this.render();
     });
+    for (const input of root.querySelectorAll("input[data-mbf-pieces]")) {
+      input.addEventListener("change", () => {
+        this.#pieces[input.dataset.mbfPieces] = Math.min(20, Math.max(1, Math.trunc(Number(input.value) || 1)));
+        this.render();
+      });
+    }
     for (const input of root.querySelectorAll("input[data-mbf-buy], input[data-mbf-sell]")) {
       input.addEventListener("input", () => {
         const max = Number(input.max) || 0;
@@ -126,6 +179,7 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const total = root.querySelector("[data-mbf-total]");
     const warning = root.querySelector("[data-mbf-warning]");
     const submit = root.querySelector("[data-mbf-submit]");
+    if (this.#tab === "commission") return;
     if (!total || !submit) return;
     if (this.#tab === "buy") {
       const basket = cleanBasket(this.#buy);
@@ -145,7 +199,7 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static #onSwitchTab(event, target) {
-    this.#tab = target.dataset.tab === "sell" ? "sell" : "buy";
+    this.#tab = ["buy", "sell", "commission"].includes(target.dataset.tab) ? target.dataset.tab : "buy";
     this.render();
   }
 
@@ -172,6 +226,20 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       await sell(actor, items);
       this.#sell = {};
       ui.notifications.info("MBF.Shop.SellDone", { localize: true });
+    } catch (err) {
+      ui.notifications.error(err.message ?? String(err));
+    }
+    this.render();
+  }
+
+  static async #onCommission(event, target) {
+    const actor = this.actor;
+    const key = target.dataset.key;
+    if (!actor || !key) return;
+    target.disabled = true;
+    try {
+      await commission(actor, key, this.#pieces[key] ?? 1);
+      ui.notifications.info("MBF.Commission.Done", { localize: true });
     } catch (err) {
       ui.notifications.error(err.message ?? String(err));
     }

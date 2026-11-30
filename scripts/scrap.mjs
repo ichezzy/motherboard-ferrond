@@ -6,6 +6,7 @@
  * Without the module they stay ordinary loot items.
  */
 import { MODULE_ID, SCRAP_CATEGORY, KINDS, ITEM_PACK, scrapItem, itemId, scrapIcon, formatAmount } from "./data.mjs";
+import { fromModulePack } from "./gm.mjs";
 
 export function registerScrapCategory() {
   const fields = foundry.data.fields;
@@ -63,10 +64,9 @@ export function scrapInfo(item) {
 
 /** Item data for a new scrap piece: from the compendium, or built from data.mjs as a fallback. */
 async function sourceFor(key) {
-  const pack = game.packs.get(`${MODULE_ID}.${ITEM_PACK}`);
-  const doc = await pack?.getDocument(itemId(key));
-  // Drops id, folder, sort and ownership and remembers the compendium source.
-  if (doc) return game.items.fromCompendium(doc, { clearFolder: true });
+  // From the compendium when this user may see it (drops id, folder, sort, ownership).
+  const data = await fromModulePack(ITEM_PACK, itemId(key));
+  if (data) return data;
   const def = scrapItem(key);
   return {
     name: def.name,

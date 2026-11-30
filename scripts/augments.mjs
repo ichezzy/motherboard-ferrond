@@ -6,6 +6,7 @@
  * with its own "Augments" section, so it never changes anything while it is not installed.
  */
 import { MODULE_ID, ITEM_PACK } from "./data.mjs";
+import { fromModulePack } from "./gm.mjs";
 import { STAGES } from "./recipes.mjs";
 import { AUGMENTS, AUGMENT_CATEGORY, augment, augmentIcon, augmentItemId, featureId, weaponFeatureFor } from "./ikonis-rules.mjs";
 
@@ -60,10 +61,7 @@ export function augmentKeyOf(item) {
 
 /** Item data for a new augment item: from the compendium, or built from the recipe. */
 async function sourceFor(key) {
-  const pack = game.packs.get(`${MODULE_ID}.${ITEM_PACK}`);
-  const doc = await pack?.getDocument(augmentItemId(key));
-  if (doc) return game.items.fromCompendium(doc, { clearFolder: true });
-  return augmentItemData(key);
+  return (await fromModulePack(ITEM_PACK, augmentItemId(key))) ?? augmentItemData(key);
 }
 
 /** Also used by the pack build (tools/build-packs.mjs has its own copy without Foundry). */

@@ -35,6 +35,9 @@ export class ShopManager extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Stock shown while the shop is closed (rolled once, can be edited before opening). */
   #draft = null;
 
+  /** Workshop chosen while the shop is closed (kept when the stock is rerolled). */
+  #workshop = null;
+
   async _prepareContext() {
     const shop = shopState();
     if (!shop.open && !this.#draft) this.#draft = await rollStock();
@@ -57,8 +60,10 @@ export class ShopManager extends HandlebarsApplicationMixin(ApplicationV2) {
         { type: "button", action: "reroll", icon: "fa-solid fa-dice", label: "MBF.Shop.Reroll" },
         { type: "submit", icon: "fa-solid fa-door-open", label: "MBF.Shop.Open" }
       ];
+    const workshop = shop.open ? shop.workshop : (this.#workshop ?? shop.workshop);
     return {
       name: shop.name,
+      workshops: ["scraphead", "patcher", "both"].map(w => ({ key: w, label: L(`MBF.Commission.Workshop.${w}`), selected: w === workshop })),
       open: shop.open,
       status: shop.open ? F("MBF.Shop.StatusOpen", { day: shop.day }) : L("MBF.Shop.StatusClosed"),
       max: MAX_STOCK,
@@ -71,16 +76,18 @@ export class ShopManager extends HandlebarsApplicationMixin(ApplicationV2) {
     const data = foundry.utils.expandObject(formData.object);
     const name = String(data.name ?? "").trim();
     const stock = cleanStock(data.stock);
+    const workshop = data.workshop;
     if (shopState().open) {
-      await updateShop(name || shopState().name, stock);
+      await updateShop(name || shopState().name, stock, workshop);
       ui.notifications.info("MBF.Shop.Saved", { localize: true });
     } else {
-      await openShop(name, stock);
+      await openShop(name, stock, workshop);
       this.#draft = null;
     }
   }
 
   static async #onReroll() {
+    this.#workshop = this.element.querySelector("select[name='workshop']")?.value ?? this.#workshop;
     this.#draft = await rollStock();
     this.render();
   }

@@ -17,7 +17,12 @@ import { makeIkonis, unmakeIkonis, installAugment, removeAugment } from "./ikoni
 import { cleanUpDhIkonis } from "./ikonis-migrate.mjs";
 import { registerTechSetting, applyTech } from "./tech.mjs";
 import { registerCraftedCategories, addProduct } from "./crafted-items.mjs";
-import { registerDowntimeWatch, registerQuickActionsWatch, startProject, rollProject, buildConsumables, setRollReady } from "./crafting.mjs";
+import {
+  registerDowntimeWatch, registerQuickActionsWatch, startProject, rollProject, buildConsumables, setRollReady,
+  disassemble, studyPiece, renderBreakCard, registerStudyMoveSetting, applyStudyMove
+} from "./crafting.mjs";
+import { registerArmorParts, registerArmorPartTab, installArmorPart, removeArmorPart } from "./armor-parts.mjs";
+import { commission } from "./shop.mjs";
 import { openWorkbench, registerWorkbenchRefresh } from "./workbench.mjs";
 
 Hooks.once("init", () => {
@@ -34,12 +39,16 @@ Hooks.once("init", () => {
   registerAugments();
   // Crafted things: devices, armor parts and blueprints get their own inventory sections.
   registerCraftedCategories();
+  // Armor parts: armor features (installed) – one per armor.
+  registerArmorParts();
+  registerStudyMoveSetting();
 
   // For macros: game.modules.get("motherboard-ferrond").api.openScrapReward() etc.
   game.modules.get(MODULE_ID).api = {
     openScrapReward, openShopManager, openShopWindow,
     makeIkonis, unmakeIkonis, installAugment, removeAugment, addAugmentItem,
-    openWorkbench, startProject, rollProject, buildConsumables, setRollReady, addProduct
+    openWorkbench, startProject, rollProject, buildConsumables, setRollReady, addProduct,
+    commission, disassemble, studyPiece, installArmorPart, removeArmorPart
   };
 });
 
@@ -47,6 +56,8 @@ Hooks.once("init", () => {
 Hooks.once("setup", registerIkonisTab);
 // "Work on a Project" in Daggerheart's rest window makes one crafting roll ready.
 Hooks.once("setup", registerDowntimeWatch);
+// The armor part tab on Daggerheart's armor sheet.
+Hooks.once("setup", registerArmorPartTab);
 
 Hooks.once("ready", async () => {
   // "Sell" in the item menu (⋮ / right click) of scrap – on every character sheet class (Daggerheart, Sleek UI, …).
@@ -56,6 +67,8 @@ Hooks.once("ready", async () => {
   registerWorkbenchRefresh();
   // The long rest of "Daggerheart: Quick Actions" (its own downtime window).
   registerQuickActionsWatch();
+  // The downtime move "Study a Blueprint" in both rest windows (setting).
+  await applyStudyMove();
   // Players see the Ferrond group only while a shop is open.
   Hooks.on(SHOP_HOOK, () => refreshControls());
   await applyCurrency();
@@ -71,6 +84,7 @@ Hooks.on("getSceneControlButtons", addFerrondControls);
 Hooks.on("renderChatMessageHTML", (message, html) => {
   renderReleaseCard(message, html);
   renderShopCard(message, html, openShopWindow);
+  renderBreakCard(message, html);
 });
 
 // Sheets that draw their own inventory (Daggerheart Sleek UI): scrap and augments into own sections.

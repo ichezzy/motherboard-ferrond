@@ -36,3 +36,18 @@ export function requireGM() {
 export function esc(value) {
   return foundry.utils.escapeHTML(String(value ?? ""));
 }
+
+/**
+ * A document from one of the module's compendiums as creation data – or null when this user may not
+ * see the compendium (they are GM only) or the entry is missing. Callers then build the data themselves.
+ */
+export async function fromModulePack(packName, id) {
+  const pack = game.packs.get(`motherboard-ferrond.${packName}`);
+  if (!pack?.visible) return null;
+  try {
+    const doc = await pack.getDocument(id);
+    return doc ? game.items.fromCompendium(doc, { clearFolder: true }) : null;
+  } catch {
+    return null;
+  }
+}

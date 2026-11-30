@@ -16,7 +16,9 @@ export const QUERY = {
   claim: `${MODULE_ID}.claimScrap`,
   sell: `${MODULE_ID}.sellScrap`,
   shopBuy: `${MODULE_ID}.shopBuy`,
-  shopSell: `${MODULE_ID}.shopSell`
+  shopSell: `${MODULE_ID}.shopSell`,
+  shopCommission: `${MODULE_ID}.shopCommission`,
+  breakPart: `${MODULE_ID}.breakPart`
 };
 
 /* -------------------------------------------- */
