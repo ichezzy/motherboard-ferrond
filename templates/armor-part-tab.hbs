@@ -21,6 +21,7 @@
     {{/if}}
   </ul>
   {{#if armorPart.noPartsHint}}<p class="hint">{{localize "MBF.ArmorPart.NoPartsHint"}}</p>{{/if}}
+  {{#if armorPart.hasOwner}}<button type="button" class="mbf-open-workbench" data-action="mbfOpenWorkbench"><i class="fa-solid fa-screwdriver-wrench"></i> {{localize "MBF.UI.ManageInWorkbench"}}</button>{{/if}}
   {{#if armorPart.canEdit}}
   <div class="mbf-ikonis-buttons">
     <button type="button" data-action="mbfPartInstall"{{#unless armorPart.canInstall}} disabled{{/unless}}><i class="fa-solid fa-wrench"></i> {{localize "MBF.ArmorPart.Install"}}</button>

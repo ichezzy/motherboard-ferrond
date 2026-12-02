@@ -133,21 +133,25 @@ function addWorkbenchBar(app, root) {
   const state = craftingState(actor);
   const count = Object.keys(state.projects).length;
   const bar = document.createElement("div");
-  bar.className = "mbf-workbench-bar";
+  bar.className = "mbf-ui mbf-workbench-bar";
   const button = document.createElement("button");
   button.type = "button";
-  button.innerHTML = `<i class="fa-solid fa-screwdriver-wrench"></i> ${game.i18n.localize("MBF.Crafting.Open")}`;
+  button.className = "mbf-btn is-small";
+  button.innerHTML = `<i class="fa-solid fa-screwdriver-wrench"></i> ${game.i18n.localize("MBF.UI.WorkbenchTitle")}`;
   button.addEventListener("click", event => {
     event.preventDefault();
     event.stopPropagation();
     openWorkbench(actor);
   });
-  const info = document.createElement("span");
-  info.className = "mbf-workbench-info";
-  const parts = [game.i18n.format(count === 1 ? "MBF.Crafting.OneProject" : "MBF.Crafting.Projects", { count })];
-  if (state.rollReady) parts.push(game.i18n.localize("MBF.Crafting.RollReadyShort"));
-  info.textContent = parts.join(" · ");
-  bar.append(button, info);
+  const chip = (text, ready) => {
+    const span = document.createElement("span");
+    span.className = `mbf-chip${ready ? " is-ready" : ""}`;
+    span.textContent = text;
+    return span;
+  };
+  bar.append(button, chip(game.i18n.format(count === 1 ? "MBF.Crafting.OneProject" : "MBF.Crafting.Projects", { count }), false));
+  if (state.rollReady) bar.append(chip(game.i18n.localize("MBF.UI.ProjectReady"), true));
+  if (state.studyReady) bar.append(chip(game.i18n.localize("MBF.UI.StudyReady"), true));
 
   if (sleek) sleek.prepend(bar);
   else {

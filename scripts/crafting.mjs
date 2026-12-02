@@ -11,7 +11,7 @@ import { STAGES } from "./recipes.mjs";
 import { addScrap } from "./scrap.mjs";
 import {
   recipe, partsFor, piecesAffordable, startProblem, newProject, outcomeOf, nextProgress, consumableResult,
-  quickActionMoveActors, QA_MOVES, DH_STUDY_MOVE, STUDY_MOVE_LABEL, canDisassemble, canStudy, studyDC, studyResult, splitForBreak, needsBlueprint
+  stepText, quickActionMoveActors, QA_MOVES, DH_STUDY_MOVE, STUDY_MOVE_LABEL, canDisassemble, canStudy, studyDC, studyResult, splitForBreak, needsBlueprint
 } from "./crafting-rules.mjs";
 import { blueprintKeys, scrapCounts, removeScrap, addProduct, partsText, craftedKeyOf, addBlueprint } from "./crafted-items.mjs";
 import { augmentKeyOf, takeAugmentItem } from "./augments.mjs";
@@ -25,7 +25,12 @@ const F = (key, data) => game.i18n.format(key, data);
 
 export function craftingState(actor) {
   const state = actor?.getFlag(MODULE_ID, FLAG) ?? {};
-  return { rollReady: Boolean(state.rollReady), studyReady: Boolean(state.studyReady), projects: state.projects ?? {} };
+  return {
+    rollReady: Boolean(state.rollReady),
+    studyReady: Boolean(state.studyReady),
+    projects: state.projects ?? {},
+    nextNr: Number(state.nextNr) || 1
+  };
 }
 
 export function actorTier(actor) {
@@ -57,7 +62,10 @@ export async function startProject(actor, key) {
   if (problem) throw new Error(L(problem));
   await removeScrap(actor, partsFor(r));
   const id = foundry.utils.randomID();
-  await actor.update({ [`${PATH}.projects.${id}`]: newProject(r) });
+  const state = craftingState(actor);
+  // Workshop tickets are numbered per character (a little Ferrond touch on the ticket).
+  const nr = Math.max(state.nextNr, ...Object.values(state.projects).map(p => (Number(p.nr) || 0) + 1));
+  await actor.update({ [`${PATH}.projects.${id}`]: newProject(r, Date.now(), nr), [`${PATH}.nextNr`]: nr + 1 });
   await chat(actor, F("MBF.Crafting.StartedChat", { actor: esc(actor.name), item: esc(r.name), parts: esc(partsText(r.parts)) }));
   return id;
 }
@@ -66,9 +74,18 @@ export async function cancelProject(actor, id) {
   requireOwner(actor);
   const project = craftingState(actor).projects[id];
   if (!project) return;
+  // A finished ticket only leaves the bench – its parts are in the item now.
+  if (project.done) return clearProject(actor, id);
   await addScrap(actor, countsOf(project.parts));
   await actor.update({ [`${PATH}.projects.${id}`]: _del });
   await chat(actor, F("MBF.Crafting.CancelledChat", { actor: esc(actor.name), item: esc(recipe(project.key)?.name ?? project.key) }));
+}
+
+/** Take a finished ticket off the bench. */
+export async function clearProject(actor, id) {
+  requireOwner(actor);
+  if (!craftingState(actor).projects[id]) return;
+  await actor.update({ [`${PATH}.projects.${id}`]: _del });
 }
 
 /** GM: change a project's Difficulty. */
@@ -118,6 +135,7 @@ export async function rollProject(actor, id) {
   const project = craftingState(actor).projects[id];
   const r = recipe(project?.key);
   if (!r) throw new Error(L("MBF.Crafting.UnknownRecipe"));
+  if (project.done) throw new Error(L("MBF.Crafting.AlreadyDone"));
 
   const result = await finesseRoll(actor, project.dc, F("MBF.Crafting.RollTitle", { item: r.name }));
   if (!result) return null;
@@ -125,12 +143,23 @@ export async function rollProject(actor, id) {
   const progress = nextProgress(project.progress, project.start, outcome);
   const label = L(`MBF.Crafting.Outcome.${outcome}`);
 
+  const last = { outcome, step: stepText(outcome) };
   if (progress <= 0) {
-    await actor.update({ [`${PATH}.rollReady`]: false, [`${PATH}.projects.${id}`]: _del });
+    // The ticket stays on the bench with a "Done" stamp until the player takes it off.
+    await actor.update({
+      [`${PATH}.rollReady`]: false,
+      [`${PATH}.projects.${id}.progress`]: 0,
+      [`${PATH}.projects.${id}.done`]: true,
+      [`${PATH}.projects.${id}.last`]: last
+    });
     await addProduct(actor, r.key, 1);
     await chat(actor, F("MBF.Crafting.FinishedChat", { actor: esc(actor.name), item: esc(r.name), outcome: esc(label) }));
   } else {
-    await actor.update({ [`${PATH}.rollReady`]: false, [`${PATH}.projects.${id}.progress`]: progress });
+    await actor.update({
+      [`${PATH}.rollReady`]: false,
+      [`${PATH}.projects.${id}.progress`]: progress,
+      [`${PATH}.projects.${id}.last`]: last
+    });
     await chat(actor, F("MBF.Crafting.ProgressChat", {
       actor: esc(actor.name), item: esc(r.name), outcome: esc(label), left: progress, start: project.start
     }));

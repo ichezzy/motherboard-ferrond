@@ -46,50 +46,81 @@ const SAMPLE = {
     augments: [{ key: "force", name: "Force", img: "f.webp", stage: "Uncommon", effect: "<p>+1 damage</p>" }],
     emptySlots: [0], canInstall: true, noAugmentsHint: false
   },
-  // Workbench
-  isGM: true, canEdit: true, rollReady: true, isProjects: true, blueprints: ["Zapfer"],
-  projects: [{
-    id: "p1", name: "Magnetzug", img: "m.webp", type: "Augment", stage: "Uncommon", dc: 12, left: 1, start: 2,
-    boxes: [{ filled: true }, { filled: false }], parts: [{ name: "Coil", img: "c.webp", count: 6 }]
-  }],
-  consumables: [{
-    key: "flickblech", name: "Flickblech", img: "f.webp", effect: "<p>x</p>", affordable: 2, max: 2, canBuild: true,
-    parts: [{ key: "aluminum", name: "Aluminum", img: "a.webp", need: 3, have: 6, ok: true }]
-  }]
+  // Workbench (shared defaults; the tests below switch the areas)
+  isGM: true, canEdit: true, rollReady: true, studyReady: false, actorName: "Mara", tier: 1,
+  nav: [{ id: "overview", icon: "fa-solid fa-table-cells-large", label: "Overview", active: true, badge: 1, hasBadge: true }],
+  isOverview: true,
+  projects: [
+    { id: "p1", nr: "014", name: "Haftsohlen", img: "h.webp", type: "Device", stage: "Uncommon", dc: 12,
+      boxes: [{ filled: true }, { filled: false }], progressText: "1 of 2", parts: "6 Coil", hasLast: true, last: "Success with Hope · −2",
+      lastCls: "is-ready", done: false, canRoll: true },
+    { id: "p2", nr: "015", name: "Seilwinde", img: "s.webp", type: "Device", stage: "Common", dc: 10,
+      boxes: [{ filled: true }], progressText: "Finished", parts: "4 Gear", hasLast: false, done: true, canRoll: false }
+  ],
+  readyList: [{ key: "seilwinde", name: "Seilwinde", stage: "Common", img: "s.webp" }],
+  blueprints: [{ name: "Zapfer", stage: "Rare" }],
+  pouch: [{ img: "g.webp", name: "Gear", count: 5 }],
+  filters: [{ id: "all", label: "All", count: 3, active: true }],
+  buildList: [{ key: "magnetzug", name: "Magnetzug", img: "m.webp", type: "Augment", stage: "Uncommon", chip: "1 part missing", chipCls: "is-warn", active: true }],
+  hasSel: true,
+  sel: { key: "magnetzug", name: "Magnetzug", img: "m.webp", type: "Augment", stage: "Uncommon", dc: 12, effect: "<p>x</p>",
+    rows: [{ img: "r.webp", name: "Relay", need: 2, missing: true, haveText: "have 1 · 1 missing" }], ready: false, reason: "Buy it." },
+  consumables: [{ key: "flickblech", name: "Flickblech", img: "f.webp", effect: "<p>x</p>", count: 2, canDec: true, canInc: false, canBuild: true, note: "ok",
+    rows: [{ img: "a.webp", name: "Aluminum", need: 3, missing: false, haveText: "have 6" }] }],
+  hasIkonis: true,
+  invAugments: [{ id: "i1", name: "Guard", img: "g.webp", qty: 2, multi: true, stage: "Uncommon", effect: "<p>x</p>",
+    targets: [{ weaponId: "w1", label: "Install" }], hasTargets: true }],
+  hasArmor: true,
+  armors: [{ id: "a1", name: "Leather Armor", img: "l.webp", tags: "3", equipped: true, part: { name: "Prallblech", img: "p.webp", effect: "<p>x</p>" } },
+    { id: "a2", name: "Gambeson", img: "g.webp", tags: "2", equipped: false, part: null }],
+  invParts: [{ id: "i2", name: "Hitzefutter", img: "h.webp", effect: "<p>x</p>", targets: [{ armorId: "a2", label: "Build in" }], hasTargets: true }],
+  pieces: [
+    { id: "i3", name: "Kick", img: "k.webp", type: "Augment", stage: "Rare", qty: 1, multi: false, known: false, parts: "", studyable: true, studyDC: 20, canStudy: false },
+    { id: "i4", name: "Seilwinde", img: "s.webp", type: "Device", stage: "Common", qty: 2, multi: true, known: true, parts: "4 Gear", studyable: false }
+  ],
+  // Scrap Shack (shares actor, wallet, etc. with the samples above)
+  shopName: "Rooks Stand", day: 3, kind: "Scraphead",
+  tabsShop: null
 };
 
-const RECIPE_ROW = {
-  key: "zapfer", name: "Zapfer", img: "z.webp", stage: "Rare", effect: "<p>x</p>", blueprint: true, hasBlueprint: false,
-  ok: false, problem: "needs blueprint", parts: [{ key: "crystal", name: "Crystal", img: "c.webp", need: 18, have: 2, ok: false }]
-};
+const WORKBENCH_AREAS = ["isOverview", "isBuild", "isConsumables", "isIkonis", "isArmor", "isTakeApart"];
+const IKONIS_WEAPONS = [{
+  id: "w1", name: "Mara's Ikonis", img: "w.webp", tags: "Finesse · Far", slotText: "1 / 2 slots · Tier 1",
+  slots: [{ filled: true, key: "force", name: "Force", img: "f.webp", effect: "<p>+1</p>" }, { filled: false }]
+}];
 
-test("the workbench renders one root element in every view", () => {
+test("the workbench renders one root element in every area", () => {
   const template = H.compile(fs.readFileSync(path.join(TEMPLATES, "workbench.hbs"), "utf8"));
-  const pieces = [{
-    id: "i1", name: "Zapfer", img: "z.webp", qty: 2, multi: true, type: "Augment", stage: "Rare",
-    parts: [{ name: "Crystal", img: "c.webp", count: 18 }], studyable: true, studyDC: 20, canStudy: false
-  }];
-  for (const view of ["isProjects", "isNew", "isConsumables", "isDisassemble"]) {
-    const data = { ...SAMPLE, isProjects: false, [view]: true, pieces, studyReady: true, groups: [{ label: "Augments", recipes: [RECIPE_ROW] }] };
-    assert.equal(rootCount(template(data)), 1, view);
+  for (const area of WORKBENCH_AREAS) {
+    const data = { ...SAMPLE, ikonis: IKONIS_WEAPONS, isOverview: false, [area]: true };
+    assert.equal(rootCount(template(data)), 1, area);
   }
-  assert.equal(rootCount(template({ ...SAMPLE, projects: [], blueprints: [] })), 1, "empty");
+  const empty = { ...SAMPLE, ikonis: [], projects: [], readyList: [], pouch: [], buildList: [], hasSel: false, consumables: [], invAugments: [], armors: [], invParts: [], pieces: [] };
+  for (const area of WORKBENCH_AREAS) {
+    assert.equal(rootCount(template({ ...empty, isOverview: false, [area]: true, canEdit: false, isGM: false })), 1, `empty ${area}`);
+  }
 });
 
 test("the shop window renders one root element on every tab", () => {
   const template = H.compile(fs.readFileSync(path.join(TEMPLATES, "shop-window.hbs"), "utf8"));
-  const commissionGroups = [{
-    label: "Devices",
-    recipes: [{
-      key: "seilwinde", name: "Seilwinde", img: "s.webp", stage: "Common", effect: "<p>x</p>", consumable: true, pieces: 2,
-      parts: [{ name: "Gear", img: "g.webp", need: 4, buy: 1, mine: 3 }], wageText: "1 Chunk", totalText: "1 Chunk · 1 Bit",
-      approval: "needs GM", problem: "", ok: true
-    }]
-  }];
+  const shop = {
+    ...SAMPLE,
+    tabs: [{ id: "buy", icon: "fa-solid fa-cart-shopping", label: "Buy", active: true }],
+    buyGroups: [{ label: "Shards", rows: [{ key: "gear", name: "Gear", img: "g.webp", coin: "mbf-currency", price: "1 Bit", stockText: "7 in stock", out: false, qty: 1, canDec: true, canInc: true }] }],
+    sellRows: [{ key: "i1", name: "Coil", img: "c.webp", have: 3, coin: "mbf-currency", price: "2 Bits", qty: 0, canDec: false, canInc: true }],
+    basketLabel: "Basket", basketTotal: "1 Bit", basketNote: "change", basketButton: "Buy", basketAction: "mbfBuy", basketOff: false,
+    jobs: [{ key: "seilwinde", name: "Seilwinde", img: "s.webp", type: "Device", stage: "Common", total: "3 Chunks", chip: "Can order", chipCls: "is-ready", active: true, favour: true }],
+    hasJob: true,
+    job: { key: "flickblech", name: "Flickblech", img: "f.webp", type: "Consumable", stage: "Consumable", duration: "minutes", consumable: true, pieces: 2,
+      canDec: true, canInc: true, rows: [{ img: "a.webp", name: "Aluminum", need: 6, buying: true, text: "buy 2" }],
+      partsCost: "2 Bytes", wage: "6 Bytes", wageNote: "3 Bytes × 1", total: "8 Bytes", ok: true, note: "ok" },
+    otherWork: "Patcher work is not done here."
+  };
   for (const tab of ["isBuy", "isSell", "isCommission"]) {
-    const data = { ...SAMPLE, isBuy: false, isSell: false, isCommission: false, [tab]: true, commissionGroups };
+    const data = { ...shop, isBuy: false, isSell: false, isCommission: false, [tab]: true };
     assert.equal(rootCount(template(data)), 1, tab);
   }
+  assert.equal(rootCount(template({ ...shop, actor: null })), 1, "no character");
 });
 
 const VOID = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);

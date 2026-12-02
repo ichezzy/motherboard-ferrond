@@ -19,6 +19,13 @@ export const BLUEPRINT_STAGES = ["rare", "veryRare", "legendary"];
 export const needsBlueprint = r => BLUEPRINT_STAGES.includes(r?.stage);
 export const BLUEPRINT_RECIPES = RECIPES.filter(needsBlueprint);
 
+/**
+ * Does a character know this recipe? Consumables, Common and Uncommon everyone knows;
+ * from Rare on only with the blueprint (vault). Unknown recipes are not shown at all,
+ * so nobody learns a recipe from the user interface.
+ */
+export const knowsRecipe = (r, blueprints) => Boolean(r) && (!needsBlueprint(r) || blueprints.has(r.key));
+
 /* -------------------------------------------- */
 /*  Ids and icons                               */
 /* -------------------------------------------- */
@@ -62,6 +69,11 @@ export function partRows(r, have, times = 1) {
 }
 
 export const hasParts = (r, have, times = 1) => partRows(r, have, times).every(row => row.ok);
+
+/** How many pieces are missing in total (for "2 parts missing"). */
+export function missingCount(r, have, times = 1) {
+  return partsFor(r, times).reduce((sum, p) => sum + Math.max(0, p.count - (have[p.key] ?? 0)), 0);
+}
 
 /* -------------------------------------------- */
 /*  Rolls                                       */
@@ -108,9 +120,15 @@ export function startProblem(r, { tier, blueprints, have, times = 1 }) {
 }
 
 /** A new countdown project (not for consumables). */
-export function newProject(r, now = Date.now()) {
+export function newProject(r, now = Date.now(), nr = 1) {
   const start = STAGES[r.stage].countdown ?? 1;
-  return { key: r.key, dc: r.roll.dc ?? STAGES[r.stage].dc, start, progress: start, parts: partsFor(r), started: now };
+  return { key: r.key, nr, dc: r.roll.dc ?? STAGES[r.stage].dc, start, progress: start, parts: partsFor(r), started: now, done: false, last: null };
+}
+
+/** The step a result moved the countdown, for the ticket ("−2", "+1", "±0"). */
+export function stepText(outcome) {
+  const step = COUNTDOWN_STEP[outcome];
+  return step < 0 ? `−${-step}` : step > 0 ? `+${step}` : "±0";
 }
 
 /** Countdown boxes for the window: filled = already ticked down. */

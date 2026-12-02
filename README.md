@@ -117,27 +117,43 @@ Augments come from the recipe table in the vault note *Crafting (DH)* (`npm run 
 (weapon features "Ikonis: …" on weapons and in the Homebrew settings). While dh-ikonis is on,
 the GM gets a reminder.
 
-### Crafting at the workbench
+### The workbench
 
-Every character has a **workbench**: the **Crafting** bar at the top of the inventory opens it
-(Daggerheart's sheet and Sleek UI). The recipes come from the vault note *Crafting (DH)*.
+Every character has a **workbench** – one window for everything a character builds and fits. The
+**Workbench** bar at the top of the inventory opens it (Daggerheart's sheet and Sleek UI); the Ikonis
+and Armor Part tabs on the item sheets link to it too. The left rail has six areas:
 
-- **New project:** pick a recipe (augment, device, armor part). The list shows the parts with ✓/✗
-  against the scrap in the inventory, the tier it needs and whether it needs a blueprint. Starting
-  takes the parts out of the inventory; **Cancel** gives them back.
-- **Blueprints:** from Rare on you need the recipe's **blueprint item** in the inventory
-  (compendium folder *Blueprints*). It is not used up.
+- **Overview** – the projects on the bench as workshop tickets (number, countdown boxes, last roll,
+  a *Done* stamp when finished), what you can build right now, your blueprints and your scrap.
+- **Build** – the recipes you know, filtered by *Ready* or *Missing parts*, and a work order with the
+  materials (have / missing) and **Start project**.
+- **Consumables** – lay out parts for several pieces and build them in one roll.
+- **Ikonis** – the slots of every Ikonis; install augments from the inventory or take them out.
+- **Armor** – the part slot of every armor; build a part in or take it out.
+- **Take apart** – take pieces apart or study them for their blueprint.
+
+The head shows whether the project roll and the study roll are ready (the GM can allow or take back
+either one there).
+
+**Recipes stay secret:** consumables, Common and Uncommon are known to everyone; from Rare on a recipe
+shows up only when its **blueprint item** is in the inventory – in the workbench, at the shop and in
+the item texts (Rare items don't list their parts). A piece you have no blueprint for shows
+"Parts unknown" until you take it apart.
+
+The recipes come from the vault note *Crafting (DH)*.
+
+- **Projects** take their parts when they start; **Cancel** gives them back.
 - **The roll:** taking **Work on a Project** at a long rest makes one roll ready – in Daggerheart's rest
   window or in the downtime window of *Daggerheart: Quick Actions* (when the GM applies the rest)
   (the GM can also allow one by hand). It is Daggerheart's own Finesse action roll against the
   project's Difficulty – Experiences, Hope and Fear as usual. The progress countdown moves like a
   Dynamic Countdown: Critical −3, Success with Hope −2, with Fear −1, Failure with Hope 0, with Fear +1
-  (never above its start). At 0 the item is in the inventory.
+  (never above its start). At 0 the item is in the inventory and the ticket gets its *Done* stamp.
 - **Consumables** are built in one roll (Difficulty 10): always at least one, up to tier + 1
   (tier + 2 on a critical, never more than you laid out). With Fear one of them is **Flawed**: before
   it works, a Fate Roll with the Hope Die – on 3 or more it works. Only the parts of what is built
   are used.
-- The GM can change a project's Difficulty in the workbench. Everything is posted in the chat.
+- The GM can change a project's Difficulty on its ticket. Everything is posted in the chat.
 - Stages: Consumable and Common Difficulty 10, Uncommon 12 (countdown 2), Rare 15 (3, Tier 2),
   Very Rare 18 (4, Tier 3), Legendary 21 (5, Tier 4).
 
@@ -154,6 +170,9 @@ card, the other parts come back then). The study roll comes from the downtime mo
 
 ### Having something built (Scrap Shack)
 
+The Scrap Shack window has the same look as the workbench: **Buy** and **Sell** with + / − and a
+basket bar, **Have it built** with a work order.
+
 The GM gives the open shop a **workshop**: **Scraphead** (the body: metal, mechanics, current),
 **Patcher** (the Aether: everything with Crystal or Silver in its recipe) or **both**. The shop
 window's tab **Commission** lists what this workshop builds:
@@ -161,13 +180,14 @@ window's tab **Commission** lists what this workshop builds:
 - No roll, no countdown. The wage is the most valuable part × the stage factor
   (Magnetzug: Relay 8 Chunks × 2 = 16 Chunks), in that part's currency; consumables per piece.
 - Parts come from the inventory; missing ones are bought from the shop's stock at their worth.
-- From Rare on without the blueprint, and from Very Rare on always (a favour), the GM is asked.
-  Whoever had a Rare or better piece built gets its blueprint.
+- Rare and up are listed only with the character's blueprint; from Very Rare on the GM is asked
+  (the workshop wants a favour).
 - The chat says what was built, the price and how long it takes.
 
 ### Armor parts
 
-Daggerheart's armor sheet gets a tab **Armor Part** with one slot. The owner builds a part in
+One part per armor – in the workbench (*Armor*) or on Daggerheart's armor sheet, tab **Armor Part**
+(open the armor item itself). The owner builds a part in
 (Prallblech, Hitzefutter) or takes it out again; the swap is posted in the chat. Installed, the part
 is an armor feature with an action that works once per long rest (Prallblech pays a Stress);
 Daggerheart's rest refreshes it.

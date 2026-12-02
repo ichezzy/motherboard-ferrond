@@ -13,7 +13,7 @@ import { AUGMENT_CATEGORY } from "./ikonis-rules.mjs";
 import { addAugmentItem } from "./augments.mjs";
 import { fromModulePack } from "./gm.mjs";
 import {
-  recipe, DEVICE_CATEGORY, ARMOR_PART_CATEGORY, BLUEPRINT_CATEGORY, BLUEPRINT_RECIPES,
+  recipe, needsBlueprint, DEVICE_CATEGORY, ARMOR_PART_CATEGORY, BLUEPRINT_CATEGORY, BLUEPRINT_RECIPES,
   productItemId, blueprintItemId, productIcon, BLUEPRINT_ICON
 } from "./crafting-rules.mjs";
 
@@ -22,9 +22,13 @@ const L = key => game.i18n.localize(key);
 const SCRAP_NAME = Object.fromEntries(SCRAP_ITEMS.map(i => [i.key, i.name]));
 export const partsText = parts => parts.map(p => `${p.count} ${SCRAP_NAME[p.key]}`).join(" · ");
 
-/** Text under a product: "Uncommon device · Parts: 3 Coil · …" (also used by the pack build). */
+/**
+ * Text under a product: "Uncommon device · Parts: 3 Coil · …" (also used by the pack build).
+ * From Rare on the parts are left out – they belong to the blueprint, not to the item.
+ */
 export function productFooter(r) {
-  return `<p><em>${STAGES[r.stage].label} ${PRODUCT_TYPES[r.type].label.toLowerCase()} · Parts: ${partsText(r.parts)}</em></p>`;
+  const kind = `${STAGES[r.stage].label} ${PRODUCT_TYPES[r.type].label.toLowerCase()}`;
+  return needsBlueprint(r) ? `<p><em>${kind}</em></p>` : `<p><em>${kind} · Parts: ${partsText(r.parts)}</em></p>`;
 }
 
 export function blueprintDescription(r) {

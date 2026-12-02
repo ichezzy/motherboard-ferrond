@@ -99,7 +99,16 @@ export function registerArmorPartTab() {
     Armor.PARTS = parts;
   }
   // Not "close" or "tab": Foundry handles those itself.
-  Object.assign(Armor.DEFAULT_OPTIONS.actions, { mbfPartInstall: onInstall, mbfPartRemove: onRemove });
+  Object.assign(Armor.DEFAULT_OPTIONS.actions, {
+    mbfPartInstall: onInstall,
+    mbfPartRemove: onRemove,
+    mbfOpenWorkbench: async function () {
+      const actor = ownerOf(this.document);
+      if (!actor) return;
+      const { openWorkbench } = await import("./workbench.mjs");
+      openWorkbench(actor, "armor");
+    }
+  });
 
   const prepare = Armor.prototype._preparePartContext;
   Armor.prototype._preparePartContext = async function (partId, context, options) {
@@ -115,6 +124,7 @@ function tabContext(armor) {
   const canEdit = armor.isOwner && Boolean(ownerOf(armor));
   return {
     canEdit,
+    hasOwner: Boolean(ownerOf(armor)),
     installed: recipe ? { key, name: recipe.name, img: productIcon(key), stage: STAGES[recipe.stage].label, effect: recipe.effect } : null,
     canInstall: canEdit && !recipe && availableParts(armor).length > 0,
     noPartsHint: canEdit && !recipe && !availableParts(armor).length

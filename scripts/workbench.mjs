@@ -1,19 +1,26 @@
 /**
- * The workbench: one window per character for crafting.
- * Views: projects (countdowns, the long-rest roll), new project, consumables.
- * Opened from the "Crafting" bar in the inventory (Daggerheart's sheet and Sleek UI).
+ * The workbench: one window per character for everything a character builds and fits.
+ * Areas (left rail): Overview · Build · Consumables · Ikonis · Armor · Take apart.
+ * Look and flow follow the design canvas "Ferrond Workbench" (styles/ferrond-ui.css).
+ * Opened from the "Workbench" bar in the inventory (Daggerheart's sheet and Sleek UI).
  */
 import { MODULE_ID, SCRAP_ITEMS, scrapIcon } from "./data.mjs";
 import { STAGES, PRODUCT_TYPES } from "./recipes.mjs";
 import { RECIPES } from "./recipes-data.mjs";
 import {
-  recipe, needsBlueprint, partRows, piecesAffordable, startProblem, countdownBoxes, productIcon, canStudy, studyDC
+  recipe, knowsRecipe, missingCount, piecesAffordable, startProblem, countdownBoxes, productIcon,
+  canStudy, studyDC
 } from "./crafting-rules.mjs";
-import { blueprintKeys, scrapCounts } from "./crafted-items.mjs";
+import { blueprintKeys, scrapCounts, partsText, craftedKeyOf } from "./crafted-items.mjs";
 import {
-  craftingState, actorTier, startProject, cancelProject, setProjectDC, setRollReady, rollProject, buildConsumables,
-  disassemblyKey, disassemble, studyPiece
+  craftingState, actorTier, startProject, cancelProject, clearProject, setProjectDC, setRollReady, rollProject,
+  buildConsumables, disassemblyKey, disassemble, studyPiece
 } from "./crafting.mjs";
+import { augment, augmentIcon } from "./ikonis-rules.mjs";
+import { augmentKeyOf } from "./augments.mjs";
+import { isIkonis, slotCount, installedKeys, installAugment, removeAugment } from "./ikonis.mjs";
+import { armorPart } from "./armor-part-rules.mjs";
+import { installedPart, availableParts, installArmorPart, removeArmorPart } from "./armor-parts.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = key => game.i18n.localize(key);
@@ -21,26 +28,54 @@ const F = (key, data) => game.i18n.format(key, data);
 const SCRAP_NAME = Object.fromEntries(SCRAP_ITEMS.map(i => [i.key, i.name]));
 const BUILD_TYPES = ["augment", "device", "armorPart"];
 
+const VIEWS = [
+  { id: "overview", icon: "fa-solid fa-table-cells-large" },
+  { id: "build", icon: "fa-solid fa-hammer" },
+  { id: "consumables", icon: "fa-solid fa-flask" },
+  { id: "ikonis", icon: "fa-solid fa-microchip" },
+  { id: "armor", icon: "fa-solid fa-shield-halved" },
+  { id: "takeApart", icon: "fa-solid fa-screwdriver" }
+];
+
+const typeLabel = r => PRODUCT_TYPES[r.type].label;
+const stageLabel = r => STAGES[r.stage].label;
+const pad = n => String(n).padStart(3, "0");
+const tagsOf = item => {
+  try {
+    return (item.system._getTags?.() ?? []).filter(t => typeof t === "string" && t.trim()).join(" · ");
+  } catch {
+    return "";
+  }
+};
+
 export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
-    classes: ["mbf-workbench"],
+    classes: ["mbf-workbench", "mbf-ui"],
     window: { title: "MBF.Crafting.Title", icon: "fa-solid fa-screwdriver-wrench", resizable: true },
-    position: { width: 640, height: 720 },
-    // Not "tab" or "close": Foundry handles those itself.
+    position: { width: 1040, height: 760 },
+    // Every action starts with "mbf": Foundry handles "close" and "tab" itself.
     actions: {
       mbfView: Workbench.#onView,
+      mbfFilter: Workbench.#onFilter,
+      mbfSelect: Workbench.#onSelect,
       mbfStart: Workbench.#onStart,
-      mbfCancel: Workbench.#onCancel,
       mbfRoll: Workbench.#onRoll,
+      mbfCancel: Workbench.#onCancel,
+      mbfClear: Workbench.#onClear,
+      mbfCount: Workbench.#onCount,
       mbfBuild: Workbench.#onBuild,
-      mbfGrantRoll: Workbench.#onGrantRoll,
-      mbfDisassemble: Workbench.#onDisassemble,
-      mbfStudy: Workbench.#onStudy
+      mbfInstall: Workbench.#onInstall,
+      mbfEject: Workbench.#onEject,
+      mbfPartIn: Workbench.#onPartIn,
+      mbfPartOut: Workbench.#onPartOut,
+      mbfTakeApart: Workbench.#onTakeApart,
+      mbfStudy: Workbench.#onStudy,
+      mbfGrant: Workbench.#onGrant
     }
   };
 
   static PARTS = {
-    body: { template: `modules/${MODULE_ID}/templates/workbench.hbs`, scrollable: [".mbf-wb-scroll"] }
+    body: { template: `modules/${MODULE_ID}/templates/workbench.hbs`, scrollable: [".mbf-main"] }
   };
 
   constructor(actor, options = {}) {
@@ -48,10 +83,19 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
     this.actor = actor;
   }
 
-  #view = "projects";
+  #view = "overview";
+  #filter = "all";
+  #selected = null;
+  #counts = {};
 
   get title() {
     return F("MBF.Crafting.WindowTitle", { actor: this.actor.name });
+  }
+
+  /** Open on an area (used by the inventory bar and the item-sheet tabs). */
+  show(view) {
+    if (VIEWS.some(v => v.id === view)) this.#view = view;
+    return this.render({ force: true });
   }
 
   async _prepareContext() {
@@ -63,89 +107,159 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
     const canEdit = actor.isOwner;
     const isGM = game.user.isGM;
 
-    const projects = Object.entries(state.projects).map(([id, p]) => {
-      const r = recipe(p.key);
+    const statusOf = r => {
+      if (tier < r.tier) return { ready: false, cls: "", chip: F("MBF.UI.NeedsTier", { tier: r.tier }), reason: L("MBF.UI.ReasonTier") };
+      const missing = missingCount(r, have);
+      if (missing > 0) {
+        return { ready: false, cls: "is-warn", chip: F(missing === 1 ? "MBF.UI.MissingOne" : "MBF.UI.MissingMany", { count: missing }), reason: L("MBF.UI.ReasonParts") };
+      }
+      return { ready: true, cls: "is-ready", chip: L("MBF.UI.Ready"), reason: "" };
+    };
+    const partRow = (key, need) => {
+      const own = have[key] ?? 0;
       return {
-        id,
-        name: r?.name ?? p.key,
-        img: productIcon(p.key),
-        type: r ? PRODUCT_TYPES[r.type].label : "",
-        stage: r ? STAGES[r.stage].label : "",
-        dc: p.dc,
-        boxes: countdownBoxes(p),
-        left: p.progress,
-        start: p.start,
-        parts: p.parts.map(x => ({ name: SCRAP_NAME[x.key] ?? x.key, img: scrapIcon(x.key), count: x.count }))
-      };
-    }).sort((a, b) => a.name.localeCompare(b.name));
-
-    const row = r => {
-      const problem = startProblem(r, { tier, blueprints, have });
-      return {
-        key: r.key,
-        name: r.name,
-        img: productIcon(r.key),
-        stage: STAGES[r.stage].label,
-        tier: r.tier,
-        effect: r.effect,
-        blueprint: needsBlueprint(r),
-        hasBlueprint: blueprints.has(r.key),
-        parts: partRows(r, have).map(p => ({ ...p, name: SCRAP_NAME[p.key] ?? p.key, img: scrapIcon(p.key) })),
-        problem: problem ? L(problem) : "",
-        ok: !problem
+        img: scrapIcon(key), name: SCRAP_NAME[key] ?? key, need,
+        missing: own < need,
+        haveText: own >= need ? F("MBF.UI.HaveOk", { have: own }) : F("MBF.UI.HaveMissing", { have: own, missing: need - own })
       };
     };
 
-    const groups = BUILD_TYPES.map(type => ({
-      label: L(`MBF.Crafting.Group.${type}`),
-      recipes: RECIPES.filter(r => r.type === type).map(row)
-    }));
+    // Recipes this character knows (from Rare on only with the blueprint) – nobody sees the rest.
+    const known = RECIPES.filter(r => knowsRecipe(r, blueprints));
+    const buildable = known.filter(r => BUILD_TYPES.includes(r.type)).map(r => ({ r, st: statusOf(r) }));
+    const readyCount = buildable.filter(b => b.st.ready).length;
 
-    const consumables = RECIPES.filter(r => r.type === "consumable").map(r => {
-      const affordable = piecesAffordable(r, have);
-      return { ...row(r), affordable, max: Math.max(1, affordable), canBuild: canEdit && state.rollReady && affordable > 0 };
-    });
-
-    const pieces = actor.items
-      .filter(item => disassemblyKey(item))
-      .map(item => {
-        const key = disassemblyKey(item);
-        const r = recipe(key);
-        const studyable = canStudy(r) && !blueprints.has(key);
+    /* ---------- Overview ---------- */
+    const projects = Object.entries(state.projects)
+      .map(([id, p]) => {
+        const r = recipe(p.key);
+        const last = p.last?.outcome ? `${L(`MBF.Crafting.Outcome.${p.last.outcome}`)} · ${p.last.step}` : "";
+        const good = ["critical", "hope", "fear"].includes(p.last?.outcome);
         return {
-          id: item.id,
-          name: item.name,
-          img: item.img,
-          qty: item.system.quantity ?? 1,
-          multi: (item.system.quantity ?? 1) > 1,
-          type: PRODUCT_TYPES[r.type].label,
-          stage: STAGES[r.stage].label,
-          parts: r.parts.map(x => ({ name: SCRAP_NAME[x.key] ?? x.key, img: scrapIcon(x.key), count: x.count })),
-          studyable,
-          studyDC: studyable ? studyDC(r) : null,
-          canStudy: studyable && canEdit && state.studyReady
+          id, sortNr: Number(p.nr) || 0, nr: pad(Number(p.nr) || 0),
+          name: r?.name ?? p.key, img: productIcon(p.key),
+          type: r ? typeLabel(r) : "", stage: r ? stageLabel(r) : "", dc: p.dc,
+          boxes: countdownBoxes(p),
+          progressText: p.done ? L("MBF.UI.FinishedText") : F("MBF.UI.Ticked", { done: p.start - p.progress, start: p.start }),
+          parts: partsText(p.parts ?? []),
+          last, hasLast: Boolean(last), lastCls: good ? "is-ready" : "is-warn",
+          done: Boolean(p.done),
+          canRoll: canEdit && state.rollReady && !p.done
         };
       })
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort((a, b) => a.sortNr - b.sortNr);
 
+    const readyList = buildable.filter(b => b.st.ready).slice(0, 4)
+      .map(({ r }) => ({ key: r.key, name: r.name, stage: stageLabel(r), img: productIcon(r.key) }));
+    const blueprintList = [...blueprints].map(k => recipe(k)).filter(Boolean)
+      .map(r => ({ name: r.name, stage: stageLabel(r) }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    const pouch = SCRAP_ITEMS.filter(i => (have[i.key] ?? 0) > 0).map(i => ({ img: scrapIcon(i.key), name: i.name, count: have[i.key] }));
+
+    /* ---------- Build ---------- */
+    const shown = buildable.filter(b => this.#filter === "all" || (this.#filter === "ready" ? b.st.ready : !b.st.ready));
+    if (!buildable.some(b => b.r.key === this.#selected)) this.#selected = (buildable.find(b => b.st.ready) ?? buildable[0])?.r.key ?? null;
+    const selB = buildable.find(b => b.r.key === this.#selected);
+    const sel = selB ? {
+      key: selB.r.key, name: selB.r.name, img: productIcon(selB.r.key),
+      type: typeLabel(selB.r), stage: stageLabel(selB.r), dc: selB.r.roll.dc ?? STAGES[selB.r.stage].dc,
+      effect: selB.r.effect,
+      rows: selB.r.parts.map(p => partRow(p.key, p.count)),
+      ready: selB.st.ready && canEdit, reason: selB.st.reason
+    } : null;
+    const filters = [["all", buildable.length], ["ready", readyCount], ["missing", buildable.length - readyCount]]
+      .map(([id, count]) => ({ id, count, label: L(`MBF.UI.Filter.${id}`), active: this.#filter === id }));
+
+    /* ---------- Consumables ---------- */
+    const consumables = known.filter(r => r.type === "consumable").map(r => {
+      const affordable = piecesAffordable(r, have);
+      const max = Math.max(1, affordable);
+      const count = Math.min(max, Math.max(1, this.#counts[r.key] ?? max));
+      return {
+        key: r.key, name: r.name, img: productIcon(r.key), effect: r.effect, count,
+        rows: r.parts.map(p => partRow(p.key, p.count)),
+        canDec: count > 1, canInc: count < max,
+        canBuild: canEdit && state.rollReady && affordable > 0,
+        note: affordable < 1 ? L("MBF.UI.NoPieces") : !state.rollReady ? L("MBF.UI.NeedsProjectRoll") : F("MBF.UI.UpTo", { count: affordable })
+      };
+    });
+
+    /* ---------- Ikonis ---------- */
+    const ikonisWeapons = actor.items.filter(i => isIkonis(i));
+    const ikonis = ikonisWeapons.map(w => {
+      const keys = installedKeys(w);
+      const max = slotCount(w);
+      return {
+        id: w.id, name: w.name, img: w.img, tags: tagsOf(w),
+        slotText: F("MBF.UI.SlotsTier", { used: keys.length, max, tier }),
+        slots: [
+          ...keys.map(k => ({ filled: true, key: k, name: augment(k)?.name ?? k, img: augmentIcon(k), effect: augment(k)?.effect ?? "" })),
+          ...Array.from({ length: Math.max(0, max - keys.length) }, () => ({ filled: false }))
+        ]
+      };
+    });
+    const invAugments = actor.items.filter(i => augmentKeyOf(i)).map(item => {
+      const key = augmentKeyOf(item);
+      const targets = ikonisWeapons
+        .filter(w => installedKeys(w).length < slotCount(w) && !installedKeys(w).includes(key))
+        .map(w => ({ weaponId: w.id, label: ikonisWeapons.length > 1 ? F("MBF.UI.InstallIn", { weapon: w.name }) : L("MBF.UI.Install") }));
+      return {
+        id: item.id, name: augment(key)?.name ?? item.name, img: item.img, qty: item.system.quantity ?? 1,
+        multi: (item.system.quantity ?? 1) > 1, stage: augment(key) ? stageLabel(augment(key)) : "",
+        effect: augment(key)?.effect ?? "", targets, hasTargets: targets.length > 0 && canEdit
+      };
+    });
+
+    /* ---------- Armor ---------- */
+    const armors = actor.items.filter(i => i.type === "armor")
+      .sort((a, b) => Number(Boolean(b.system.equipped)) - Number(Boolean(a.system.equipped)));
+    const armorList = armors.map(a => {
+      const key = installedPart(a);
+      const rp = key && armorPart(key);
+      return {
+        id: a.id, name: a.name, img: a.img, tags: tagsOf(a), equipped: Boolean(a.system.equipped),
+        part: rp ? { name: rp.name, img: productIcon(key), effect: rp.effect } : null
+      };
+    });
+    const partItems = armors.length ? availableParts(armors[0]) : [];
+    const invParts = partItems.map(item => {
+      const targets = armors.filter(a => !installedPart(a))
+        .map(a => ({ armorId: a.id, label: armors.length > 1 ? F("MBF.UI.BuildInto", { armor: a.name }) : L("MBF.UI.BuildIn") }));
+      return { id: item.id, name: item.name, img: item.img, effect: recipe(craftedKeyOf(item))?.effect ?? "", targets, hasTargets: targets.length > 0 && canEdit };
+    });
+
+    /* ---------- Take apart ---------- */
+    const pieces = actor.items.filter(i => disassemblyKey(i)).map(item => {
+      const key = disassemblyKey(item);
+      const r = recipe(key);
+      const knownParts = knowsRecipe(r, blueprints);
+      const studyable = canStudy(r) && !blueprints.has(key);
+      return {
+        id: item.id, name: item.name, img: item.img, type: typeLabel(r), stage: stageLabel(r),
+        qty: item.system.quantity ?? 1, multi: (item.system.quantity ?? 1) > 1,
+        known: knownParts, parts: knownParts ? partsText(r.parts) : "",
+        studyable, studyDC: studyable ? studyDC(r) : null,
+        canStudy: studyable && canEdit && state.studyReady
+      };
+    }).sort((a, b) => a.name.localeCompare(b.name));
+
+    const badge = { overview: projects.length, build: readyCount, takeApart: pieces.length };
     return {
-      actorName: actor.name,
-      tier,
-      isGM,
-      canEdit,
-      rollReady: state.rollReady,
-      studyReady: state.studyReady,
-      isDisassemble: this.#view === "disassemble",
-      pieces,
-      view: this.#view,
-      isProjects: this.#view === "projects",
-      isNew: this.#view === "new",
-      isConsumables: this.#view === "consumables",
-      projects,
-      hasProjects: projects.length > 0,
-      groups,
+      actorName: actor.name, tier, isGM, canEdit,
+      rollReady: state.rollReady, studyReady: state.studyReady,
+      nav: VIEWS.map(v => ({ ...v, label: L(`MBF.UI.View.${v.id}`), active: this.#view === v.id, badge: badge[v.id] ?? 0, hasBadge: Boolean(badge[v.id]) })),
+      isOverview: this.#view === "overview", isBuild: this.#view === "build", isConsumables: this.#view === "consumables",
+      isIkonis: this.#view === "ikonis", isArmor: this.#view === "armor", isTakeApart: this.#view === "takeApart",
+      projects, readyList, blueprints: blueprintList, pouch,
+      filters, buildList: shown.map(({ r, st }) => ({
+        key: r.key, name: r.name, img: productIcon(r.key), type: typeLabel(r), stage: stageLabel(r),
+        chip: st.chip, chipCls: st.cls, active: r.key === this.#selected
+      })),
+      sel, hasSel: Boolean(sel),
       consumables,
-      blueprints: [...blueprints].map(k => recipe(k)?.name).filter(Boolean).sort()
+      ikonis, hasIkonis: ikonis.length > 0, invAugments,
+      armors: armorList, hasArmor: armorList.length > 0, invParts,
+      pieces
     };
   }
 
@@ -157,70 +271,108 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
+  /* ---------- Actions (this = the workbench) ---------- */
+
   static #onView(event, target) {
     this.#view = target.dataset.view;
     this.render();
   }
 
-  static async #onStart(event, target) {
-    const r = recipe(target.dataset.key);
-    if (!r) return;
-    const yes = await foundry.applications.api.DialogV2.confirm({
-      window: { title: L("MBF.Crafting.StartTitle") },
-      content: `<p>${F("MBF.Crafting.StartHint", { item: foundry.utils.escapeHTML(r.name) })}</p>`,
-      rejectClose: false
-    });
-    if (!yes) return;
-    const ok = await run(() => startProject(this.actor, r.key));
-    if (ok !== false) {
-      this.#view = "projects";
-      this.render();
-    }
+  static #onFilter(event, target) {
+    this.#filter = target.dataset.filter;
+    this.render();
   }
 
-  static async #onCancel(event, target) {
-    const yes = await foundry.applications.api.DialogV2.confirm({
-      window: { title: L("MBF.Crafting.CancelTitle") },
-      content: `<p>${L("MBF.Crafting.CancelHint")}</p>`,
-      rejectClose: false
-    });
-    if (yes) await run(() => cancelProject(this.actor, target.dataset.id));
+  static #onSelect(event, target) {
+    this.#selected = target.dataset.key;
+    if (target.dataset.view) this.#view = target.dataset.view;
+    this.render();
+  }
+
+  static async #onStart() {
+    const r = recipe(this.#selected);
+    if (!r) return;
+    const yes = await confirm(L("MBF.Crafting.StartTitle"), F("MBF.Crafting.StartHint", { item: foundry.utils.escapeHTML(r.name) }));
+    if (!yes) return;
+    if (await run(() => startProject(this.actor, r.key))) {
+      this.#view = "overview";
+      this.render();
+    }
   }
 
   static async #onRoll(event, target) {
     await run(() => rollProject(this.actor, target.dataset.id));
   }
 
+  static async #onCancel(event, target) {
+    const yes = await confirm(L("MBF.Crafting.CancelTitle"), L("MBF.Crafting.CancelHint"));
+    if (yes) await run(() => cancelProject(this.actor, target.dataset.id));
+  }
+
+  static async #onClear(event, target) {
+    await run(() => clearProject(this.actor, target.dataset.id));
+  }
+
+  static #onCount(event, target) {
+    const key = target.dataset.key;
+    const r = recipe(key);
+    if (!r) return;
+    const max = Math.max(1, piecesAffordable(r, scrapCounts(this.actor)));
+    const now = this.#counts[key] ?? max;
+    this.#counts[key] = Math.min(max, Math.max(1, now + Number(target.dataset.delta || 0)));
+    this.render();
+  }
+
   static async #onBuild(event, target) {
-    const input = this.element.querySelector(`input[data-mbf-max="${target.dataset.key}"]`);
-    await run(() => buildConsumables(this.actor, target.dataset.key, Number(input?.value) || 1));
+    const key = target.dataset.key;
+    const r = recipe(key);
+    const max = Math.max(1, piecesAffordable(r, scrapCounts(this.actor)));
+    await run(() => buildConsumables(this.actor, key, Math.min(max, this.#counts[key] ?? max)));
   }
 
-  static async #onGrantRoll(event, target) {
-    await run(() => setRollReady(this.actor, target.dataset.ready === "true", target.dataset.kind));
+  static async #onInstall(event, target) {
+    const weapon = this.actor.items.get(target.dataset.weapon);
+    const item = this.actor.items.get(target.dataset.item);
+    if (weapon && item) await run(() => installAugment(weapon, item));
   }
 
-  static async #onDisassemble(event, target) {
+  static async #onEject(event, target) {
+    const weapon = this.actor.items.get(target.dataset.weapon);
+    if (weapon) await run(() => removeAugment(weapon, target.dataset.key));
+  }
+
+  static async #onPartIn(event, target) {
+    const armor = this.actor.items.get(target.dataset.armor);
+    const item = this.actor.items.get(target.dataset.item);
+    if (armor && item) await run(() => installArmorPart(armor, item));
+  }
+
+  static async #onPartOut(event, target) {
+    const armor = this.actor.items.get(target.dataset.armor);
+    if (armor) await run(() => removeArmorPart(armor));
+  }
+
+  static async #onTakeApart(event, target) {
     const item = this.actor.items.get(target.dataset.id);
     if (!item) return;
-    const yes = await foundry.applications.api.DialogV2.confirm({
-      window: { title: L("MBF.Crafting.DisassembleTitle") },
-      content: `<p>${F("MBF.Crafting.DisassembleHint", { item: foundry.utils.escapeHTML(item.name) })}</p>`,
-      rejectClose: false
-    });
+    const yes = await confirm(L("MBF.Crafting.DisassembleTitle"), F("MBF.Crafting.DisassembleHint", { item: foundry.utils.escapeHTML(item.name) }));
     if (yes) await run(() => disassemble(this.actor, item));
   }
 
   static async #onStudy(event, target) {
     const item = this.actor.items.get(target.dataset.id);
     if (!item) return;
-    const yes = await foundry.applications.api.DialogV2.confirm({
-      window: { title: L("MBF.Crafting.StudyConfirmTitle") },
-      content: `<p>${F("MBF.Crafting.StudyConfirmHint", { item: foundry.utils.escapeHTML(item.name) })}</p>`,
-      rejectClose: false
-    });
+    const yes = await confirm(L("MBF.Crafting.StudyConfirmTitle"), F("MBF.Crafting.StudyConfirmHint", { item: foundry.utils.escapeHTML(item.name) }));
     if (yes) await run(() => studyPiece(this.actor, item));
   }
+
+  static async #onGrant(event, target) {
+    await run(() => setRollReady(this.actor, target.dataset.ready === "true", target.dataset.kind));
+  }
+}
+
+function confirm(title, html) {
+  return foundry.applications.api.DialogV2.confirm({ window: { title }, content: `<p>${html}</p>`, rejectClose: false });
 }
 
 /** Runs an action and shows its error as a warning. Returns false on error. */
@@ -234,11 +386,11 @@ async function run(fn) {
   }
 }
 
-export function openWorkbench(actor) {
+/** Open a character's workbench, optionally on an area ("ikonis", "armor", …). */
+export function openWorkbench(actor, view) {
   if (!actor || actor.type !== "character") return;
-  const existing = foundry.applications.instances.get(`mbf-workbench-${actor.id}`);
-  if (existing) return existing.render({ force: true });
-  return new Workbench(actor).render({ force: true });
+  const app = foundry.applications.instances.get(`mbf-workbench-${actor.id}`) ?? new Workbench(actor);
+  return app.show(view);
 }
 
 /** Re-render open workbenches when their character, its items or its flags change. */

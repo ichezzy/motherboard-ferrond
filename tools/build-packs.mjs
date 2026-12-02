@@ -81,15 +81,13 @@ export function itemDocuments() {
   const stageOrder = Object.keys(STAGES);
   for (const recipe of AUGMENTS) {
     const id = augmentItemId(recipe.key);
-    const SCRAP_NAME = Object.fromEntries(SCRAP_ITEMS.map(i => [i.key, i.name]));
-    const parts = recipe.parts.map(p => `${p.count} ${SCRAP_NAME[p.key]}`).join(" · ");
     docs.push({
       _id: id,
       name: recipe.name,
       type: "loot",
       img: augmentIcon(recipe.key),
       system: {
-        description: `${recipe.effect}<p><em>${STAGES[recipe.stage].label} augment · Parts: ${parts}</em></p>`,
+        description: `${recipe.effect}${productFooter(recipe)}`,
         quantity: 1,
         category: AUGMENT_CATEGORY,
         categoryData: { key: recipe.key },

@@ -14,6 +14,7 @@ import {
   makeIkonis, unmakeIkonis, installAugment, removeAugment
 } from "./ikonis.mjs";
 import { esc } from "./gm.mjs";
+import { openWorkbench } from "./workbench.mjs";
 
 const TAB = "ikonis";
 const L = key => game.i18n.localize(key);
@@ -50,7 +51,11 @@ export function registerIkonisTab() {
     mbfIkonisMake: onMake,
     mbfIkonisUnmake: onUnmake,
     mbfIkonisInstall: onInstall,
-    mbfIkonisRemove: onRemove
+    mbfIkonisRemove: onRemove,
+    mbfOpenWorkbench: function () {
+      const actor = ownerOf(this.document);
+      if (actor) openWorkbench(actor, "ikonis");
+    }
   });
 
   const prepare = Weapon.prototype._preparePartContext;

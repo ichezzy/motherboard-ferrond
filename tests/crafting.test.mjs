@@ -144,3 +144,15 @@ test("armor parts: once per long rest, Prallblech costs a Stress", async () => {
   assert.equal(keyOfPartFeature(partFeatureId("prallblech")), "prallblech");
   assert.equal(keyOfPartFeature("ferrond-aug-force"), null);
 });
+
+test("Rare and up stay hidden without the blueprint – in the UI and in the item text", async () => {
+  const { knowsRecipe, missingCount, stepText } = await import("../scripts/crafting-rules.mjs");
+  const { productFooter } = await import("../scripts/crafted-items.mjs");
+  assert.equal(knowsRecipe(recipe("magnetzug"), new Set()), true);
+  assert.equal(knowsRecipe(recipe("zapfer"), new Set()), false);
+  assert.equal(knowsRecipe(recipe("zapfer"), new Set(["zapfer"])), true);
+  assert.equal(missingCount(recipe("magnetzug"), { coil: 8, cobalt: 4, copper: 2, relay: 1 }), 1);
+  assert.deepEqual(["critical", "fear", "failHope", "failFear"].map(stepText), ["−3", "−1", "±0", "+1"]);
+  assert.match(productFooter(recipe("magnetzug")), /Parts: 6 Coil/);
+  assert.doesNotMatch(productFooter(recipe("zapfer")), /Parts|Crystal/);
+});

@@ -34,7 +34,7 @@ function actionNames() {
 
 test("the scan finds the module's actions", () => {
   const names = actionNames().map(a => a.name);
-  for (const name of ["reroll", "closeShop", "switchTab", "buy", "sell", "reset"]) assert.ok(names.includes(name), name);
+  for (const name of ["reroll", "closeShop", "reset", "mbfTab", "mbfBuy", "mbfSell", "mbfView", "mbfRoll", "mbfStudy"]) assert.ok(names.includes(name), name);
 });
 
 test("no window uses an action name Foundry handles itself", () => {
