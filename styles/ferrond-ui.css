@@ -1,9 +1,10 @@
 /* ============================================================
    Ferrond UI – the look of the module's own windows
-   (Workbench, Scrap Shack). Design: canvas "Ferrond Workbench",
-   after the Ferrond sheets: dark head block, rust orange and
-   turquoise like the coins, pill section titles, small capital
-   labels, typewriter hints, projects as workshop tickets.
+   (Workbench, Scrap Shack, and the GM windows with .mbf-gm).
+   Design: canvas "Ferrond Workbench", after the Ferrond sheets:
+   dark head block, rust orange and turquoise like the coins,
+   pill section titles, small capital labels, typewriter hints,
+   projects as workshop tickets.
    ============================================================ */
 
 .mbf-ui {
@@ -127,7 +128,7 @@
   min-height: 0;
 }
 .mbf-ui .mbf-rail {
-  width: 190px;
+  width: 220px;
   flex: none;
   display: flex;
   flex-direction: column;
@@ -136,24 +137,36 @@
   background: var(--mbf-rail);
   border-right: 1px solid #2B2D33;
 }
+/* Foundry gives every <button> a fixed height and centres its content;
+   the module's buttons are rows, tabs and cards, so they size themselves. */
+.mbf-ui .mbf-rail-btn,
+.mbf-ui .mbf-pick,
+.mbf-ui .mbf-tab,
+.mbf-ui .mbf-filter,
+.mbf-ui .mbf-btn,
+.mbf-ui .mbf-new-ticket { height: auto; }
+
 .mbf-ui .mbf-rail-btn {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-start;
+  gap: 12px;
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 12px;
   border: none;
   border-radius: 6px;
   background: transparent;
   color: var(--mbf-text-2);
-  font: 700 15px var(--mbf-font-head);
-  letter-spacing: 1.2px;
+  font: 700 14px var(--mbf-font-head);
+  letter-spacing: 1px;
+  white-space: nowrap;
   text-transform: uppercase;
   text-align: left;
   box-shadow: none;
 }
-.mbf-ui .mbf-rail-btn i { width: 18px; text-align: center; color: var(--mbf-faint); }
+.mbf-ui .mbf-rail-btn i { flex: none; width: 20px; text-align: center; color: var(--mbf-faint); }
+.mbf-ui .mbf-rail-btn span:first-of-type { flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; }
 .mbf-ui .mbf-rail-btn:hover { background: var(--mbf-card); color: #FFFFFF; }
 .mbf-ui .mbf-rail-btn.active { background: var(--mbf-card); color: #FFFFFF; }
 .mbf-ui .mbf-rail-btn.active i { color: var(--mbf-accent); }
@@ -232,7 +245,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 10px;
+  margin-bottom: 16px;
 }
 .mbf-ui .mbf-section-head::after {
   content: "";
@@ -302,6 +315,7 @@
 .mbf-ui .mbf-stack { display: flex; flex-direction: column; gap: 8px; }
 .mbf-ui .mbf-card {
   display: flex;
+  flex-direction: row; /* the chat card of ferrond.css is a column */
   gap: 12px;
   align-items: center;
   padding: 10px 12px;
@@ -327,9 +341,11 @@
 .mbf-ui .mbf-pick {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: flex-start;
+  gap: 14px;
   width: 100%;
-  padding: 8px 12px;
+  min-height: 68px;
+  padding: 10px 14px;
   border-radius: 6px;
   background: var(--mbf-card);
   border: 1.5px solid var(--mbf-line);
@@ -339,7 +355,42 @@
 }
 .mbf-ui .mbf-pick:hover { border-color: var(--mbf-line-2); }
 .mbf-ui .mbf-pick.active { border-color: var(--mbf-accent); }
-.mbf-ui .mbf-pick .mbf-sub-line { display: block; font: 400 13px var(--mbf-font-body); color: var(--mbf-muted); }
+.mbf-ui .mbf-pick img { width: 48px; height: 48px; }
+.mbf-ui .mbf-pick.is-small { min-height: 52px; padding: 6px 12px; }
+.mbf-ui .mbf-pick.is-small img { width: 36px; height: 36px; }
+.mbf-ui .mbf-pick-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.mbf-ui .mbf-pick .mbf-name { line-height: 1.1; }
+.mbf-ui .mbf-pick .mbf-sub-line { display: block; font: 400 13px/1.2 var(--mbf-font-body); color: var(--mbf-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mbf-ui .mbf-pick .mbf-chip { flex: none; }
+
+/* A small "?" next to a section title: the rules sit in its tooltip. */
+.mbf-ui .mbf-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--mbf-line-2);
+  color: var(--mbf-muted);
+  font: 700 12px var(--mbf-font-body);
+  cursor: help;
+}
+.mbf-ui .mbf-help:hover { border-color: var(--mbf-accent); color: var(--mbf-accent-soft); }
+.mbf-ui .mbf-section-head .mbf-help { order: 1; }
+.mbf-ui .mbf-section-head::after { order: 2; }
+
+/* Rules that are only needed now and then: folded away. */
+.mbf-ui details.mbf-rules { border-top: 1px solid var(--mbf-line); padding-top: 10px; }
+.mbf-ui details.mbf-rules summary {
+  cursor: pointer;
+  font: 600 12px var(--mbf-font-body);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mbf-muted);
+}
+.mbf-ui details.mbf-rules[open] summary { margin-bottom: 10px; }
 .mbf-ui .mbf-new-ticket {
   min-height: 170px;
   border: 2px dashed var(--mbf-line-2);
@@ -525,7 +576,8 @@
 }
 .mbf-ui .mbf-wallet .mbf-coin { display: inline-flex; align-items: center; gap: 4px; padding: 0 6px; font: 700 16px var(--mbf-font-head); }
 .mbf-ui .mbf-wallet select {
-  max-width: 140px;
+  width: 200px;
+  max-width: 240px;
   height: 26px;
   background: var(--mbf-card);
   color: var(--mbf-text);
@@ -584,3 +636,159 @@
   padding: 0 0.6rem;
   font-size: var(--font-size-12, 0.85rem);
 }
+
+/* ---------- GM windows: Scrap Reward, Scrap Shack (GM), Loot Table ---------- */
+.application.mbf-ui.mbf-gm .window-content { overflow-y: auto; }
+.mbf-ui.mbf-gm .mbf-gm-body { display: flex; flex-direction: column; min-height: 0; }
+.mbf-ui .mbf-head.is-compact { align-items: center; padding: 12px 18px 10px; }
+.mbf-ui .mbf-head.is-compact .mbf-title { font-size: 24px; }
+.mbf-ui .mbf-head.is-compact .mbf-sub { margin-top: 4px; }
+.mbf-ui.mbf-gm .mbf-gm-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px 12px;
+  background: var(--mbf-main);
+}
+.mbf-ui.mbf-gm .mbf-section-head { margin: 4px 0 16px; }
+.mbf-ui.mbf-gm .form-group { margin: 0; }
+.mbf-ui.mbf-gm .form-group > label {
+  font: 700 13px var(--mbf-font-head);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mbf-text-2);
+}
+.mbf-ui.mbf-gm select,
+.mbf-ui.mbf-gm input[type="text"],
+.mbf-ui.mbf-gm input[type="number"] {
+  height: 34px;
+  background: var(--mbf-card);
+  color: var(--mbf-text);
+  border: 1px solid var(--mbf-line-2);
+  border-radius: 6px;
+  font: 600 14px var(--mbf-font-body);
+  box-shadow: none;
+}
+.mbf-ui.mbf-gm input[type="number"] { text-align: center; }
+.mbf-ui.mbf-gm select:focus,
+.mbf-ui.mbf-gm input:focus { border-color: var(--mbf-accent); outline: none; box-shadow: none; }
+.mbf-ui.mbf-gm .hint { font: 400 12px/1.5 var(--mbf-font-mono); color: var(--mbf-faint); margin: 0; }
+.mbf-ui.mbf-gm input[type="checkbox"],
+.mbf-ui.mbf-gm input[type="radio"] { accent-color: var(--mbf-accent); }
+
+/* Footer buttons in one row, the main one in rust */
+.mbf-ui.mbf-gm .form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 18px;
+  background: var(--mbf-head);
+  border-top: 1px solid #2B2D33;
+}
+.mbf-ui.mbf-gm .form-footer button {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid #5A5E66;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mbf-text);
+  font: 700 14px var(--mbf-font-head);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.mbf-ui.mbf-gm .form-footer button:hover { background: var(--mbf-card-2); }
+.mbf-ui.mbf-gm .form-footer button[type="submit"] { background: var(--mbf-accent-dark); border-color: var(--mbf-accent-dark); color: #FFFFFF; }
+.mbf-ui.mbf-gm .form-footer button[type="submit"]:hover { background: var(--mbf-accent); border-color: var(--mbf-accent); }
+
+/* Scrap Reward: fight or search as two pills, characters as rows */
+.mbf-ui.mbf-gm .mbf-source { gap: 8px; }
+.mbf-ui.mbf-gm .mbf-source label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px 4px 8px;
+  border: 1.5px solid var(--mbf-line-2);
+  border-radius: 999px;
+  font: 600 13px var(--mbf-font-body);
+  color: var(--mbf-text-2);
+  cursor: pointer;
+}
+.mbf-ui.mbf-gm .mbf-source label:has(input:checked) { border-color: var(--mbf-accent); background: var(--mbf-card); color: #FFFFFF; }
+.mbf-ui.mbf-gm .mbf-dc-column { font: 600 13px var(--mbf-font-body); color: var(--mbf-muted); }
+.mbf-ui.mbf-gm table.mbf-reward-actors {
+  width: 100%;
+  margin: 0;
+  border: none;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+  background: none;
+}
+.mbf-ui.mbf-gm .mbf-reward-actors thead th {
+  padding: 0 6px 2px;
+  border: none;
+  background: none;
+  font: 600 11px var(--mbf-font-body);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mbf-muted);
+}
+.mbf-ui.mbf-gm .mbf-reward-actors tbody tr,
+.mbf-ui.mbf-gm .mbf-reward-actors tbody tr:nth-child(odd),
+.mbf-ui.mbf-gm .mbf-reward-actors tbody tr:nth-child(even) { background: var(--mbf-card); }
+.mbf-ui.mbf-gm .mbf-reward-actors td { padding: 6px; border: none; }
+.mbf-ui.mbf-gm .mbf-reward-actors td:first-child { border-radius: 6px 0 0 6px; }
+.mbf-ui.mbf-gm .mbf-reward-actors td:last-child { border-radius: 0 6px 6px 0; }
+.mbf-ui.mbf-gm .mbf-reward-actors td.mbf-col-name { font: 600 14px var(--mbf-font-body); color: var(--mbf-text); }
+.mbf-ui.mbf-gm .mbf-reward-actors td.mbf-col-name img { width: 32px; height: 32px; border-radius: 6px; }
+.mbf-ui.mbf-gm .mbf-reward-actors input[type="number"] { width: 3.2em; }
+.mbf-ui.mbf-gm .mbf-reward-actors tr:has(input[type="checkbox"]:not(:checked)) { opacity: .55; }
+.mbf-ui .mbf-kind-shard { color: #E08A4F !important; }
+.mbf-ui .mbf-kind-metal { color: #AEB6C2 !important; }
+.mbf-ui .mbf-kind-component { color: var(--mbf-teal-light) !important; }
+
+/* Scrap Shack (GM): the stock as small cards, two per row */
+.mbf-ui.mbf-gm .mbf-shop-groups { display: flex; flex-direction: column; gap: 14px; max-height: 470px; overflow-y: auto; padding-right: 4px; }
+.mbf-ui.mbf-gm .mbf-stock-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+.mbf-ui.mbf-gm .mbf-stock-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--mbf-card);
+  border: 1px solid var(--mbf-line);
+  cursor: default;
+}
+.mbf-ui.mbf-gm .mbf-stock-card img { width: 34px; height: 34px; border: none; object-fit: contain; flex: none; }
+.mbf-ui.mbf-gm .mbf-stock-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mbf-ui.mbf-gm .mbf-stock-name { font: 700 14px var(--mbf-font-head); letter-spacing: .8px; text-transform: uppercase; color: #FFFFFF; }
+.mbf-ui.mbf-gm .mbf-stock-price { font: 400 12px var(--mbf-font-body); color: var(--mbf-muted); }
+.mbf-ui.mbf-gm .mbf-stock-card input[type="number"] { width: 3.4em; flex: none; }
+.mbf-ui.mbf-gm .mbf-stock-card:has(input[value="0"]) img { opacity: .45; }
+
+/* Loot Table: the grid in the Ferrond colours */
+.mbf-ui.mbf-gm table.mbf-table { width: 100%; margin: 0; border-collapse: collapse; background: none; border: none; }
+.mbf-ui.mbf-gm .mbf-table th,
+.mbf-ui.mbf-gm .mbf-table td { border: 1px solid var(--mbf-line); padding: 6px; background: var(--mbf-card); }
+.mbf-ui.mbf-gm .mbf-table thead th {
+  background: var(--mbf-head);
+  font: 700 13px var(--mbf-font-head);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mbf-text);
+}
+.mbf-ui.mbf-gm .mbf-table th.mbf-row-label { background: var(--mbf-head); font: 600 13px var(--mbf-font-body); color: var(--mbf-text-2); }
+.mbf-ui.mbf-gm .mbf-table .mbf-dc { font: 400 11px var(--mbf-font-mono); color: var(--mbf-muted); text-transform: none; }
+.mbf-ui.mbf-gm .mbf-table input[type="number"] { width: 2.6em; height: 30px; }
+.mbf-ui.mbf-gm .mbf-table input.mbf-dice-shard { border-color: #E08A4F; }
+.mbf-ui.mbf-gm .mbf-table input.mbf-dice-metal { border-color: #AEB6C2; }
+.mbf-ui.mbf-gm .mbf-table input.mbf-dice-component { border-color: var(--mbf-teal-light); }
+.mbf-ui.mbf-gm .mbf-legend { font: 600 12px var(--mbf-font-body); }
+.mbf-ui.mbf-gm .mbf-legend-0 { color: #E08A4F; }
+.mbf-ui.mbf-gm .mbf-legend-1 { color: #AEB6C2; }
+.mbf-ui.mbf-gm .mbf-legend-2 { color: var(--mbf-teal-light); }

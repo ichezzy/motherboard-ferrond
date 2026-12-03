@@ -27,7 +27,7 @@ export class ScrapRewardDialog extends HandlebarsApplicationMixin(ApplicationV2)
   static DEFAULT_OPTIONS = {
     id: "mbf-scrap-reward",
     tag: "form",
-    classes: ["mbf-reward"],
+    classes: ["mbf-reward", "mbf-ui", "mbf-gm"],
     window: { title: "MBF.Reward.Title", icon: "fa-solid fa-gears", resizable: true },
     position: { width: 560, height: "auto" },
     form: { handler: ScrapRewardDialog.#onSubmit, closeOnSubmit: true }

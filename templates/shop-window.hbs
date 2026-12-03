@@ -14,7 +14,7 @@
         {{else}}
         <span class="mbf-label-caps" style="margin-right: 4px">{{actor.name}}</span>
         {{/if}}
-        {{#each wallet}}<span class="mbf-coin" data-tooltip="{{label}}"><i class="{{icon}}"></i>{{value}}</span>{{/each}}
+        {{#each wallet}}<span class="mbf-coin" data-tooltip="{{label}} · {{localize 'MBF.UI.Ladder'}}"><i class="{{icon}}"></i>{{value}}</span>{{/each}}
       </div>
       {{/if}}
       <span class="mbf-brand">MOTHERBOARD</span>
@@ -24,9 +24,8 @@
   {{#if actor}}
   <nav class="mbf-tabs" aria-label="{{localize 'MBF.UI.ShackTitle'}}">
     {{#each tabs}}
-    <button type="button" class="mbf-tab {{#if active}}active{{/if}}" data-action="mbfTab" data-tab="{{id}}"{{#if active}} aria-current="page"{{/if}}><i class="{{icon}}"></i> {{label}}</button>
+    <button type="button" class="mbf-tab {{#if active}}active{{/if}}" data-action="mbfTab" data-tab="{{id}}" data-tooltip="{{tip}}"{{#if active}} aria-current="page"{{/if}}><i class="{{icon}}"></i> {{label}}</button>
     {{/each}}
-    <span class="mbf-tabs-note">{{localize "MBF.UI.OpenIsOk"}}</span>
   </nav>
 
   <main class="mbf-main">
@@ -57,7 +56,6 @@
     {{/if}}
 
     {{#if isSell}}
-    <p class="mbf-lead">{{localize "MBF.UI.SellLead"}}</p>
     <div class="mbf-stack">
       {{#each sellRows}}
       <div class="mbf-shop-row {{#if qty}}has-qty{{/if}}">
@@ -79,18 +77,17 @@
     {{#if isCommission}}
     <div class="mbf-split" style="grid-template-columns: minmax(0, 1fr) 370px">
       <div class="mbf-stack">
-        <p class="mbf-lead">{{localize "MBF.UI.CommissionLead"}}</p>
         {{#each jobs}}
         <button type="button" class="mbf-pick {{#if active}}active{{/if}}" data-action="mbfJob" data-key="{{key}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}">
-          <img src="{{img}}" alt="" width="44" height="44">
-          <span style="flex: 1; min-width: 0"><span class="mbf-name">{{name}}</span><span class="mbf-sub-line">{{type}} · {{stage}} · {{total}}</span></span>
+          <img src="{{img}}" alt="">
+          <span class="mbf-pick-text"><span class="mbf-name">{{name}}</span><span class="mbf-sub-line">{{sub}} · {{total}}</span></span>
           {{#if favour}}<i class="fa-solid fa-gavel" data-tooltip="{{localize 'MBF.Commission.Needs.favour'}}" style="color: var(--mbf-accent-soft)"></i>{{/if}}
           <span class="mbf-chip {{chipCls}}">{{chip}}</span>
         </button>
         {{else}}
         <p class="mbf-mono">{{localize "MBF.Commission.Nothing"}}</p>
         {{/each}}
-        <p class="mbf-mono">{{otherWork}}</p>
+        {{#if otherWork}}<p class="mbf-mono">{{otherWork}}</p>{{/if}}
       </div>
       {{#if hasJob}}
       <aside class="mbf-ticket mbf-sticky" aria-label="{{localize 'MBF.UI.WorkOrder'}}">
@@ -98,7 +95,7 @@
         <div class="mbf-ticket-top"><span class="mbf-fact-label">{{localize "MBF.UI.WorkOrder"}} · {{kind}}</span></div>
         <div style="display: flex; align-items: center; gap: 12px; margin-top: 8px">
           <img src="{{job.img}}" alt="" width="60" height="60" style="border: none">
-          <div><h3>{{job.name}}</h3><p class="mbf-mono">{{job.type}} · {{job.stage}} · {{job.duration}}</p></div>
+          <div><h3>{{job.name}}</h3><p class="mbf-mono">{{job.sub}} · {{job.duration}}</p></div>
         </div>
         {{#if job.consumable}}
         <div style="display: flex; align-items: center; gap: 10px; margin-top: 10px">
@@ -122,7 +119,7 @@
           <strong>{{localize "MBF.Commission.TotalLabel"}}</strong><strong>{{job.total}}</strong>
         </div>
         <button type="button" class="mbf-btn is-wide" data-action="mbfCommission" style="margin-top: 14px"{{#unless job.ok}} disabled{{/unless}}><i class="fa-solid fa-hammer"></i> {{localize "MBF.UI.HaveItBuilt"}}</button>
-        <p class="mbf-mono" style="margin-top: 8px">{{job.note}}</p>
+        {{#if job.note}}<p class="mbf-mono" style="margin-top: 8px">{{job.note}}</p>{{/if}}
       </aside>
       {{/if}}
     </div>
@@ -135,7 +132,7 @@
       <div class="mbf-label-caps">{{basketLabel}}</div>
       <div class="mbf-basket-total">{{basketTotal}}</div>
     </div>
-    <p class="mbf-mono">{{basketNote}}</p>
+    {{#if basketNote}}<p class="mbf-mono">{{basketNote}}</p>{{/if}}
     <button type="button" class="mbf-btn" data-action="{{basketAction}}" style="min-width: 140px"{{#if basketOff}} disabled{{/if}}>{{basketButton}}</button>
   </footer>
   {{/unless}}

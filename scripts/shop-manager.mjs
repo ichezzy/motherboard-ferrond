@@ -14,9 +14,9 @@ export class ShopManager extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "mbf-shop-manager",
     tag: "form",
-    classes: ["mbf-shop-manager"],
+    classes: ["mbf-shop-manager", "mbf-ui", "mbf-gm"],
     window: { title: "MBF.Shop.ManagerTitle", icon: "fa-solid fa-store", resizable: true },
-    position: { width: 620, height: "auto" },
+    position: { width: 660, height: "auto" },
     form: { handler: ShopManager.#onSubmit, closeOnSubmit: false },
     actions: {
       reroll: ShopManager.#onReroll,
@@ -43,7 +43,8 @@ export class ShopManager extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!shop.open && !this.#draft) this.#draft = await rollStock();
     const stock = shop.open ? shop.stock : cleanStock(this.#draft);
     const groups = KIND_ORDER.map(kind => ({
-      label: `${KINDS[kind].plural} (${F("MBF.Shop.StockDie", { die: { shard: 10, metal: 8, component: 6 }[kind] })})`,
+      label: KINDS[kind].plural,
+      die: F("MBF.Shop.StockDie", { die: { shard: 10, metal: 8, component: 6 }[kind] }),
       pieces: SCRAP_ITEMS.filter(i => i.kind === kind).map(i => {
         const p = pieceView(i.key);
         return { ...p, priceText: formatAmount(p.price, p.currency), stock: stock[i.key] };
@@ -65,7 +66,7 @@ export class ShopManager extends HandlebarsApplicationMixin(ApplicationV2) {
       name: shop.name,
       workshops: ["scraphead", "patcher", "both"].map(w => ({ key: w, label: L(`MBF.Commission.Workshop.${w}`), selected: w === workshop })),
       open: shop.open,
-      status: shop.open ? F("MBF.Shop.StatusOpen", { day: shop.day }) : L("MBF.Shop.StatusClosed"),
+      statusChip: shop.open ? F("MBF.Shop.StatusOpen", { day: shop.day }) : L("MBF.Shop.ChipClosed"),
       max: MAX_STOCK,
       groups,
       buttons

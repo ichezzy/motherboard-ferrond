@@ -1,36 +1,45 @@
-<div class="mbf-shop-manager-body standard-form">
-  <div class="form-group">
-    <label>{{localize "MBF.Shop.Name"}}</label>
-    <div class="form-fields">
-      <input type="text" name="name" value="{{name}}" placeholder="{{localize 'MBF.Shop.DefaultName'}}">
+<div class="mbf-gm-body">
+  <header class="mbf-head is-compact">
+    <div>
+      <h2 class="mbf-title">{{localize "MBF.UI.ShackTitle"}}</h2>
+      <div class="mbf-sub">{{localize "MBF.Shop.ManagerSub"}} <span class="mbf-chip {{#if open}}is-ready{{/if}}">{{statusChip}}</span></div>
     </div>
-  </div>
-  <div class="form-group">
-    <label>{{localize "MBF.Commission.WorkshopLabel"}}</label>
-    <div class="form-fields">
-      <select name="workshop">
-        {{#each workshops}}<option value="{{key}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
-      </select>
-    </div>
-    <p class="hint">{{localize "MBF.Commission.WorkshopHint"}}</p>
-  </div>
-  <p class="mbf-shop-status{{#if open}} is-open{{/if}}">{{status}}</p>
+    <span class="mbf-brand">MOTHERBOARD</span>
+  </header>
 
-  <div class="mbf-shop-groups">
-    {{#each groups}}
-    <fieldset class="mbf-shop-group">
-      <legend>{{label}}</legend>
-      {{#each pieces}}
-      <label class="mbf-stock-row">
-        <img src="{{img}}" alt="">
-        <span class="mbf-stock-name">{{name}}</span>
-        <span class="mbf-stock-price">{{priceText}}</span>
-        <input type="number" name="stock.{{key}}" value="{{stock}}" min="0" max="{{@root.max}}" step="1">
-      </label>
+  <div class="mbf-gm-main mbf-shop-manager-body standard-form">
+    <div class="form-group">
+      <label>{{localize "MBF.Shop.Name"}}</label>
+      <div class="form-fields">
+        <input type="text" name="name" value="{{name}}" placeholder="{{localize 'MBF.Shop.DefaultName'}}">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>{{localize "MBF.Commission.WorkshopLabel"}}</label>
+      <div class="form-fields">
+        <select name="workshop">
+          {{#each workshops}}<option value="{{key}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+      </div>
+      <p class="hint">{{localize "MBF.Commission.WorkshopHint"}}</p>
+    </div>
+    <p class="mbf-mono">{{#if open}}{{localize "MBF.Shop.OpenHint"}}{{else}}{{localize "MBF.Shop.StatusClosed"}}{{/if}}</p>
+
+    <div class="mbf-shop-groups">
+      {{#each groups}}
+      <section>
+        <div class="mbf-section-head"><span class="mbf-pill">{{label}}</span><span class="mbf-label-caps">{{die}}</span></div>
+        <div class="mbf-stock-grid">
+          {{#each pieces}}
+          <label class="mbf-stock-card">
+            <img src="{{img}}" alt="">
+            <span class="mbf-stock-text"><span class="mbf-stock-name">{{name}}</span><span class="mbf-stock-price">{{priceText}}</span></span>
+            <input type="number" name="stock.{{key}}" value="{{stock}}" min="0" max="{{@root.max}}" step="1" aria-label="{{name}}">
+          </label>
+          {{/each}}
+        </div>
+      </section>
       {{/each}}
-    </fieldset>
-    {{/each}}
+    </div>
   </div>
-
-  <p class="hint">{{localize "MBF.Shop.ManagerHint"}}</p>
 </div>

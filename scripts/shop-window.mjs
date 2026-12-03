@@ -34,6 +34,8 @@ function traders() {
 }
 
 const coinIcon = kind => CURRENCY[KINDS[kind].currency].icon;
+/** "Device · Common"; a consumable is just "Consumable" (its stage has the same name). */
+const subOf = r => [...new Set([PRODUCT_TYPES[r.type].label, STAGES[r.stage].label])].join(" · ");
 
 export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
@@ -83,7 +85,7 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       actors: traders().map(a => ({ uuid: a.uuid, name: a.name, selected: a === actor })),
       multipleActors: traders().length > 1,
       wallet: [...DENOMINATIONS].reverse().map(d => ({ icon: CURRENCY[d].icon, label: CURRENCY[d].label, value: wallet[d] })),
-      tabs: TABS.map(t => ({ ...t, label: L(`MBF.UI.ShopTab.${t.id}`), active: this.#tab === t.id })),
+      tabs: TABS.map(t => ({ ...t, label: L(`MBF.UI.ShopTab.${t.id}`), tip: L(`MBF.UI.ShopTip.${t.id}`), active: this.#tab === t.id })),
       isBuy: this.#tab === "buy",
       isSell: this.#tab === "sell",
       isCommission: this.#tab === "commission"
@@ -129,7 +131,7 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       const enough = pay(wallet, cost) !== null;
       Object.assign(context, {
         basketLabel: L("MBF.UI.Basket"), basketTotal: empty ? "–" : formatCost(cost),
-        basketNote: !empty && !enough ? L("MBF.Shop.NotEnoughShort") : L("MBF.UI.ChangeNote"),
+        basketNote: !empty && !enough ? L("MBF.Shop.NotEnoughShort") : "",
         basketButton: L("MBF.Shop.Buy"), basketAction: "mbfBuy", basketOff: empty || !enough || !shop.open
       });
     } else if (this.#tab === "sell") {
@@ -137,7 +139,7 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       const empty = !Object.values(this.#sell).some(n => n > 0);
       Object.assign(context, {
         basketLabel: L("MBF.UI.YouGet"), basketTotal: empty ? "–" : formatCost(earned),
-        basketNote: L("MBF.UI.SellNote"), basketButton: L("MBF.Shop.Sell"), basketAction: "mbfSell", basketOff: empty || !shop.open
+        basketNote: "", basketButton: L("MBF.Shop.Sell"), basketAction: "mbfSell", basketOff: empty || !shop.open
       });
     }
 
@@ -174,7 +176,7 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       const q = quote(r);
       const chip = q.order.stockShort ? L("MBF.UI.NotInStock") : !q.enough ? L("MBF.UI.TooExpensive") : L("MBF.UI.CanOrder");
       return {
-        key: r.key, name: r.name, img: productIcon(r.key), type: PRODUCT_TYPES[r.type].label, stage: STAGES[r.stage].label,
+        key: r.key, name: r.name, img: productIcon(r.key), type: PRODUCT_TYPES[r.type].label, stage: STAGES[r.stage].label, sub: subOf(r),
         total: formatCost(q.order.cost), chip, chipCls: q.ok ? "is-ready" : "is-warn", active: r.key === this.#job,
         favour: approvalReason(r, true) === "favour"
       };
@@ -187,7 +189,7 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       const w = wageFor(r);
       const reason = approvalReason(r, blueprints.has(r.key));
       job = {
-        key: r.key, name: r.name, img: productIcon(r.key), type: PRODUCT_TYPES[r.type].label, stage: STAGES[r.stage].label,
+        key: r.key, name: r.name, img: productIcon(r.key), type: PRODUCT_TYPES[r.type].label, stage: STAGES[r.stage].label, sub: subOf(r),
         duration: L(`MBF.Commission.Duration.${durationOf(r)}`),
         consumable: r.type === "consumable", pieces: q.pieces, canDec: q.pieces > 1, canInc: q.pieces < 20,
         rows: r.parts.map(p => {
@@ -204,10 +206,11 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
         total: formatCost(q.order.cost),
         ok: q.ok,
         note: q.order.stockShort ? L("MBF.UI.ShortNote") : !q.enough ? L("MBF.UI.MoneyNote")
-          : reason === "favour" ? L("MBF.Commission.Needs.favour") : L("MBF.UI.OrderNote")
+          : reason === "favour" ? L("MBF.Commission.Needs.favour") : ""
       };
     }
-    const otherWork = L(`MBF.UI.OtherWork.${shop.workshop}`);
+    // Only said when the workshop turns work away.
+    const otherWork = shop.workshop === "both" ? "" : L(`MBF.UI.OtherWork.${shop.workshop}`);
     return { jobs, job, hasJob: Boolean(job), otherWork };
   }
 

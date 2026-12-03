@@ -39,6 +39,8 @@ const VIEWS = [
 
 const typeLabel = r => PRODUCT_TYPES[r.type].label;
 const stageLabel = r => STAGES[r.stage].label;
+/** "Device · Common"; a consumable is just "Consumable" (its stage has the same name). */
+export const subLabel = r => [...new Set([typeLabel(r), stageLabel(r)])].join(" · ");
 const pad = n => String(n).padStart(3, "0");
 const tagsOf = item => {
   try {
@@ -52,7 +54,7 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     classes: ["mbf-workbench", "mbf-ui"],
     window: { title: "MBF.Crafting.Title", icon: "fa-solid fa-screwdriver-wrench", resizable: true },
-    position: { width: 1040, height: 760 },
+    position: { width: 1070, height: 760 },
     // Every action starts with "mbf": Foundry handles "close" and "tab" itself.
     actions: {
       mbfView: Workbench.#onView,
@@ -111,7 +113,8 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
       if (tier < r.tier) return { ready: false, cls: "", chip: F("MBF.UI.NeedsTier", { tier: r.tier }), reason: L("MBF.UI.ReasonTier") };
       const missing = missingCount(r, have);
       if (missing > 0) {
-        return { ready: false, cls: "is-warn", chip: F(missing === 1 ? "MBF.UI.MissingOne" : "MBF.UI.MissingMany", { count: missing }), reason: L("MBF.UI.ReasonParts") };
+        // The materials list already shows what is missing in red – no extra line.
+        return { ready: false, cls: "is-warn", chip: F(missing === 1 ? "MBF.UI.MissingOne" : "MBF.UI.MissingMany", { count: missing }), reason: "" };
       }
       return { ready: true, cls: "is-ready", chip: L("MBF.UI.Ready"), reason: "" };
     };
@@ -162,7 +165,7 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
     const selB = buildable.find(b => b.r.key === this.#selected);
     const sel = selB ? {
       key: selB.r.key, name: selB.r.name, img: productIcon(selB.r.key),
-      type: typeLabel(selB.r), stage: stageLabel(selB.r), dc: selB.r.roll.dc ?? STAGES[selB.r.stage].dc,
+      type: typeLabel(selB.r), stage: stageLabel(selB.r), sub: subLabel(selB.r), dc: selB.r.roll.dc ?? STAGES[selB.r.stage].dc,
       effect: selB.r.effect,
       rows: selB.r.parts.map(p => partRow(p.key, p.count)),
       ready: selB.st.ready && canEdit, reason: selB.st.reason
@@ -180,7 +183,8 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
         rows: r.parts.map(p => partRow(p.key, p.count)),
         canDec: count > 1, canInc: count < max,
         canBuild: canEdit && state.rollReady && affordable > 0,
-        note: affordable < 1 ? L("MBF.UI.NoPieces") : !state.rollReady ? L("MBF.UI.NeedsProjectRoll") : F("MBF.UI.UpTo", { count: affordable })
+        // Missing parts are already red; only say what the player can't see.
+        note: affordable < 1 ? "" : !state.rollReady ? L("MBF.UI.NeedsProjectRoll") : F("MBF.UI.UpTo", { count: affordable })
       };
     });
 
@@ -252,7 +256,7 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
       isIkonis: this.#view === "ikonis", isArmor: this.#view === "armor", isTakeApart: this.#view === "takeApart",
       projects, readyList, blueprints: blueprintList, pouch,
       filters, buildList: shown.map(({ r, st }) => ({
-        key: r.key, name: r.name, img: productIcon(r.key), type: typeLabel(r), stage: stageLabel(r),
+        key: r.key, name: r.name, img: productIcon(r.key), type: typeLabel(r), stage: stageLabel(r), sub: subLabel(r),
         chip: st.chip, chipCls: st.cls, active: r.key === this.#selected
       })),
       sel, hasSel: Boolean(sel),

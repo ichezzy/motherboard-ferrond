@@ -1,32 +1,42 @@
-<div class="mbf-table-body standard-form">
-  <p class="hint">{{localize "MBF.Table.Intro"}}</p>
-  <table class="mbf-table">
-    <thead>
-      <tr>
-        <th></th>
-        {{#each columns}}
-        <th>{{localize label}}<br><span class="mbf-dc">DC {{dc}}</span></th>
+<div class="mbf-gm-body">
+  <header class="mbf-head is-compact">
+    <div>
+      <h2 class="mbf-title">{{localize "MBF.Table.Title"}}</h2>
+      <div class="mbf-sub">{{localize "MBF.Table.Sub"}}</div>
+    </div>
+    <span class="mbf-brand">MOTHERBOARD</span>
+  </header>
+
+  <div class="mbf-gm-main mbf-table-body standard-form">
+    <div class="mbf-section-head"><span class="mbf-pill">{{localize "MBF.Table.DicePerPlayer"}}</span><span class="mbf-help" data-tooltip="{{localize 'MBF.Table.Intro'}}" aria-label="{{localize 'MBF.Table.Intro'}}">?</span></div>
+    <table class="mbf-table">
+      <thead>
+        <tr>
+          <th></th>
+          {{#each columns}}
+          <th>{{localize label}}<br><span class="mbf-dc">DC {{dc}}</span></th>
+          {{/each}}
+        </tr>
+      </thead>
+      <tbody>
+        {{#each rows}}
+        <tr>
+          <th class="mbf-row-label">{{localize label}}</th>
+          {{#each cells}}
+          <td>
+            <div class="mbf-cell">
+              {{#each dice}}
+              <input type="number" class="mbf-dice-{{kind}}" name="{{name}}" value="{{value}}" min="0" max="{{@root.max}}" step="1" data-tooltip="{{title}}">
+              {{/each}}
+            </div>
+          </td>
+          {{/each}}
+        </tr>
         {{/each}}
-      </tr>
-    </thead>
-    <tbody>
-      {{#each rows}}
-      <tr>
-        <th class="mbf-row-label">{{localize label}}</th>
-        {{#each cells}}
-        <td>
-          <div class="mbf-cell">
-            {{#each dice}}
-            <input type="number" class="mbf-dice-{{kind}}" name="{{name}}" value="{{value}}" min="0" max="{{@root.max}}" step="1" data-tooltip="{{title}}">
-            {{/each}}
-          </div>
-        </td>
-        {{/each}}
-      </tr>
-      {{/each}}
-    </tbody>
-  </table>
-  <p class="mbf-legend">
-    {{#each kinds}}<span class="mbf-legend-{{@index}}">{{short}} (d{{die}})</span>{{/each}}
-  </p>
+      </tbody>
+    </table>
+    <p class="mbf-legend">
+      {{#each kinds}}<span class="mbf-legend-{{@index}}">{{short}} (d{{die}})</span>{{/each}}
+    </p>
+  </div>
 </div>
