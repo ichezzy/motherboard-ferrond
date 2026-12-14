@@ -56,7 +56,7 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   };
 
   static PARTS = {
-    body: { template: `modules/${MODULE_ID}/templates/shop-window.hbs`, scrollable: [".mbf-main"] }
+    body: { template: `modules/${MODULE_ID}/templates/shop-window.hbs`, scrollable: [".mb-main"] }
   };
 
   #tab = "buy";

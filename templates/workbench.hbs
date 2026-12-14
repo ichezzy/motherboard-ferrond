@@ -1,68 +1,68 @@
-<div class="mbf-app">
-  <header class="mbf-head">
+<div class="mb-app">
+  <header class="mb-head">
     <div>
-      <h2 class="mbf-title">{{localize "MBF.UI.WorkbenchTitle"}}</h2>
-      <div class="mbf-sub">{{actorName}} · {{localize "MBF.UI.Tier"}} {{tier}}</div>
+      <h2 class="mb-title">{{localize "MBF.UI.WorkbenchTitle"}}</h2>
+      <div class="mb-sub">{{actorName}} · {{localize "MBF.UI.Tier"}} {{tier}}</div>
     </div>
-    <div class="mbf-head-side">
-      <span class="mbf-chip {{#if rollReady}}is-ready{{/if}}">
+    <div class="mb-head-side">
+      <span class="mb-chip {{#if rollReady}}is-ready{{/if}}">
         <i class="fa-solid fa-hammer"></i>
         {{#if rollReady}}{{localize "MBF.UI.ProjectReady"}}{{else}}{{localize "MBF.UI.ProjectNotReady"}}{{/if}}
         {{#if isGM}}<button type="button" data-action="mbfGrant" data-kind="project" data-ready="{{#if rollReady}}false{{else}}true{{/if}}" data-tooltip="{{#if rollReady}}{{localize 'MBF.Crafting.TakeBack'}}{{else}}{{localize 'MBF.Crafting.AllowRoll'}}{{/if}}" aria-label="{{#if rollReady}}{{localize 'MBF.Crafting.TakeBack'}}{{else}}{{localize 'MBF.Crafting.AllowRoll'}}{{/if}}"><i class="fa-solid {{#if rollReady}}fa-ban{{else}}fa-plus{{/if}}"></i></button>{{/if}}
       </span>
-      <span class="mbf-chip {{#if studyReady}}is-ready{{/if}}">
+      <span class="mb-chip {{#if studyReady}}is-ready{{/if}}">
         <i class="fa-solid fa-scroll"></i>
         {{#if studyReady}}{{localize "MBF.UI.StudyReady"}}{{else}}{{localize "MBF.UI.StudyNotReady"}}{{/if}}
         {{#if isGM}}<button type="button" data-action="mbfGrant" data-kind="study" data-ready="{{#if studyReady}}false{{else}}true{{/if}}" data-tooltip="{{#if studyReady}}{{localize 'MBF.Crafting.TakeBack'}}{{else}}{{localize 'MBF.Crafting.AllowStudy'}}{{/if}}" aria-label="{{#if studyReady}}{{localize 'MBF.Crafting.TakeBack'}}{{else}}{{localize 'MBF.Crafting.AllowStudy'}}{{/if}}"><i class="fa-solid {{#if studyReady}}fa-ban{{else}}fa-plus{{/if}}"></i></button>{{/if}}
       </span>
-      <span class="mbf-brand">MOTHERBOARD</span>
+      <span class="mb-brand">MOTHERBOARD</span>
     </div>
   </header>
 
-  <div class="mbf-body">
-    <nav class="mbf-rail" aria-label="{{localize 'MBF.UI.WorkbenchTitle'}}">
+  <div class="mb-body">
+    <nav class="mb-rail" aria-label="{{localize 'MBF.UI.WorkbenchTitle'}}">
       {{#each nav}}
-      <button type="button" class="mbf-rail-btn {{#if active}}active{{/if}}" data-action="mbfView" data-view="{{id}}"{{#if active}} aria-current="page"{{/if}}>
-        <i class="{{icon}}"></i><span>{{label}}</span>{{#if hasBadge}}<span class="mbf-badge">{{badge}}</span>{{/if}}
+      <button type="button" class="mb-rail-btn {{#if active}}is-active{{/if}}" data-action="mbfView" data-view="{{id}}"{{#if active}} aria-current="page"{{/if}}>
+        <i class="{{icon}}"></i><span>{{label}}</span>{{#if hasBadge}}<span class="mb-badge">{{badge}}</span>{{/if}}
       </button>
       {{/each}}
     </nav>
 
-    <main class="mbf-main">
+    <main class="mb-main">
       {{#if isOverview}}
       <section>
-        <div class="mbf-section-head"><span class="mbf-pill">{{localize "MBF.UI.OnTheBench"}}</span><span class="mbf-help" data-tooltip="{{localize 'MBF.UI.HelpBench'}}" aria-label="{{localize 'MBF.UI.HelpBench'}}">?</span></div>
-        <div class="mbf-grid-2">
+        <div class="mb-section-head"><span class="mb-pill">{{localize "MBF.UI.OnTheBench"}}</span><span class="mb-help" data-tooltip="{{localize 'MBF.UI.HelpBench'}}" aria-label="{{localize 'MBF.UI.HelpBench'}}">?</span></div>
+        <div class="mb-grid-2">
           {{#each projects}}
-          <article class="mbf-ticket">
-            <div class="mbf-perf" aria-hidden="true"><i class="fa-solid fa-scissors"></i></div>
-            <div class="mbf-ticket-top"><h3>{{name}}</h3><span class="mbf-mono">NR. {{nr}}</span></div>
-            <div class="mbf-facts">
-              <div><div class="mbf-fact-label">{{localize "MBF.UI.Type"}}</div><div class="mbf-fact-value">{{type}}</div></div>
-              <div><div class="mbf-fact-label">{{localize "MBF.UI.Rarity"}}</div><div class="mbf-fact-value">{{stage}}</div></div>
-              <div><div class="mbf-fact-label">{{localize "MBF.Crafting.Difficulty"}}</div><div class="mbf-fact-value">{{#if @root.isGM}}<input type="number" min="1" max="40" value="{{dc}}" data-mbf-dc="{{id}}" aria-label="{{localize 'MBF.Crafting.Difficulty'}}">{{else}}{{dc}}{{/if}}</div></div>
+          <article class="mb-ticket">
+            <div class="mb-perf" aria-hidden="true"><i class="fa-solid fa-scissors"></i></div>
+            <div class="mb-ticket-top"><h3>{{name}}</h3><span class="mb-hint">NR. {{nr}}</span></div>
+            <div class="mb-facts">
+              <div><div class="mb-fact-label">{{localize "MBF.UI.Type"}}</div><div class="mb-fact-value">{{type}}</div></div>
+              <div><div class="mb-fact-label">{{localize "MBF.UI.Rarity"}}</div><div class="mb-fact-value">{{stage}}</div></div>
+              <div><div class="mb-fact-label">{{localize "MBF.Crafting.Difficulty"}}</div><div class="mb-fact-value">{{#if @root.isGM}}<input type="number" min="1" max="40" value="{{dc}}" data-mbf-dc="{{id}}" aria-label="{{localize 'MBF.Crafting.Difficulty'}}">{{else}}{{dc}}{{/if}}</div></div>
             </div>
-            <div class="mbf-progress">
+            <div class="mb-progress">
               <img src="{{img}}" alt="">
               <div>
-                <div class="mbf-fact-label">{{localize "MBF.UI.Progress"}}</div>
-                <div class="mbf-boxes">{{#each boxes}}<span class="mbf-box">{{#if filled}}<i class="fa-solid fa-xmark"></i>{{/if}}</span>{{/each}}</div>
-                <p class="mbf-mono">{{progressText}}</p>
+                <div class="mb-fact-label">{{localize "MBF.UI.Progress"}}</div>
+                <div class="mb-boxes">{{#each boxes}}<span class="mb-box">{{#if filled}}<i class="fa-solid fa-xmark"></i>{{/if}}</span>{{/each}}</div>
+                <p class="mb-hint">{{progressText}}</p>
               </div>
             </div>
-            <p class="mbf-mono" style="margin-top: 8px">{{localize "MBF.UI.InIt"}} {{parts}}</p>
-            {{#if hasLast}}<div class="mbf-result"><span class="mbf-chip {{lastCls}}">{{last}}</span></div>{{/if}}
+            <p class="mb-hint" style="margin-top: 8px">{{localize "MBF.UI.InIt"}} {{parts}}</p>
+            {{#if hasLast}}<div class="mb-result"><span class="mb-chip {{lastCls}}">{{last}}</span></div>{{/if}}
             {{#if @root.canEdit}}
-            <div class="mbf-ticket-actions">
+            <div class="mb-ticket-actions">
               {{#if done}}
-              <button type="button" class="mbf-btn is-ghost" data-action="mbfClear" data-id="{{id}}"><i class="fa-solid fa-check"></i> {{localize "MBF.UI.TakeOffBench"}}</button>
+              <button type="button" class="mb-btn is-ghost" data-action="mbfClear" data-id="{{id}}"><i class="fa-solid fa-check"></i> {{localize "MBF.UI.TakeOffBench"}}</button>
               {{else}}
-              <button type="button" class="mbf-btn" data-action="mbfRoll" data-id="{{id}}"{{#unless canRoll}} disabled{{/unless}}><i class="fa-solid fa-dice-d12"></i> {{localize "MBF.UI.RollFinesse"}}</button>
-              <button type="button" class="mbf-btn is-ghost" data-action="mbfCancel" data-id="{{id}}">{{localize "MBF.Crafting.Cancel"}}</button>
+              <button type="button" class="mb-btn" data-action="mbfRoll" data-id="{{id}}"{{#unless canRoll}} disabled{{/unless}}><i class="fa-solid fa-dice-d12"></i> {{localize "MBF.UI.RollFinesse"}}</button>
+              <button type="button" class="mb-btn is-ghost" data-action="mbfCancel" data-id="{{id}}">{{localize "MBF.Crafting.Cancel"}}</button>
               {{/if}}
             </div>
             {{/if}}
-            {{#if done}}<span class="mbf-stamp">{{localize "MBF.UI.Done"}}</span>{{/if}}
+            {{#if done}}<span class="mb-stamp">{{localize "MBF.UI.Done"}}</span>{{/if}}
           </article>
           {{/each}}
           {{#if canEdit}}
@@ -70,98 +70,98 @@
           {{/if}}
         </div>
       </section>
-      <div class="mbf-grid-2">
+      <div class="mb-grid-2">
         <section>
-          <div class="mbf-section-head"><span class="mbf-pill">{{localize "MBF.UI.CanBuildNow"}}</span></div>
-          <div class="mbf-stack">
+          <div class="mb-section-head"><span class="mb-pill">{{localize "MBF.UI.CanBuildNow"}}</span></div>
+          <div class="mb-stack">
             {{#each readyList}}
-            <button type="button" class="mbf-pick is-small" data-action="mbfSelect" data-key="{{key}}" data-view="build">
+            <button type="button" class="mb-pick is-small" data-action="mbfSelect" data-key="{{key}}" data-view="build">
               <img src="{{img}}" alt="">
-              <span class="mbf-pick-text"><span class="mbf-name" style="font-size: 15px">{{name}}</span><span class="mbf-sub-line">{{stage}}</span></span>
-              <i class="fa-solid fa-chevron-right" style="color: var(--mbf-muted)"></i>
+              <span class="mb-pick-text"><span class="mb-name" style="font-size: 15px">{{name}}</span><span class="mb-sub-line">{{stage}}</span></span>
+              <i class="fa-solid fa-chevron-right" style="color: var(--mb-muted)"></i>
             </button>
             {{else}}
-            <p class="mbf-mono">{{localize "MBF.UI.NothingReady"}}</p>
+            <p class="mb-hint">{{localize "MBF.UI.NothingReady"}}</p>
             {{/each}}
           </div>
         </section>
         <section>
-          <div class="mbf-section-head"><span class="mbf-pill">{{localize "MBF.Crafting.Group.blueprint"}}</span><span class="mbf-help" data-tooltip="{{localize 'MBF.UI.BlueprintHint'}}" aria-label="{{localize 'MBF.UI.BlueprintHint'}}">?</span></div>
-          <div class="mbf-parts">
-            {{#each blueprints}}<span class="mbf-part"><i class="fa-solid fa-scroll" style="padding: 0 4px; color: var(--mbf-accent-soft)"></i>{{name}} <span style="color: var(--mbf-muted); font-weight: 400">· {{stage}}</span></span>{{else}}<p class="mbf-mono">{{localize "MBF.UI.NoBlueprints"}}</p>{{/each}}
+          <div class="mb-section-head"><span class="mb-pill">{{localize "MBF.Crafting.Group.blueprint"}}</span><span class="mb-help" data-tooltip="{{localize 'MBF.UI.BlueprintHint'}}" aria-label="{{localize 'MBF.UI.BlueprintHint'}}">?</span></div>
+          <div class="mb-parts">
+            {{#each blueprints}}<span class="mb-part"><i class="fa-solid fa-scroll" style="padding: 0 4px; color: var(--mb-accent-soft)"></i>{{name}} <span style="color: var(--mb-muted); font-weight: 400">· {{stage}}</span></span>{{else}}<p class="mb-hint">{{localize "MBF.UI.NoBlueprints"}}</p>{{/each}}
           </div>
         </section>
       </div>
       <section>
-        <div class="mbf-section-head"><span class="mbf-pill">{{localize "MBF.UI.Pouch"}}</span></div>
+        <div class="mb-section-head"><span class="mb-pill">{{localize "MBF.UI.Pouch"}}</span></div>
         <div class="mbf-pouch">
-          {{#each pouch}}<span class="mbf-part" data-tooltip="{{name}}"><img src="{{img}}" alt="">{{count}} {{name}}</span>{{else}}<p class="mbf-mono">{{localize "MBF.UI.PouchEmpty"}}</p>{{/each}}
+          {{#each pouch}}<span class="mb-part" data-tooltip="{{name}}"><img src="{{img}}" alt="">{{count}} {{name}}</span>{{else}}<p class="mb-hint">{{localize "MBF.UI.PouchEmpty"}}</p>{{/each}}
         </div>
       </section>
       {{/if}}
 
       {{#if isBuild}}
-      <div class="mbf-filters">
-        <span class="mbf-label-caps">{{localize "MBF.UI.Show"}}</span>
-        {{#each filters}}<button type="button" class="mbf-filter {{#if active}}active{{/if}}" data-action="mbfFilter" data-filter="{{id}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}">{{label}} {{count}}</button>{{/each}}
-        <span class="mbf-help" data-tooltip="{{localize 'MBF.UI.RareHint'}}" aria-label="{{localize 'MBF.UI.RareHint'}}">?</span>
+      <div class="mb-filters">
+        <span class="mb-caps">{{localize "MBF.UI.Show"}}</span>
+        {{#each filters}}<button type="button" class="mb-filter {{#if active}}is-active{{/if}}" data-action="mbfFilter" data-filter="{{id}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}">{{label}} {{count}}</button>{{/each}}
+        <span class="mb-help" data-tooltip="{{localize 'MBF.UI.RareHint'}}" aria-label="{{localize 'MBF.UI.RareHint'}}">?</span>
       </div>
-      <div class="mbf-split">
-        <div class="mbf-stack">
+      <div class="mb-split">
+        <div class="mb-stack">
           {{#each buildList}}
-          <button type="button" class="mbf-pick {{#if active}}active{{/if}}" data-action="mbfSelect" data-key="{{key}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}">
+          <button type="button" class="mb-pick {{#if active}}is-active{{/if}}" data-action="mbfSelect" data-key="{{key}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}">
             <img src="{{img}}" alt="">
-            <span class="mbf-pick-text"><span class="mbf-name">{{name}}</span><span class="mbf-sub-line">{{sub}}</span></span>
-            <span class="mbf-chip {{chipCls}}">{{chip}}</span>
+            <span class="mb-pick-text"><span class="mb-name">{{name}}</span><span class="mb-sub-line">{{sub}}</span></span>
+            <span class="mb-chip {{chipCls}}">{{chip}}</span>
           </button>
           {{else}}
-          <p class="mbf-mono">{{localize "MBF.UI.NothingHere"}}</p>
+          <p class="mb-hint">{{localize "MBF.UI.NothingHere"}}</p>
           {{/each}}
         </div>
         {{#if hasSel}}
-        <aside class="mbf-ticket mbf-sticky" aria-label="{{localize 'MBF.UI.WorkOrder'}}">
-          <div class="mbf-perf" aria-hidden="true"><i class="fa-solid fa-scissors"></i></div>
+        <aside class="mb-ticket mb-sticky" aria-label="{{localize 'MBF.UI.WorkOrder'}}">
+          <div class="mb-perf" aria-hidden="true"><i class="fa-solid fa-scissors"></i></div>
           <div style="display: flex; align-items: center; gap: 12px">
             <img src="{{sel.img}}" alt="" width="62" height="62" style="border: none">
-            <div><h3>{{sel.name}}</h3><p class="mbf-mono">{{sel.sub}} · {{localize "MBF.Crafting.Difficulty"}} {{sel.dc}}</p></div>
+            <div><h3>{{sel.name}}</h3><p class="mb-hint">{{sel.sub}} · {{localize "MBF.Crafting.Difficulty"}} {{sel.dc}}</p></div>
           </div>
-          <div class="mbf-desc" style="margin-top: 10px">{{{sel.effect}}}</div>
-          <div class="mbf-fact-label" style="margin-top: 12px">{{localize "MBF.UI.Materials"}}</div>
-          <div class="mbf-mats">
+          <div class="mb-desc" style="margin-top: 10px">{{{sel.effect}}}</div>
+          <div class="mb-fact-label" style="margin-top: 12px">{{localize "MBF.UI.Materials"}}</div>
+          <div class="mb-mats">
             {{#each sel.rows}}
-            <div class="mbf-mat"><img src="{{img}}" alt=""><span class="mbf-mat-name">{{need}} {{name}}</span><span class="mbf-mat-have {{#if missing}}is-missing{{/if}}">{{haveText}}</span></div>
+            <div class="mb-mat"><img src="{{img}}" alt=""><span class="mb-mat-name">{{need}} {{name}}</span><span class="mb-mat-have {{#if missing}}is-missing{{/if}}">{{haveText}}</span></div>
             {{/each}}
           </div>
-          <button type="button" class="mbf-btn is-wide" data-action="mbfStart" data-tooltip="{{localize 'MBF.UI.StartNote'}}" style="margin-top: 14px"{{#unless sel.ready}} disabled{{/unless}}><i class="fa-solid fa-hammer"></i> {{localize "MBF.UI.StartProject"}}</button>
-          {{#if sel.reason}}<p class="mbf-mono" style="margin-top: 8px">{{sel.reason}}</p>{{/if}}
+          <button type="button" class="mb-btn is-wide" data-action="mbfStart" data-tooltip="{{localize 'MBF.UI.StartNote'}}" style="margin-top: 14px"{{#unless sel.ready}} disabled{{/unless}}><i class="fa-solid fa-hammer"></i> {{localize "MBF.UI.StartProject"}}</button>
+          {{#if sel.reason}}<p class="mb-hint" style="margin-top: 8px">{{sel.reason}}</p>{{/if}}
         </aside>
         {{/if}}
       </div>
       {{/if}}
 
       {{#if isConsumables}}
-      <div class="mbf-section-head"><span class="mbf-pill">{{localize "MBF.UI.OneRollSeveral"}}</span><span class="mbf-help" data-tooltip="{{localize 'MBF.UI.ConsumablesRules'}}" aria-label="{{localize 'MBF.UI.ConsumablesRules'}}">?</span></div>
-      <div class="mbf-grid-2">
+      <div class="mb-section-head"><span class="mb-pill">{{localize "MBF.UI.OneRollSeveral"}}</span><span class="mb-help" data-tooltip="{{localize 'MBF.UI.ConsumablesRules'}}" aria-label="{{localize 'MBF.UI.ConsumablesRules'}}">?</span></div>
+      <div class="mb-grid-2">
         {{#each consumables}}
-        <article class="mbf-card is-column">
+        <article class="mb-card is-column">
           <div style="display: flex; gap: 12px; align-items: center">
             <img src="{{img}}" alt="" width="48" height="48">
-            <div style="flex: 1"><div class="mbf-name">{{name}}</div><div class="mbf-desc">{{{effect}}}</div></div>
+            <div style="flex: 1"><div class="mb-name">{{name}}</div><div class="mb-desc">{{{effect}}}</div></div>
           </div>
-          <div class="mbf-parts">{{#each rows}}<span class="mbf-part {{#if missing}}is-missing{{/if}}" data-tooltip="{{haveText}}"><img src="{{img}}" alt="">{{need}} {{name}}</span>{{/each}}</div>
+          <div class="mb-parts">{{#each rows}}<span class="mb-part {{#if missing}}is-missing{{/if}}" data-tooltip="{{haveText}}"><img src="{{img}}" alt="">{{need}} {{name}}</span>{{/each}}</div>
           {{#if @root.canEdit}}
           <div style="display: flex; align-items: center; gap: 10px">
-            <span class="mbf-label-caps">{{localize "MBF.UI.PartsFor"}}</span>
-            <span class="mbf-stepper">
+            <span class="mb-caps">{{localize "MBF.UI.PartsFor"}}</span>
+            <span class="mb-stepper">
               <button type="button" data-action="mbfCount" data-key="{{key}}" data-delta="-1" aria-label="{{localize 'MBF.UI.Fewer'}}"{{#unless canDec}} disabled{{/unless}}>−</button>
               <span>{{count}}</span>
               <button type="button" data-action="mbfCount" data-key="{{key}}" data-delta="1" aria-label="{{localize 'MBF.UI.More'}}"{{#unless canInc}} disabled{{/unless}}>+</button>
             </span>
             <span style="flex: 1"></span>
-            <button type="button" class="mbf-btn" data-action="mbfBuild" data-key="{{key}}"{{#unless canBuild}} disabled{{/unless}}><i class="fa-solid fa-dice-d12"></i> {{localize "MBF.Crafting.Build"}}</button>
+            <button type="button" class="mb-btn" data-action="mbfBuild" data-key="{{key}}"{{#unless canBuild}} disabled{{/unless}}><i class="fa-solid fa-dice-d12"></i> {{localize "MBF.Crafting.Build"}}</button>
           </div>
           {{/if}}
-          {{#if note}}<p class="mbf-mono">{{note}}</p>{{/if}}
+          {{#if note}}<p class="mb-hint">{{note}}</p>{{/if}}
         </article>
         {{/each}}
       </div>
@@ -169,40 +169,40 @@
 
       {{#if isIkonis}}
       {{#each ikonis}}
-      <section class="mbf-stack">
-        <div class="mbf-card">
+      <section class="mb-stack">
+        <div class="mb-card">
           <img src="{{img}}" alt="" width="56" height="56">
-          <div class="mbf-grow"><div class="mbf-name" style="font-size: 21px">{{name}}</div><div class="mbf-desc">{{tags}}</div></div>
-          <span class="mbf-pill">{{slotText}}</span>
+          <div class="mb-grow"><div class="mb-name" style="font-size: 21px">{{name}}</div><div class="mb-desc">{{tags}}</div></div>
+          <span class="mb-pill">{{slotText}}</span>
         </div>
-        <div class="mbf-grid-2">
+        <div class="mb-grid-2">
           {{#each slots}}
           {{#if filled}}
-          <div class="mbf-card is-installed">
+          <div class="mb-card is-installed">
             <img src="{{img}}" alt="" width="54" height="54">
-            <div class="mbf-grow"><div class="mbf-name">{{name}}</div><div class="mbf-desc">{{{effect}}}</div></div>
-            {{#if @root.canEdit}}<button type="button" class="mbf-btn is-ghost is-small" data-action="mbfEject" data-weapon="{{../id}}" data-key="{{key}}">{{localize "MBF.UI.TakeOut"}}</button>{{/if}}
+            <div class="mb-grow"><div class="mb-name">{{name}}</div><div class="mb-desc">{{{effect}}}</div></div>
+            {{#if @root.canEdit}}<button type="button" class="mb-btn is-ghost is-small" data-action="mbfEject" data-weapon="{{../id}}" data-key="{{key}}">{{localize "MBF.UI.TakeOut"}}</button>{{/if}}
           </div>
           {{else}}
-          <div class="mbf-empty-slot">{{localize "MBF.Ikonis.EmptySlot"}}</div>
+          <div class="mb-empty-slot">{{localize "MBF.Ikonis.EmptySlot"}}</div>
           {{/if}}
           {{/each}}
         </div>
       </section>
       {{else}}
-      <div class="mbf-note-box">{{localize "MBF.UI.NoIkonis"}}{{#if isGM}} {{localize "MBF.UI.NoIkonisGM"}}{{/if}}</div>
+      <div class="mb-note-box">{{localize "MBF.UI.NoIkonis"}}{{#if isGM}} {{localize "MBF.UI.NoIkonisGM"}}{{/if}}</div>
       {{/each}}
       <section>
-        <div class="mbf-section-head"><span class="mbf-pill">{{localize "MBF.UI.AugmentsInInventory"}}</span><span class="mbf-help" data-tooltip="{{localize 'MBF.UI.SwapHint'}}" aria-label="{{localize 'MBF.UI.SwapHint'}}">?</span></div>
-        <div class="mbf-stack">
+        <div class="mb-section-head"><span class="mb-pill">{{localize "MBF.UI.AugmentsInInventory"}}</span><span class="mb-help" data-tooltip="{{localize 'MBF.UI.SwapHint'}}" aria-label="{{localize 'MBF.UI.SwapHint'}}">?</span></div>
+        <div class="mb-stack">
           {{#each invAugments}}
-          <div class="mbf-card">
+          <div class="mb-card">
             <img src="{{img}}" alt="" width="44" height="44">
-            <div class="mbf-grow"><div class="mbf-name">{{name}}{{#if multi}} ×{{qty}}{{/if}} <small>· {{stage}}</small></div><div class="mbf-desc">{{{effect}}}</div></div>
-            {{#each targets}}<button type="button" class="mbf-btn is-small" data-action="mbfInstall" data-weapon="{{weaponId}}" data-item="{{../id}}"{{#unless ../hasTargets}} disabled{{/unless}}>{{label}}</button>{{/each}}
+            <div class="mb-grow"><div class="mb-name">{{name}}{{#if multi}} ×{{qty}}{{/if}} <small>· {{stage}}</small></div><div class="mb-desc">{{{effect}}}</div></div>
+            {{#each targets}}<button type="button" class="mb-btn is-small" data-action="mbfInstall" data-weapon="{{weaponId}}" data-item="{{../id}}"{{#unless ../hasTargets}} disabled{{/unless}}>{{label}}</button>{{/each}}
           </div>
           {{else}}
-          <p class="mbf-mono">{{localize "MBF.UI.NoAugments"}}</p>
+          <p class="mb-hint">{{localize "MBF.UI.NoAugments"}}</p>
           {{/each}}
         </div>
       </section>
@@ -210,67 +210,67 @@
 
       {{#if isArmor}}
       {{#each armors}}
-      <section class="mbf-stack">
-        <div class="mbf-card">
+      <section class="mb-stack">
+        <div class="mb-card">
           <img src="{{img}}" alt="" width="56" height="56">
-          <div class="mbf-grow"><div class="mbf-name" style="font-size: 21px">{{name}}{{#if equipped}} <small>· {{localize "MBF.UI.Equipped"}}</small>{{/if}}</div><div class="mbf-desc">{{tags}}</div></div>
+          <div class="mb-grow"><div class="mb-name" style="font-size: 21px">{{name}}{{#if equipped}} <small>· {{localize "MBF.UI.Equipped"}}</small>{{/if}}</div><div class="mb-desc">{{tags}}</div></div>
         </div>
         {{#if part}}
-        <div class="mbf-card is-installed">
+        <div class="mb-card is-installed">
           <img src="{{part.img}}" alt="" width="54" height="54">
-          <div class="mbf-grow"><div class="mbf-name">{{part.name}}</div><div class="mbf-desc">{{{part.effect}}}</div></div>
-          {{#if @root.canEdit}}<button type="button" class="mbf-btn is-ghost is-small" data-action="mbfPartOut" data-armor="{{id}}">{{localize "MBF.UI.TakeOut"}}</button>{{/if}}
+          <div class="mb-grow"><div class="mb-name">{{part.name}}</div><div class="mb-desc">{{{part.effect}}}</div></div>
+          {{#if @root.canEdit}}<button type="button" class="mb-btn is-ghost is-small" data-action="mbfPartOut" data-armor="{{id}}">{{localize "MBF.UI.TakeOut"}}</button>{{/if}}
         </div>
         {{else}}
-        <div class="mbf-empty-slot">{{localize "MBF.ArmorPart.Empty"}}</div>
+        <div class="mb-empty-slot">{{localize "MBF.ArmorPart.Empty"}}</div>
         {{/if}}
       </section>
       {{else}}
-      <div class="mbf-note-box">{{localize "MBF.UI.NoArmor"}}</div>
+      <div class="mb-note-box">{{localize "MBF.UI.NoArmor"}}</div>
       {{/each}}
       <section>
-        <div class="mbf-section-head"><span class="mbf-pill">{{localize "MBF.UI.PartsInInventory"}}</span><span class="mbf-help" data-tooltip="{{localize 'MBF.ArmorPart.Intro'}}" aria-label="{{localize 'MBF.ArmorPart.Intro'}}">?</span></div>
-        <div class="mbf-stack">
+        <div class="mb-section-head"><span class="mb-pill">{{localize "MBF.UI.PartsInInventory"}}</span><span class="mb-help" data-tooltip="{{localize 'MBF.ArmorPart.Intro'}}" aria-label="{{localize 'MBF.ArmorPart.Intro'}}">?</span></div>
+        <div class="mb-stack">
           {{#each invParts}}
-          <div class="mbf-card">
+          <div class="mb-card">
             <img src="{{img}}" alt="" width="44" height="44">
-            <div class="mbf-grow"><div class="mbf-name">{{name}}</div><div class="mbf-desc">{{{effect}}}</div></div>
-            {{#each targets}}<button type="button" class="mbf-btn is-small" data-action="mbfPartIn" data-armor="{{armorId}}" data-item="{{../id}}">{{label}}</button>{{/each}}
-            {{#unless hasTargets}}<span class="mbf-mono">{{localize "MBF.UI.SlotFull"}}</span>{{/unless}}
+            <div class="mb-grow"><div class="mb-name">{{name}}</div><div class="mb-desc">{{{effect}}}</div></div>
+            {{#each targets}}<button type="button" class="mb-btn is-small" data-action="mbfPartIn" data-armor="{{armorId}}" data-item="{{../id}}">{{label}}</button>{{/each}}
+            {{#unless hasTargets}}<span class="mb-hint">{{localize "MBF.UI.SlotFull"}}</span>{{/unless}}
           </div>
           {{else}}
-          <p class="mbf-mono">{{localize "MBF.ArmorPart.NoPartsHint"}}</p>
+          <p class="mb-hint">{{localize "MBF.ArmorPart.NoPartsHint"}}</p>
           {{/each}}
         </div>
       </section>
       {{/if}}
 
       {{#if isTakeApart}}
-      <div class="mbf-section-head"><span class="mbf-pill">{{localize "MBF.UI.YourPieces"}}</span><span class="mbf-help" data-tooltip="{{localize 'MBF.UI.TakeApartLead'}}" aria-label="{{localize 'MBF.UI.TakeApartLead'}}">?</span></div>
-      <div class="mbf-stack">
+      <div class="mb-section-head"><span class="mb-pill">{{localize "MBF.UI.YourPieces"}}</span><span class="mb-help" data-tooltip="{{localize 'MBF.UI.TakeApartLead'}}" aria-label="{{localize 'MBF.UI.TakeApartLead'}}">?</span></div>
+      <div class="mb-stack">
         {{#each pieces}}
-        <article class="mbf-card">
+        <article class="mb-card">
           <img src="{{img}}" alt="" width="52" height="52">
-          <div class="mbf-grow">
-            <div class="mbf-name">{{name}}{{#if multi}} ×{{qty}}{{/if}} <small>· {{type}} · {{stage}}</small></div>
+          <div class="mb-grow">
+            <div class="mb-name">{{name}}{{#if multi}} ×{{qty}}{{/if}} <small>· {{type}} · {{stage}}</small></div>
             {{#if known}}
-            <div class="mbf-desc">{{localize "MBF.UI.GivesBack"}} {{parts}}</div>
+            <div class="mb-desc">{{localize "MBF.UI.GivesBack"}} {{parts}}</div>
             {{else}}
-            <div class="mbf-desc"><i class="fa-solid fa-lock" style="color: var(--mbf-accent-soft)"></i> {{localize "MBF.UI.PartsUnknown"}}{{#if studyable}} {{localize "MBF.UI.StudyIt"}} {{studyDC}}.{{/if}}</div>
+            <div class="mb-desc"><i class="fa-solid fa-lock" style="color: var(--mb-accent-soft)"></i> {{localize "MBF.UI.PartsUnknown"}}{{#if studyable}} {{localize "MBF.UI.StudyIt"}} {{studyDC}}.{{/if}}</div>
             {{/if}}
           </div>
           {{#if @root.canEdit}}
-          <button type="button" class="mbf-btn is-ghost is-small" data-action="mbfTakeApart" data-id="{{id}}">{{localize "MBF.Crafting.Disassemble"}}</button>
-          {{#if studyable}}<button type="button" class="mbf-btn is-small" data-action="mbfStudy" data-id="{{id}}"{{#unless canStudy}} disabled{{/unless}}><i class="fa-solid fa-scroll"></i> {{localize "MBF.Crafting.Study.button"}}</button>{{/if}}
+          <button type="button" class="mb-btn is-ghost is-small" data-action="mbfTakeApart" data-id="{{id}}">{{localize "MBF.Crafting.Disassemble"}}</button>
+          {{#if studyable}}<button type="button" class="mb-btn is-small" data-action="mbfStudy" data-id="{{id}}"{{#unless canStudy}} disabled{{/unless}}><i class="fa-solid fa-scroll"></i> {{localize "MBF.Crafting.Study.button"}}</button>{{/if}}
           {{/if}}
         </article>
         {{else}}
-        <p class="mbf-mono">{{localize "MBF.Crafting.NothingToDisassemble"}}</p>
+        <p class="mb-hint">{{localize "MBF.Crafting.NothingToDisassemble"}}</p>
         {{/each}}
       </div>
-      <details class="mbf-rules">
+      <details class="mb-rules">
         <summary>{{localize "MBF.UI.HowStudying"}}</summary>
-        <div class="mbf-rule-table">
+        <div class="mb-rule-table">
           <strong>{{localize "MBF.UI.StudyCritHope"}}</strong><span>{{localize "MBF.UI.StudyCritHopeText"}}</span>
           <strong>{{localize "MBF.Crafting.Outcome.fear"}}</strong><span>{{localize "MBF.UI.StudyFearText"}}</span>
           <strong>{{localize "MBF.Crafting.Outcome.failHope"}}</strong><span>{{localize "MBF.UI.StudyFailHopeText"}}</span>

@@ -78,6 +78,7 @@
   ],
   "styles": [
     "styles/ferrond.css",
+    "styles/motherboard-ui.css",
     "styles/ferrond-ui.css"
   ],
   "languages": [

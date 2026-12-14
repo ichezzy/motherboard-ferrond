@@ -77,7 +77,7 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
   };
 
   static PARTS = {
-    body: { template: `modules/${MODULE_ID}/templates/workbench.hbs`, scrollable: [".mbf-main"] }
+    body: { template: `modules/${MODULE_ID}/templates/workbench.hbs`, scrollable: [".mb-main"] }
   };
 
   constructor(actor, options = {}) {

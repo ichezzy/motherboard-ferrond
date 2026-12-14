@@ -14,7 +14,7 @@ export class ShopManager extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "mbf-shop-manager",
     tag: "form",
-    classes: ["mbf-shop-manager", "mbf-ui", "mbf-gm"],
+    classes: ["mbf-shop-manager", "mbf-ui", "mb-gm"],
     window: { title: "MBF.Shop.ManagerTitle", icon: "fa-solid fa-store", resizable: true },
     position: { width: 660, height: "auto" },
     form: { handler: ShopManager.#onSubmit, closeOnSubmit: false },

@@ -1,13 +1,13 @@
-<div class="mbf-gm-body">
-  <header class="mbf-head is-compact">
+<div class="mb-gm-body">
+  <header class="mb-head is-compact">
     <div>
-      <h2 class="mbf-title">{{localize "MBF.UI.ShackTitle"}}</h2>
-      <div class="mbf-sub">{{localize "MBF.Shop.ManagerSub"}} <span class="mbf-chip {{#if open}}is-ready{{/if}}">{{statusChip}}</span></div>
+      <h2 class="mb-title">{{localize "MBF.UI.ShackTitle"}}</h2>
+      <div class="mb-sub">{{localize "MBF.Shop.ManagerSub"}} <span class="mb-chip {{#if open}}is-ready{{/if}}">{{statusChip}}</span></div>
     </div>
-    <span class="mbf-brand">MOTHERBOARD</span>
+    <span class="mb-brand">MOTHERBOARD</span>
   </header>
 
-  <div class="mbf-gm-main mbf-shop-manager-body standard-form">
+  <div class="mb-gm-main mbf-shop-manager-body standard-form">
     <div class="form-group">
       <label>{{localize "MBF.Shop.Name"}}</label>
       <div class="form-fields">
@@ -23,12 +23,12 @@
       </div>
       <p class="hint">{{localize "MBF.Commission.WorkshopHint"}}</p>
     </div>
-    <p class="mbf-mono">{{#if open}}{{localize "MBF.Shop.OpenHint"}}{{else}}{{localize "MBF.Shop.StatusClosed"}}{{/if}}</p>
+    <p class="mb-hint">{{#if open}}{{localize "MBF.Shop.OpenHint"}}{{else}}{{localize "MBF.Shop.StatusClosed"}}{{/if}}</p>
 
     <div class="mbf-shop-groups">
       {{#each groups}}
       <section>
-        <div class="mbf-section-head"><span class="mbf-pill">{{label}}</span><span class="mbf-label-caps">{{die}}</span></div>
+        <div class="mb-section-head"><span class="mb-pill">{{label}}</span><span class="mb-caps">{{die}}</span></div>
         <div class="mbf-stock-grid">
           {{#each pieces}}
           <label class="mbf-stock-card">

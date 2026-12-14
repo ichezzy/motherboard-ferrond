@@ -1,48 +1,48 @@
-<div class="mbf-app">
-  <header class="mbf-head">
+<div class="mb-app">
+  <header class="mb-head">
     <div>
-      <h2 class="mbf-title">{{localize "MBF.UI.ShackTitle"}}</h2>
-      <div class="mbf-sub">{{shopName}} · {{localize "MBF.UI.Day"}} {{day}} <span class="mbf-chip is-kind">{{kind}}</span></div>
+      <h2 class="mb-title">{{localize "MBF.UI.ShackTitle"}}</h2>
+      <div class="mb-sub">{{shopName}} · {{localize "MBF.UI.Day"}} {{day}} <span class="mb-chip is-kind">{{kind}}</span></div>
     </div>
-    <div class="mbf-head-side">
+    <div class="mb-head-side">
       {{#if actor}}
-      <div class="mbf-wallet">
+      <div class="mb-wallet">
         {{#if multipleActors}}
         <select data-mbf-actor aria-label="{{localize 'MBF.UI.Character'}}">
           {{#each actors}}<option value="{{uuid}}"{{#if selected}} selected{{/if}}>{{name}}</option>{{/each}}
         </select>
         {{else}}
-        <span class="mbf-label-caps" style="margin-right: 4px">{{actor.name}}</span>
+        <span class="mb-caps" style="margin-right: 4px">{{actor.name}}</span>
         {{/if}}
-        {{#each wallet}}<span class="mbf-coin" data-tooltip="{{label}} · {{localize 'MBF.UI.Ladder'}}"><i class="{{icon}}"></i>{{value}}</span>{{/each}}
+        {{#each wallet}}<span class="mb-coin" data-tooltip="{{label}} · {{localize 'MBF.UI.Ladder'}}"><i class="{{icon}}"></i>{{value}}</span>{{/each}}
       </div>
       {{/if}}
-      <span class="mbf-brand">MOTHERBOARD</span>
+      <span class="mb-brand">MOTHERBOARD</span>
     </div>
   </header>
 
   {{#if actor}}
-  <nav class="mbf-tabs" aria-label="{{localize 'MBF.UI.ShackTitle'}}">
+  <nav class="mb-tabs" aria-label="{{localize 'MBF.UI.ShackTitle'}}">
     {{#each tabs}}
-    <button type="button" class="mbf-tab {{#if active}}active{{/if}}" data-action="mbfTab" data-tab="{{id}}" data-tooltip="{{tip}}"{{#if active}} aria-current="page"{{/if}}><i class="{{icon}}"></i> {{label}}</button>
+    <button type="button" class="mb-tab {{#if active}}is-active{{/if}}" data-action="mbfTab" data-tab="{{id}}" data-tooltip="{{tip}}"{{#if active}} aria-current="page"{{/if}}><i class="{{icon}}"></i> {{label}}</button>
     {{/each}}
   </nav>
 
-  <main class="mbf-main">
+  <main class="mb-main">
     {{#if isBuy}}
-    <div class="mbf-grid-3">
+    <div class="mb-grid-3">
       {{#each buyGroups}}
       <section>
-        <div class="mbf-section-head"><span class="mbf-pill">{{label}}</span></div>
-        <div class="mbf-stack">
+        <div class="mb-section-head"><span class="mb-pill">{{label}}</span></div>
+        <div class="mb-stack">
           {{#each rows}}
           <div class="mbf-shop-row {{#if qty}}has-qty{{/if}} {{#if out}}is-out{{/if}}">
             <img src="{{img}}" alt="">
             <div style="flex: 1; min-width: 0">
-              <div class="mbf-name" style="font-size: 15px">{{name}}</div>
+              <div class="mb-name" style="font-size: 15px">{{name}}</div>
               <div class="mbf-price"><i class="{{coin}}"></i>{{price}} · {{stockText}}</div>
             </div>
-            <span class="mbf-stepper">
+            <span class="mb-stepper">
               <button type="button" data-action="mbfQty" data-mode="buy" data-key="{{key}}" data-delta="-1" aria-label="{{localize 'MBF.UI.Fewer'}}"{{#unless canDec}} disabled{{/unless}}>−</button>
               <span>{{qty}}</span>
               <button type="button" data-action="mbfQty" data-mode="buy" data-key="{{key}}" data-delta="1" aria-label="{{localize 'MBF.UI.More'}}"{{#unless canInc}} disabled{{/unless}}>+</button>
@@ -56,70 +56,70 @@
     {{/if}}
 
     {{#if isSell}}
-    <div class="mbf-stack">
+    <div class="mb-stack">
       {{#each sellRows}}
       <div class="mbf-shop-row {{#if qty}}has-qty{{/if}}">
         <img src="{{img}}" alt="">
-        <div style="flex: 1; min-width: 0"><span class="mbf-name" style="font-size: 15px">{{name}}</span> <span class="mbf-desc">· {{localize "MBF.UI.YouHave"}} {{have}}</span></div>
+        <div style="flex: 1; min-width: 0"><span class="mb-name" style="font-size: 15px">{{name}}</span> <span class="mb-desc">· {{localize "MBF.UI.YouHave"}} {{have}}</span></div>
         <span class="mbf-price"><i class="{{coin}}"></i>{{price}} {{localize "MBF.UI.Each"}}</span>
-        <span class="mbf-stepper">
+        <span class="mb-stepper">
           <button type="button" data-action="mbfQty" data-mode="sell" data-key="{{key}}" data-delta="-1" aria-label="{{localize 'MBF.UI.Fewer'}}"{{#unless canDec}} disabled{{/unless}}>−</button>
           <span>{{qty}}</span>
           <button type="button" data-action="mbfQty" data-mode="sell" data-key="{{key}}" data-delta="1" aria-label="{{localize 'MBF.UI.More'}}"{{#unless canInc}} disabled{{/unless}}>+</button>
         </span>
       </div>
       {{else}}
-      <p class="mbf-mono">{{localize "MBF.Shop.NothingToSell"}}</p>
+      <p class="mb-hint">{{localize "MBF.Shop.NothingToSell"}}</p>
       {{/each}}
     </div>
     {{/if}}
 
     {{#if isCommission}}
-    <div class="mbf-split" style="grid-template-columns: minmax(0, 1fr) 370px">
-      <div class="mbf-stack">
+    <div class="mb-split" style="grid-template-columns: minmax(0, 1fr) 370px">
+      <div class="mb-stack">
         {{#each jobs}}
-        <button type="button" class="mbf-pick {{#if active}}active{{/if}}" data-action="mbfJob" data-key="{{key}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}">
+        <button type="button" class="mb-pick {{#if active}}is-active{{/if}}" data-action="mbfJob" data-key="{{key}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}">
           <img src="{{img}}" alt="">
-          <span class="mbf-pick-text"><span class="mbf-name">{{name}}</span><span class="mbf-sub-line">{{sub}} · {{total}}</span></span>
-          {{#if favour}}<i class="fa-solid fa-gavel" data-tooltip="{{localize 'MBF.Commission.Needs.favour'}}" style="color: var(--mbf-accent-soft)"></i>{{/if}}
-          <span class="mbf-chip {{chipCls}}">{{chip}}</span>
+          <span class="mb-pick-text"><span class="mb-name">{{name}}</span><span class="mb-sub-line">{{sub}} · {{total}}</span></span>
+          {{#if favour}}<i class="fa-solid fa-gavel" data-tooltip="{{localize 'MBF.Commission.Needs.favour'}}" style="color: var(--mb-accent-soft)"></i>{{/if}}
+          <span class="mb-chip {{chipCls}}">{{chip}}</span>
         </button>
         {{else}}
-        <p class="mbf-mono">{{localize "MBF.Commission.Nothing"}}</p>
+        <p class="mb-hint">{{localize "MBF.Commission.Nothing"}}</p>
         {{/each}}
-        {{#if otherWork}}<p class="mbf-mono">{{otherWork}}</p>{{/if}}
+        {{#if otherWork}}<p class="mb-hint">{{otherWork}}</p>{{/if}}
       </div>
       {{#if hasJob}}
-      <aside class="mbf-ticket mbf-sticky" aria-label="{{localize 'MBF.UI.WorkOrder'}}">
-        <div class="mbf-perf" aria-hidden="true"><i class="fa-solid fa-scissors"></i></div>
-        <div class="mbf-ticket-top"><span class="mbf-fact-label">{{localize "MBF.UI.WorkOrder"}} · {{kind}}</span></div>
+      <aside class="mb-ticket mb-sticky" aria-label="{{localize 'MBF.UI.WorkOrder'}}">
+        <div class="mb-perf" aria-hidden="true"><i class="fa-solid fa-scissors"></i></div>
+        <div class="mb-ticket-top"><span class="mb-fact-label">{{localize "MBF.UI.WorkOrder"}} · {{kind}}</span></div>
         <div style="display: flex; align-items: center; gap: 12px; margin-top: 8px">
           <img src="{{job.img}}" alt="" width="60" height="60" style="border: none">
-          <div><h3>{{job.name}}</h3><p class="mbf-mono">{{job.sub}} · {{job.duration}}</p></div>
+          <div><h3>{{job.name}}</h3><p class="mb-hint">{{job.sub}} · {{job.duration}}</p></div>
         </div>
         {{#if job.consumable}}
         <div style="display: flex; align-items: center; gap: 10px; margin-top: 10px">
-          <span class="mbf-fact-label">{{localize "MBF.UI.Pieces"}}</span>
-          <span class="mbf-stepper">
-            <button type="button" data-action="mbfPieces" data-key="{{job.key}}" data-delta="-1" aria-label="{{localize 'MBF.UI.Fewer'}}" style="color: var(--mbf-ink); border-color: #8A8170"{{#unless job.canDec}} disabled{{/unless}}>−</button>
+          <span class="mb-fact-label">{{localize "MBF.UI.Pieces"}}</span>
+          <span class="mb-stepper">
+            <button type="button" data-action="mbfPieces" data-key="{{job.key}}" data-delta="-1" aria-label="{{localize 'MBF.UI.Fewer'}}" style="color: var(--mb-ink); border-color: #8A8170"{{#unless job.canDec}} disabled{{/unless}}>−</button>
             <span>{{job.pieces}}</span>
-            <button type="button" data-action="mbfPieces" data-key="{{job.key}}" data-delta="1" aria-label="{{localize 'MBF.UI.More'}}" style="color: var(--mbf-ink); border-color: #8A8170"{{#unless job.canInc}} disabled{{/unless}}>+</button>
+            <button type="button" data-action="mbfPieces" data-key="{{job.key}}" data-delta="1" aria-label="{{localize 'MBF.UI.More'}}" style="color: var(--mb-ink); border-color: #8A8170"{{#unless job.canInc}} disabled{{/unless}}>+</button>
           </span>
         </div>
         {{/if}}
-        <div class="mbf-fact-label" style="margin-top: 12px">{{localize "MBF.UI.Parts"}}</div>
-        <div class="mbf-mats">
+        <div class="mb-fact-label" style="margin-top: 12px">{{localize "MBF.UI.Parts"}}</div>
+        <div class="mb-mats">
           {{#each job.rows}}
-          <div class="mbf-mat"><img src="{{img}}" alt=""><span class="mbf-mat-name">{{need}} {{name}}</span><span class="mbf-mat-have {{#if buying}}is-missing{{/if}}">{{text}}</span></div>
+          <div class="mb-mat"><img src="{{img}}" alt=""><span class="mb-mat-name">{{need}} {{name}}</span><span class="mb-mat-have {{#if buying}}is-missing{{/if}}">{{text}}</span></div>
           {{/each}}
         </div>
-        <div class="mbf-sums">
+        <div class="mb-sums">
           <span>{{localize "MBF.UI.PartsFromStock"}}</span><span>{{job.partsCost}}</span>
           <span>{{localize "MBF.Commission.Wage"}} ({{job.wageNote}})</span><span>{{job.wage}}</span>
           <strong>{{localize "MBF.Commission.TotalLabel"}}</strong><strong>{{job.total}}</strong>
         </div>
-        <button type="button" class="mbf-btn is-wide" data-action="mbfCommission" style="margin-top: 14px"{{#unless job.ok}} disabled{{/unless}}><i class="fa-solid fa-hammer"></i> {{localize "MBF.UI.HaveItBuilt"}}</button>
-        {{#if job.note}}<p class="mbf-mono" style="margin-top: 8px">{{job.note}}</p>{{/if}}
+        <button type="button" class="mb-btn is-wide" data-action="mbfCommission" style="margin-top: 14px"{{#unless job.ok}} disabled{{/unless}}><i class="fa-solid fa-hammer"></i> {{localize "MBF.UI.HaveItBuilt"}}</button>
+        {{#if job.note}}<p class="mb-hint" style="margin-top: 8px">{{job.note}}</p>{{/if}}
       </aside>
       {{/if}}
     </div>
@@ -127,16 +127,16 @@
   </main>
 
   {{#unless isCommission}}
-  <footer class="mbf-basket">
+  <footer class="mb-bar">
     <div style="flex: 1">
-      <div class="mbf-label-caps">{{basketLabel}}</div>
-      <div class="mbf-basket-total">{{basketTotal}}</div>
+      <div class="mb-caps">{{basketLabel}}</div>
+      <div class="mb-bar-total">{{basketTotal}}</div>
     </div>
-    {{#if basketNote}}<p class="mbf-mono">{{basketNote}}</p>{{/if}}
-    <button type="button" class="mbf-btn" data-action="{{basketAction}}" style="min-width: 140px"{{#if basketOff}} disabled{{/if}}>{{basketButton}}</button>
+    {{#if basketNote}}<p class="mb-hint">{{basketNote}}</p>{{/if}}
+    <button type="button" class="mb-btn" data-action="{{basketAction}}" style="min-width: 140px"{{#if basketOff}} disabled{{/if}}>{{basketButton}}</button>
   </footer>
   {{/unless}}
   {{else}}
-  <main class="mbf-main"><p class="mbf-mono">{{localize "MBF.Shop.NoCharacter"}}</p></main>
+  <main class="mb-main"><p class="mb-hint">{{localize "MBF.Shop.NoCharacter"}}</p></main>
   {{/if}}
 </div>

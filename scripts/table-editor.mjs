@@ -11,7 +11,7 @@ export class LootTableEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "mbf-loot-table",
     tag: "form",
-    classes: ["mbf-loot-table", "mbf-ui", "mbf-gm"],
+    classes: ["mbf-loot-table", "mbf-ui", "mb-gm"],
     window: { title: "MBF.Table.Title", icon: "fa-solid fa-table", resizable: true },
     position: { width: 800, height: "auto" },
     form: { handler: LootTableEditor.#onSubmit, closeOnSubmit: true },

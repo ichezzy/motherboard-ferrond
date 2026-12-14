@@ -136,7 +136,7 @@ function addWorkbenchBar(app, root) {
   bar.className = "mbf-ui mbf-workbench-bar";
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "mbf-btn is-small";
+  button.className = "mb-btn is-small";
   button.innerHTML = `<i class="fa-solid fa-screwdriver-wrench"></i> ${game.i18n.localize("MBF.UI.WorkbenchTitle")}`;
   button.addEventListener("click", event => {
     event.preventDefault();
@@ -145,7 +145,7 @@ function addWorkbenchBar(app, root) {
   });
   const chip = (text, ready) => {
     const span = document.createElement("span");
-    span.className = `mbf-chip${ready ? " is-ready" : ""}`;
+    span.className = `mb-chip${ready ? " is-ready" : ""}`;
     span.textContent = text;
     return span;
   };
