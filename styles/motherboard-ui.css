@@ -21,10 +21,13 @@
   --mb-rust-dark: #A8592A;
   --mb-rust-soft: #F4C4A0;
   --mb-amber: #E3A33F;
+  --mb-amber-dark: #9C6414;
   --mb-phosphor: #8FD1A8;
+  --mb-phosphor-dark: #337A4E;
   --mb-accent: var(--mb-rust);
   --mb-accent-dark: var(--mb-rust-dark);
   --mb-accent-soft: var(--mb-rust-soft);
+  --mb-accent-ink: var(--mb-white);
   --mb-teal: #18736F;
   --mb-teal-light: #4FC3BD;
   --mb-danger: #D4573B;
@@ -176,7 +179,8 @@
   white-space: nowrap;
 }
 .mbf-ui .mb-chip.is-ready { background: var(--mb-teal); border-color: var(--mb-teal); color: var(--mb-white); }
-.mbf-ui .mb-chip.is-warn { border-color: var(--mb-accent); color: var(--mb-accent-soft); }
+/* A warning chip is tinted, so it never reads as a section-title pill. */
+.mbf-ui .mb-chip.is-warn { border-color: var(--mb-accent); background: color-mix(in srgb, var(--mb-accent) 16%, transparent); color: var(--mb-accent-soft); }
 .mbf-ui .mb-chip.is-kind { background: var(--mb-card-2); border-color: var(--mb-accent); color: var(--mb-accent-soft); }
 .mbf-ui .mb-chip.is-danger { border-color: var(--mb-danger); color: var(--mb-text); }
 .mbf-ui .mb-chip button {
@@ -231,8 +235,9 @@
 .mbf-ui .mb-rail-btn:hover { background: var(--mb-card); color: var(--mb-white); }
 .mbf-ui .mb-rail-btn.is-active { background: var(--mb-card); color: var(--mb-white); }
 .mbf-ui .mb-rail-btn.is-active i { color: var(--mb-accent); }
-.mbf-ui .mb-rail-btn .mb-badge {
-  margin-left: auto;
+.mbf-ui .mb-rail-btn .mb-badge { margin-left: auto; }
+/* Count badge: on a rail button, a tab or a button */
+.mbf-ui .mb-badge {
   min-width: 20px;
   height: 20px;
   padding: 0 var(--mb-space-6);
@@ -245,6 +250,7 @@
   align-items: center;
   justify-content: center;
 }
+.mbf-ui .mb-badge.is-accent { background: var(--mb-accent-dark); color: var(--mb-white); }
 .mbf-ui .mb-main {
   flex: 1;
   min-width: 0;
@@ -404,12 +410,36 @@
   box-shadow: none;
 }
 .mbf-ui .mb-btn:hover:not(:disabled) { background: var(--mb-accent); }
+/* On the full accent the text takes mb-accent-ink: white on rust, dark on amber and phosphor. */
+.mbf-ui .mb-btn:not(.is-ghost):hover:not(:disabled) { color: var(--mb-accent-ink); }
 .mbf-ui .mb-btn.is-ghost { background: transparent; border: 1.5px solid var(--mb-line-3); color: var(--mb-text); }
 .mbf-ui .mb-btn.is-ghost:hover:not(:disabled) { background: var(--mb-card-2); }
+.mbf-ui .mb-btn.is-ghost.is-danger:hover:not(:disabled) { border-color: var(--mb-danger); }
 .mbf-ui .mb-btn.is-small { min-height: 30px; padding: 0 var(--mb-space-10); font-size: 13px; }
 .mbf-ui .mb-btn.is-wide { width: 100%; }
 .mbf-ui .mb-btn:disabled { opacity: .42; cursor: not-allowed; }
+
+/* Icon button: a small action inside a row (move, delete, clear) */
+.mbf-ui .mb-icon-btn {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--mb-radius);
+  background: transparent;
+  box-shadow: none;
+  color: var(--mb-muted);
+  font-size: 15px;
+}
+.mbf-ui .mb-icon-btn:hover:not(:disabled) { background: var(--mb-card-2); color: var(--mb-white); }
+.mbf-ui .mb-icon-btn:disabled { opacity: .42; cursor: not-allowed; }
+
 .mbf-ui .mb-btn:focus-visible,
+.mbf-ui .mb-icon-btn:focus-visible,
 .mbf-ui .mb-rail-btn:focus-visible,
 .mbf-ui .mb-tab:focus-visible,
 .mbf-ui .mb-pick:focus-visible { outline: 2px solid var(--mb-teal-light); outline-offset: 2px; }
@@ -436,6 +466,8 @@
 .mbf-ui .mb-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--mb-space-14); }
 .mbf-ui .mb-split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--mb-space-16); align-items: start; }
 .mbf-ui .mb-stack { display: flex; flex-direction: column; gap: var(--mb-space-8); }
+.mbf-ui ul.mb-stack,
+.mbf-ui ol.mb-stack { list-style: none; margin: 0; padding: 0; }
 
 /* ---------- Cards, slots and pick rows ---------- */
 .mbf-ui .mb-card {
@@ -578,7 +610,7 @@
 .mbf-ui .mb-ticket .mb-btn.is-ghost { border-color: var(--mb-ink-line); color: var(--mb-ink); }
 .mbf-ui .mb-ticket .mb-btn.is-ghost:hover:not(:disabled) { background: var(--mb-paper-2); }
 .mbf-ui .mb-result { margin-top: var(--mb-space-10); }
-.mbf-ui .mb-ticket .mb-chip.is-warn { border-color: var(--mb-accent-dark); color: var(--mb-accent-dark); }
+.mbf-ui .mb-ticket .mb-chip.is-warn { border-color: var(--mb-accent-dark); background: transparent; color: var(--mb-accent-dark); }
 .mbf-ui .mb-mats { display: flex; flex-direction: column; gap: var(--mb-space-6); margin-top: var(--mb-space-6); }
 .mbf-ui .mb-mat { display: flex; align-items: center; gap: var(--mb-space-10); }
 .mbf-ui .mb-mat img { width: 26px; height: 26px; border: none; }
@@ -616,6 +648,7 @@
 .mbf-ui .mb-stamp.is-active { color: var(--mb-amber); }
 .mbf-ui .mb-stamp.is-ok { color: var(--mb-teal-light); }
 .mbf-ui .mb-stamp.is-failed { color: var(--mb-text); border-color: var(--mb-danger); }
+.mbf-ui .mb-stamp.is-muted { color: var(--mb-muted); }
 .mbf-ui .mb-hazard {
   display: inline-flex;
   align-items: center;
@@ -648,9 +681,16 @@
   text-transform: uppercase;
   color: var(--mb-text-2);
 }
-.mbf-ui.mb-gm select,
-.mbf-ui.mb-gm input[type="text"],
-.mbf-ui.mb-gm input[type="number"] {
+/* "?" after a form label or a caps label */
+.mbf-ui.mb-gm .form-group > label .mb-help,
+.mbf-ui .mb-caps .mb-help { margin-left: var(--mb-space-4); vertical-align: 1px; letter-spacing: 0; text-transform: none; }
+
+/* Fields: in GM windows and in panels (.mb-panel) */
+.mbf-ui:is(.mb-gm, .mb-panel) select,
+.mbf-ui:is(.mb-gm, .mb-panel) input[type="text"],
+.mbf-ui:is(.mb-gm, .mb-panel) input[type="number"],
+.mbf-ui:is(.mb-gm, .mb-panel) input[type="password"],
+.mbf-ui:is(.mb-gm, .mb-panel) input[type="search"] {
   height: var(--mb-field-height);
   background: var(--mb-card);
   color: var(--mb-text);
@@ -659,16 +699,62 @@
   font: 600 14px var(--mb-font-body);
   box-shadow: none;
 }
-.mbf-ui.mb-gm input[type="number"] { text-align: center; }
-.mbf-ui.mb-gm select:focus,
-.mbf-ui.mb-gm input:focus { border-color: var(--mb-accent); outline: none; box-shadow: none; }
+.mbf-ui:is(.mb-gm, .mb-panel) input[type="number"] { text-align: center; }
+.mbf-ui:is(.mb-gm, .mb-panel) textarea {
+  min-height: 4.5em;
+  padding: var(--mb-space-8) var(--mb-space-10);
+  resize: vertical;
+  background: var(--mb-card);
+  color: var(--mb-text);
+  border: 1px solid var(--mb-line-2);
+  border-radius: var(--mb-radius);
+  font: 400 14px/1.45 var(--mb-font-body);
+  box-shadow: none;
+}
+.mbf-ui:is(.mb-gm, .mb-panel) select:focus,
+.mbf-ui:is(.mb-gm, .mb-panel) input:focus,
+.mbf-ui:is(.mb-gm, .mb-panel) textarea:focus { border-color: var(--mb-accent); outline: none; box-shadow: none; }
+.mbf-ui:is(.mb-gm, .mb-panel) :is(input, select, textarea):disabled { opacity: .55; }
 .mbf-ui.mb-gm .hint { font: 400 12px/1.5 var(--mb-font-mono); color: var(--mb-faint); margin: 0; }
-.mbf-ui.mb-gm input[type="checkbox"],
-.mbf-ui.mb-gm input[type="radio"] { accent-color: var(--mb-accent); }
+.mbf-ui:is(.mb-gm, .mb-panel) input[type="checkbox"],
+.mbf-ui:is(.mb-gm, .mb-panel) input[type="radio"] { accent-color: var(--mb-accent); }
+/* Range slider: Foundry draws it from its --range-* variables */
+.mbf-ui input[type="range"] {
+  accent-color: var(--mb-accent);
+  --range-track-color: var(--mb-card);
+  --range-track-border-color: var(--mb-line-2);
+  --range-thumb-background-color: var(--mb-accent);
+  --range-thumb-border-color: var(--mb-accent);
+}
+/* Rich text (Foundry's <prose-mirror>): the module sets its height, the text scrolls inside */
+.mbf-ui.mb-gm prose-mirror {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--mb-line-2);
+  border-radius: var(--mb-radius);
+  background: var(--mb-card);
+  color: var(--mb-text);
+  font: 400 14px/1.5 var(--mb-font-body);
+}
+.mbf-ui.mb-gm prose-mirror:focus-within { border-color: var(--mb-accent); }
+/* File picker (Foundry's <file-picker>): the path is a text field, the button a square */
+.mbf-ui.mb-gm file-picker button {
+  flex: none;
+  width: var(--mb-field-height);
+  height: var(--mb-field-height);
+  min-height: 0;
+  padding: 0;
+  background: var(--mb-card);
+  border: 1px solid var(--mb-line-2);
+  border-radius: var(--mb-radius);
+  color: var(--mb-text-2);
+  box-shadow: none;
+}
+.mbf-ui.mb-gm file-picker button:hover { border-color: var(--mb-accent); color: var(--mb-white); }
 
-/* Choices as pills (radio buttons) */
-.mbf-ui.mb-gm .mb-choice { gap: var(--mb-space-8); }
-.mbf-ui.mb-gm .mb-choice label {
+/* Choices as pills (radio buttons or checkboxes), left-aligned and wrapping */
+.mbf-ui:is(.mb-gm, .mb-panel) .mb-choice { gap: var(--mb-space-8); flex-wrap: wrap; justify-content: flex-start; }
+.mbf-ui:is(.mb-gm, .mb-panel) .mb-choice label {
   display: inline-flex;
   align-items: center;
   gap: var(--mb-space-6);
@@ -679,7 +765,7 @@
   color: var(--mb-text-2);
   cursor: pointer;
 }
-.mbf-ui.mb-gm .mb-choice label:has(input:checked) { border-color: var(--mb-accent); background: var(--mb-card); color: var(--mb-white); }
+.mbf-ui:is(.mb-gm, .mb-panel) .mb-choice label:has(input:checked) { border-color: var(--mb-accent); background: var(--mb-card); color: var(--mb-white); }
 
 /* Footer buttons in one row, the main one filled */
 .mbf-ui.mb-gm .form-footer {
@@ -708,4 +794,101 @@
 }
 .mbf-ui.mb-gm .form-footer button:hover { background: var(--mb-card-2); }
 .mbf-ui.mb-gm .form-footer button[type="submit"] { background: var(--mb-accent-dark); border-color: var(--mb-accent-dark); color: var(--mb-white); }
-.mbf-ui.mb-gm .form-footer button[type="submit"]:hover { background: var(--mb-accent); border-color: var(--mb-accent); }
+.mbf-ui.mb-gm .form-footer button[type="submit"]:hover { background: var(--mb-accent); border-color: var(--mb-accent); color: var(--mb-accent-ink); }
+
+/* Foundry's DialogV2: its form and footer, the kit's main block */
+.application.dialog.mbf-ui.mb-gm .dialog-form { gap: 0; }
+.application.dialog.mbf-ui.mb-gm .dialog-content { padding: 0; }
+
+/* ---------- Page sheet: a journal page's edit window (classes: root, mb-gm, mb-page-sheet) ---------- */
+.application.mbf-ui.mb-page-sheet .window-content { display: flex; flex-direction: column; gap: 0; overflow: hidden; }
+/* Foundry's page header (name, heading level, show title) keeps its row layout and gets the head's colours */
+.mbf-ui.mb-page-sheet .journal-header {
+  flex: none;
+  gap: var(--mb-space-8);
+  margin: 0;
+  padding: var(--mb-space-12) 18px var(--mb-space-10);
+  background: var(--mb-head);
+  border-bottom: var(--mb-head-line) solid var(--mb-accent);
+}
+.mbf-ui.mb-page-sheet .journal-header input.title {
+  flex: 1 1 100%;
+  height: auto;
+  text-align: left;
+  padding: 2px var(--mb-space-6);
+  border: 1px solid transparent;
+  background: transparent;
+  font: 800 24px/1.1 var(--mb-font-title);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mb-white);
+}
+.mbf-ui.mb-page-sheet .journal-header input.title:hover { border-color: var(--mb-line-2); }
+.mbf-ui.mb-page-sheet .journal-header input.title:focus { border-color: var(--mb-accent); background: var(--mb-card); }
+.mbf-ui.mb-page-sheet .journal-header .page-metadata {
+  align-items: center;
+  gap: var(--mb-space-14);
+  font: 600 12px var(--mb-font-body);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--mb-muted);
+}
+.mbf-ui.mb-page-sheet .journal-header .page-metadata select { height: 28px; font-size: 13px; }
+.mbf-ui.mb-page-sheet .mb-gm-main { flex: 1; min-height: 0; overflow-y: auto; gap: var(--mb-space-22); }
+.mbf-ui.mb-page-sheet .form-footer { flex: none; }
+
+/* ---------- Warning box: something blocks the area (locked, missing) ---------- */
+.mbf-ui .mb-warning {
+  display: flex;
+  align-items: baseline;
+  gap: var(--mb-space-8);
+  margin: 0;
+  padding: var(--mb-space-8) var(--mb-space-12);
+  border: 1px solid var(--mb-danger);
+  border-radius: var(--mb-radius);
+  background: color-mix(in srgb, var(--mb-danger) 12%, var(--mb-card));
+  color: var(--mb-text);
+  font: 400 13px/1.45 var(--mb-font-body);
+}
+.mbf-ui .mb-warning i { flex: none; color: var(--mb-danger); }
+
+/* ---------- Table: a list with columns (readers, prices) ---------- */
+.mbf-ui table.mb-table { width: 100%; margin: 0; border-collapse: collapse; background: none; border: none; }
+.mbf-ui .mb-table thead,
+.mbf-ui .mb-table tr { background: none; border: none; }
+.mbf-ui .mb-table th {
+  padding: var(--mb-space-6) var(--mb-space-10);
+  border-bottom: 1px solid var(--mb-line-2);
+  background: none;
+  text-align: left;
+  font: 600 12px var(--mb-font-body);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--mb-muted);
+}
+.mbf-ui .mb-table td {
+  padding: var(--mb-space-10);
+  border-bottom: 1px solid var(--mb-line);
+  font: 400 14px var(--mb-font-body);
+  color: var(--mb-text-2);
+}
+.mbf-ui .mb-table td strong { font-weight: 700; color: var(--mb-white); }
+.mbf-ui .mb-table .is-center { text-align: center; }
+
+/* ---------- Panel: a block of ours inside a window that isn't (a journal, an item sheet).
+   The panel carries the root class itself and brings its own ground, so it reads the
+   same on parchment, dark or hologram. ---------- */
+.mbf-ui.mb-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-space-8);
+  margin-block: var(--mb-space-6) var(--mb-space-10);
+  padding: var(--mb-space-10) var(--mb-space-12);
+  background: var(--mb-head);
+  border: 1px solid var(--mb-line);
+  border-radius: var(--mb-radius-lg);
+  color: var(--mb-text);
+  font: 400 13px/1.4 var(--mb-font-body);
+}
+.mbf-ui .mb-panel-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--mb-space-8) var(--mb-space-10); }
+.mbf-ui .mb-panel-row.is-status { justify-content: space-between; padding-top: var(--mb-space-8); border-top: 1px solid var(--mb-line); }
