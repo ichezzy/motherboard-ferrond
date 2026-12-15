@@ -13,8 +13,9 @@ import {
   recipe, partsFor, piecesAffordable, startProblem, newProject, outcomeOf, nextProgress, consumableResult,
   stepText, quickActionMoveActors, QA_MOVES, DH_STUDY_MOVE, STUDY_MOVE_LABEL, canDisassemble, canStudy, studyDC, studyResult, splitForBreak, needsBlueprint
 } from "./crafting-rules.mjs";
-import { blueprintKeys, scrapCounts, removeScrap, addProduct, partsText, craftedKeyOf, addBlueprint } from "./crafted-items.mjs";
+import { blueprintKeys, scrapCounts, removeScrap, addProduct, partsText, craftedKeyOf, addBlueprint, removeBlueprint } from "./crafted-items.mjs";
 import { augmentKeyOf, takeAugmentItem } from "./augments.mjs";
+import { designDC } from "./custom-store.mjs";
 
 const FLAG = "crafting";
 const PATH = `flags.${MODULE_ID}.${FLAG}`;
@@ -100,6 +101,17 @@ export async function setProjectDC(actor, id, dc) {
 export async function setRollReady(actor, ready, kind = "project") {
   if (!game.user.isGM) throw new Error(L("MBF.GM.OnlyGM"));
   await actor.update({ [`${PATH}.${kind === "study" ? "studyReady" : "rollReady"}`]: Boolean(ready) });
+}
+
+/** GM: give a character a blueprint (it lands in the inventory) or take it away. */
+export async function setBlueprint(actor, key, has) {
+  if (!game.user.isGM) throw new Error(L("MBF.GM.OnlyGM"));
+  const r = recipe(key);
+  if (!r) throw new Error(L("MBF.Crafting.UnknownRecipe"));
+  if (!has) return removeBlueprint(actor, key);
+  if (blueprintKeys(actor).has(key)) return;
+  await addBlueprint(actor, key);
+  await chat(actor, F("MBF.Overview.BlueprintChat", { actor: esc(actor.name), item: esc(r.name) }));
 }
 
 const finesseRoll = (actor, dc, title) => traitRoll(actor, "finesse", dc, title);
@@ -263,6 +275,31 @@ export async function studyPiece(actor, item) {
     flags: { [MODULE_ID]: { breakPart: { actorUuid: actor.uuid, components, done: null } } }
   });
   return { outcome, learn, breaks };
+}
+
+/**
+ * Work out a custom design (the same long-rest move as studying, "Study a Blueprint"):
+ * Knowledge against the Difficulty of its stage, without the +5 – there is no piece to study
+ * (vault, "Etwas Neues entwerfen"). Success: the blueprint is in the inventory. Nothing breaks.
+ */
+export async function designRecipe(actor, key) {
+  requireOwner(actor);
+  if (!craftingState(actor).studyReady) throw new Error(L("MBF.Crafting.NoStudy"));
+  const r = recipe(key);
+  if (!r?.custom) throw new Error(L("MBF.Crafting.UnknownRecipe"));
+  if (r.designer !== actor.id) throw new Error(L("MBF.Custom.NotDesigner"));
+  if (blueprintKeys(actor).has(key)) throw new Error(L("MBF.Crafting.AlreadyKnown"));
+
+  const dc = designDC(r);
+  const result = await traitRoll(actor, "knowledge", dc, F("MBF.Custom.DesignTitle", { item: r.name }));
+  if (!result) return null;
+  const outcome = outcomeOf(result);
+  await actor.update({ [`${PATH}.studyReady`]: false });
+  if (result.success) await addBlueprint(actor, key);
+  await chat(actor, F(`MBF.Custom.Design.${result.success ? "learned" : "failed"}`, {
+    actor: esc(actor.name), item: esc(r.name), outcome: esc(L(`MBF.Crafting.Outcome.${outcome}`))
+  }));
+  return { outcome, learn: result.success };
 }
 
 /** The GM's buttons on a "one Component breaks" card. */

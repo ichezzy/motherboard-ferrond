@@ -167,6 +167,38 @@
       </div>
       {{/if}}
 
+      {{#if isDesign}}
+      <div class="mb-section-head"><span class="mb-pill">{{localize "MBF.Custom.YourDesigns"}}</span><span class="mb-help" data-tooltip="{{localize 'MBF.Custom.DesignHelp'}}" aria-label="{{localize 'MBF.Custom.DesignHelp'}}">?</span></div>
+      <div class="mb-grid-2">
+        {{#each designs}}
+        <article class="mb-card is-column">
+          <div style="display: flex; gap: 12px; align-items: center">
+            <img src="{{img}}" alt="" width="48" height="48">
+            <div style="flex: 1; min-width: 0">
+              <div class="mb-name">{{name}}</div>
+              {{#if sub}}<div class="mb-sub-line">{{sub}}</div>{{/if}}
+            </div>
+            {{#if waiting}}<span class="mb-chip">{{localize "MBF.Custom.WithGM"}}</span>{{else}}<span class="mb-chip is-ready">{{localize "MBF.Custom.WorkedOut"}}</span>{{/if}}
+          </div>
+          {{#if idea}}<p class="mb-hint">{{idea}}</p>{{/if}}
+          {{#unless waiting}}
+          <div class="mb-desc">{{{effect}}}</div>
+          <div class="mb-parts">{{#each rows}}<span class="mb-part {{#if missing}}is-missing{{/if}}" data-tooltip="{{haveText}}"><img src="{{img}}" alt="">{{need}} {{name}}</span>{{/each}}</div>
+          <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px">
+            <span class="mb-caps" style="white-space: nowrap">{{localize "MBF.Custom.DesignRoll"}} {{dc}}</span>
+            <span style="flex: 1"></span>
+            {{#if @root.canEdit}}<button type="button" class="mb-btn" data-action="mbfDesign" data-key="{{key}}"{{#unless canDesign}} disabled{{/unless}}><i class="fa-solid fa-dice-d12"></i> {{localize "MBF.Custom.DesignIt"}}</button>{{/if}}
+          </div>
+          {{#if note}}<p class="mb-hint">{{note}}</p>{{/if}}
+          {{/unless}}
+        </article>
+        {{/each}}
+        {{#if canEdit}}
+        <button type="button" class="mbf-new-ticket" data-action="mbfNewDesign"><i class="fa-solid fa-plus"></i>{{localize "MBF.Custom.NewDesign"}}</button>
+        {{/if}}
+      </div>
+      {{/if}}
+
       {{#if isIkonis}}
       {{#each ikonis}}
       <section class="mb-stack">

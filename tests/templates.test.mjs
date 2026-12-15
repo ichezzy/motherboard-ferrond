@@ -83,7 +83,12 @@ const SAMPLE = {
   tabsShop: null
 };
 
-const WORKBENCH_AREAS = ["isOverview", "isBuild", "isConsumables", "isIkonis", "isArmor", "isTakeApart"];
+const WORKBENCH_AREAS = ["isOverview", "isBuild", "isConsumables", "isDesign", "isIkonis", "isArmor", "isTakeApart"];
+const DESIGNS = [
+  { key: "custom-a", name: "Charger", idea: "Charges itself.", img: "w.webp", waiting: true, sub: "", effect: "", rows: [], dc: null, canDesign: false, note: "" },
+  { key: "custom-b", name: "Spark", idea: "", img: "s.webp", waiting: false, sub: "Augment · Rare", effect: "<p>x</p>",
+    rows: [{ img: "c.webp", name: "Coil", need: 2, missing: true, haveText: "have 1" }], dc: 15, canDesign: true, note: "" }
+];
 const IKONIS_WEAPONS = [{
   id: "w1", name: "Mara's Ikonis", img: "w.webp", tags: "Finesse · Far", slotText: "1 / 2 slots · Tier 1",
   slots: [{ filled: true, key: "force", name: "Force", img: "f.webp", effect: "<p>+1</p>" }, { filled: false }]
@@ -92,13 +97,53 @@ const IKONIS_WEAPONS = [{
 test("the workbench renders one root element in every area", () => {
   const template = H.compile(fs.readFileSync(path.join(TEMPLATES, "workbench.hbs"), "utf8"));
   for (const area of WORKBENCH_AREAS) {
-    const data = { ...SAMPLE, ikonis: IKONIS_WEAPONS, isOverview: false, [area]: true };
+    const data = { ...SAMPLE, ikonis: IKONIS_WEAPONS, designs: DESIGNS, isOverview: false, [area]: true };
     assert.equal(rootCount(template(data)), 1, area);
   }
   const empty = { ...SAMPLE, ikonis: [], projects: [], readyList: [], pouch: [], buildList: [], hasSel: false, consumables: [], invAugments: [], armors: [], invParts: [], pieces: [] };
   for (const area of WORKBENCH_AREAS) {
     assert.equal(rootCount(template({ ...empty, isOverview: false, [area]: true, canEdit: false, isGM: false })), 1, `empty ${area}`);
   }
+});
+
+test("the crafting overview renders one root element in both areas", () => {
+  const template = H.compile(fs.readFileSync(path.join(TEMPLATES, "crafting-overview.hbs"), "utf8"));
+  const overview = {
+    sub: "2 characters · GM view", hasCharacters: true,
+    nav: [{ id: "projects", icon: "fa-solid fa-hammer", label: "Projects", active: true, badge: 1, hasBadge: true }],
+    characters: [
+      { id: "a1", name: "Mara", tier: 2, rollReady: true, studyReady: false, hasProjects: true, projects: [
+        { id: "p1", actorId: "a1", nr: "014", name: "Haftsohlen", img: "h.webp", sub: "Device · Uncommon", dc: 12, done: false,
+          boxes: [{ filled: true }, { filled: false }], progressText: "1 of 2 ticked", hasLast: true, last: "Success with Hope · −2", lastCls: "is-ready", dcLabel: "Difficulty of Haftsohlen" },
+        { id: "p2", actorId: "a1", nr: "015", name: "Seilwinde", img: "s.webp", sub: "Device · Common", dc: 10, done: true, boxes: [], progressText: "", hasLast: false }
+      ] },
+      { id: "a2", name: "Vanya", tier: 1, rollReady: false, studyReady: true, hasProjects: false, projects: [] }
+    ],
+    columns: [{ id: "a1", name: "Mara" }, { id: "a2", name: "Vanya" }],
+    rows: [{ key: "zapfer", name: "Zapfer", img: "z.webp", sub: "Augment · Rare · Tier 2",
+      cells: [{ key: "zapfer", actorId: "a1", has: true, label: "Mara: Zapfer" }, { key: "zapfer", actorId: "a2", has: false, label: "Vanya: Zapfer" }] }]
+  };
+  overview.requests = [{ id: "r1", name: "Charger", idea: "Charges itself.", actor: "Mara" }, { id: "r2", name: "Hook", idea: "", actor: "Vanya" }];
+  overview.hasRequests = true;
+  overview.recipes = [{ id: "c1", name: "Spark", img: "s.webp", sub: "Augment · Rare · Tier 2", parts: "2 Coil", designer: "Mara", known: "Mara" }];
+  overview.hasRecipes = true;
+  for (const area of ["isProjects", "isRequests", "isBlueprints", "isRecipes"]) {
+    assert.equal(rootCount(template({ ...overview, [area]: true })), 1, area);
+    const empty = { ...overview, hasCharacters: false, characters: [], columns: [], rows: [], requests: [], hasRequests: false, recipes: [], hasRecipes: false };
+    assert.equal(rootCount(template({ ...empty, [area]: true })), 1, `empty ${area}`);
+  }
+});
+
+test("the recipe editor renders one root element for a request and a new recipe", () => {
+  const template = H.compile(fs.readFileSync(path.join(TEMPLATES, "recipe-editor.hbs"), "utf8"));
+  const editor = {
+    heading: "Work it out", sub: "Design for Mara", idea: "Charges itself.", name: "Charger", img: "w.webp", effect: "**Mark a Stress**",
+    isConsumable: false, facts: "Difficulty 12",
+    types: [{ key: "device", label: "Device", selected: true }], stages: [{ key: "uncommon", label: "Uncommon · Tier 1", selected: true }],
+    groups: [{ label: "Shards", pieces: [{ key: "coil", name: "Coil", img: "c.webp", priceText: "2 Bits", count: 2 }] }]
+  };
+  assert.equal(rootCount(template(editor)), 1);
+  assert.equal(rootCount(template({ ...editor, idea: "", isConsumable: true })), 1);
 });
 
 test("the shop window renders one root element on every tab", () => {

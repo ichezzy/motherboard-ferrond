@@ -8,6 +8,7 @@
  */
 import { MODULE_ID, ICON_PATH } from "./data.mjs";
 import { RECIPES } from "./recipes-data.mjs";
+import { customRecipe, customRecipes } from "./custom-store.mjs";
 
 /** Loot sub-category of an augment that sits in the inventory (not installed). */
 export const AUGMENT_CATEGORY = "ferrond-augment";
@@ -19,12 +20,14 @@ export const FEATURE_PREFIX = "ferrond-aug-";
 export const featureId = key => `${FEATURE_PREFIX}${key}`;
 export const keyOfFeature = id => (String(id).startsWith(FEATURE_PREFIX) ? String(id).slice(FEATURE_PREFIX.length) : null);
 
-export const augmentIcon = key => `${ICON_PATH}/augments/${key}.webp`;
+export const augmentIcon = key => customRecipe(key)?.img ?? `${ICON_PATH}/augments/${key}.webp`;
 export const augmentItemId = key => `mbfAug${key}0000000000000000`.slice(0, 16);
 
 /** All augment recipes from the vault table. */
 export const AUGMENTS = RECIPES.filter(r => r.type === "augment");
-export const augment = key => AUGMENTS.find(a => a.key === key) ?? null;
+/** …and the custom augments the GM worked out. */
+export const allAugments = () => [...AUGMENTS, ...customRecipes().filter(r => r.type === "augment")];
+export const augment = key => AUGMENTS.find(a => a.key === key) ?? (customRecipe(key)?.type === "augment" ? customRecipe(key) : null);
 
 /** Slots: two at the start, one more per tier (Motherboard frame). */
 export function slotsForTier(tier) {

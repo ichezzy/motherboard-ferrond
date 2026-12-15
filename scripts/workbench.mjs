@@ -1,21 +1,22 @@
 /**
  * The workbench: one window per character for everything a character builds and fits.
- * Areas (left rail): Overview · Build · Consumables · Ikonis · Armor · Take apart.
+ * Areas (left rail): Overview · Build · Consumables · Design · Ikonis · Armor · Take apart.
  * Look and flow follow the design canvas "Ferrond Workbench" (styles/ferrond-ui.css).
  * Opened from the "Workbench" bar in the inventory (Daggerheart's sheet and Sleek UI).
  */
 import { MODULE_ID, SCRAP_ITEMS, scrapIcon } from "./data.mjs";
 import { STAGES, PRODUCT_TYPES } from "./recipes.mjs";
-import { RECIPES } from "./recipes-data.mjs";
 import {
-  recipe, knowsRecipe, missingCount, piecesAffordable, startProblem, countdownBoxes, productIcon,
+  recipe, allRecipes, knowsRecipe, missingCount, piecesAffordable, startProblem, countdownBoxes, productIcon,
   canStudy, studyDC
 } from "./crafting-rules.mjs";
 import { blueprintKeys, scrapCounts, partsText, craftedKeyOf } from "./crafted-items.mjs";
 import {
   craftingState, actorTier, startProject, cancelProject, clearProject, setProjectDC, setRollReady, rollProject,
-  buildConsumables, disassemblyKey, disassemble, studyPiece
+  buildConsumables, disassemblyKey, disassemble, studyPiece, designRecipe
 } from "./crafting.mjs";
+import { customEntries, customKey, designDC, CUSTOM_ICON } from "./custom-store.mjs";
+import { requestDesign, CUSTOM_HOOK } from "./custom-crafting.mjs";
 import { augment, augmentIcon } from "./ikonis-rules.mjs";
 import { augmentKeyOf } from "./augments.mjs";
 import { isIkonis, slotCount, installedKeys, installAugment, removeAugment } from "./ikonis.mjs";
@@ -32,6 +33,7 @@ const VIEWS = [
   { id: "overview", icon: "fa-solid fa-table-cells-large" },
   { id: "build", icon: "fa-solid fa-hammer" },
   { id: "consumables", icon: "fa-solid fa-flask" },
+  { id: "design", icon: "fa-solid fa-lightbulb" },
   { id: "ikonis", icon: "fa-solid fa-microchip" },
   { id: "armor", icon: "fa-solid fa-shield-halved" },
   { id: "takeApart", icon: "fa-solid fa-screwdriver" }
@@ -72,7 +74,9 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
       mbfPartOut: Workbench.#onPartOut,
       mbfTakeApart: Workbench.#onTakeApart,
       mbfStudy: Workbench.#onStudy,
-      mbfGrant: Workbench.#onGrant
+      mbfGrant: Workbench.#onGrant,
+      mbfNewDesign: Workbench.#onNewDesign,
+      mbfDesign: Workbench.#onDesign
     }
   };
 
@@ -128,7 +132,7 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
     };
 
     // Recipes this character knows (from Rare on only with the blueprint) – nobody sees the rest.
-    const known = RECIPES.filter(r => knowsRecipe(r, blueprints));
+    const known = allRecipes().filter(r => knowsRecipe(r, blueprints));
     const buildable = known.filter(r => BUILD_TYPES.includes(r.type)).map(r => ({ r, st: statusOf(r) }));
     const readyCount = buildable.filter(b => b.st.ready).length;
 
@@ -247,12 +251,31 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
       };
     }).sort((a, b) => a.name.localeCompare(b.name));
 
-    const badge = { overview: projects.length, build: readyCount, takeApart: pieces.length };
+    /* ---------- Design (custom crafting) ---------- */
+    // What this character asked for and has not worked out yet. Once its blueprint is in the
+    // inventory, the recipe is under Build or Consumables like any other.
+    const designs = Object.values(customEntries())
+      .filter(e => e.actorId === actor.id && (e.status === "requested" || !blueprints.has(customKey(e.id))))
+      .sort((a, b) => a.created - b.created)
+      .map(e => {
+        const r = e.status === "approved" ? recipe(customKey(e.id)) : null;
+        return {
+          key: customKey(e.id), name: e.name, idea: e.idea, img: r?.img ?? CUSTOM_ICON,
+          waiting: !r, sub: r ? subLabel(r) : "", effect: r?.effect ?? "",
+          rows: r ? r.parts.map(p => partRow(p.key, p.count)) : [],
+          dc: r ? designDC(r) : null,
+          canDesign: Boolean(r) && canEdit && state.studyReady,
+          note: r && !state.studyReady ? L("MBF.Custom.NeedsStudy") : ""
+        };
+      });
+
+    const badge = { overview: projects.length, build: readyCount, design: designs.filter(d => !d.waiting).length, takeApart: pieces.length };
     return {
       actorName: actor.name, tier, isGM, canEdit,
       rollReady: state.rollReady, studyReady: state.studyReady,
       nav: VIEWS.map(v => ({ ...v, label: L(`MBF.UI.View.${v.id}`), active: this.#view === v.id, badge: badge[v.id] ?? 0, hasBadge: Boolean(badge[v.id]) })),
       isOverview: this.#view === "overview", isBuild: this.#view === "build", isConsumables: this.#view === "consumables",
+      isDesign: this.#view === "design", designs,
       isIkonis: this.#view === "ikonis", isArmor: this.#view === "armor", isTakeApart: this.#view === "takeApart",
       projects, readyList, blueprints: blueprintList, pouch,
       filters, buildList: shown.map(({ r, st }) => ({
@@ -370,9 +393,41 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
     if (yes) await run(() => studyPiece(this.actor, item));
   }
 
+  static async #onNewDesign() {
+    const data = await designDialog();
+    if (!data) return;
+    if (await run(() => requestDesign(this.actor, data.name, data.idea))) ui.notifications.info(L("MBF.Custom.SentNote"));
+  }
+
+  static async #onDesign(event, target) {
+    await run(() => designRecipe(this.actor, target.dataset.key));
+  }
+
   static async #onGrant(event, target) {
     await run(() => setRollReady(this.actor, target.dataset.ready === "true", target.dataset.kind));
   }
+}
+
+/** "What would you like to build?" – name and one or two sentences for the GM. */
+async function designDialog() {
+  const esc = v => foundry.utils.escapeHTML(String(v ?? ""));
+  const content = `<div class="mb-gm-main standard-form">
+    <p class="mb-hint">${esc(L("MBF.Custom.DialogLead"))}</p>
+    <div class="form-group"><label>${esc(L("MBF.Custom.Name"))}</label><div class="form-fields"><input type="text" name="name" maxlength="60" required autofocus></div></div>
+    <div class="form-group stacked"><label>${esc(L("MBF.Custom.IdeaLabel"))}</label><textarea name="idea" rows="4" maxlength="600"></textarea></div>
+  </div>`;
+  return foundry.applications.api.DialogV2.prompt({
+    window: { title: L("MBF.Custom.DialogTitle"), icon: "fa-solid fa-lightbulb" },
+    classes: ["mbf-ui", "mb-gm"],
+    position: { width: 520 },
+    content,
+    ok: {
+      label: L("MBF.Custom.Send"),
+      icon: "fa-solid fa-paper-plane",
+      callback: (event, button) => new foundry.applications.ux.FormDataExtended(button.form).object
+    },
+    rejectClose: false
+  });
 }
 
 function confirm(title, html) {
@@ -408,4 +463,8 @@ export function registerWorkbenchRefresh() {
   for (const hook of ["createItem", "updateItem", "deleteItem"]) {
     Hooks.on(hook, item => refresh(item.parent?.documentName === "Actor" ? item.parent : null));
   }
+  // Custom recipes changed (a request was answered): every open workbench.
+  Hooks.on(CUSTOM_HOOK, () => {
+    for (const app of foundry.applications.instances.values()) if (app instanceof Workbench && app.rendered) app.render();
+  });
 }

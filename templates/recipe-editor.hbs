@@ -1,0 +1,73 @@
+<div class="mb-gm-body">
+  <header class="mb-head is-compact">
+    <div>
+      <h2 class="mb-title">{{heading}}</h2>
+      <div class="mb-sub">{{sub}}</div>
+    </div>
+    <span class="mb-brand">MOTHERBOARD</span>
+  </header>
+
+  <div class="mb-gm-main standard-form">
+    {{#if idea}}
+    <div class="form-group stacked">
+      <label>{{localize "MBF.Custom.Wish"}}</label>
+      <p class="mb-note-box">{{idea}}</p>
+    </div>
+    {{/if}}
+    <div class="form-group">
+      <label>{{localize "MBF.Custom.Name"}}</label>
+      <div class="form-fields"><input type="text" name="name" value="{{name}}" maxlength="60"></div>
+    </div>
+    <div class="form-group">
+      <label>{{localize "MBF.UI.Type"}}</label>
+      <div class="form-fields">
+        <select name="type">
+          <option value="">–</option>
+          {{#each types}}<option value="{{key}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>{{localize "MBF.UI.Rarity"}}</label>
+      <div class="form-fields">
+        <select name="stage"{{#if isConsumable}} disabled{{/if}}>
+          <option value="">–</option>
+          {{#each stages}}<option value="{{key}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
+        </select>
+      </div>
+      <p class="hint" data-mbf-facts>{{facts}}</p>
+    </div>
+    <div class="form-group">
+      <label>{{localize "MBF.Custom.Picture"}}</label>
+      <div class="form-fields"><file-picker name="img" type="image" value="{{img}}"></file-picker></div>
+    </div>
+
+    <section>
+      <div class="mb-section-head">
+        <span class="mb-pill">{{localize "MBF.Custom.Parts"}}</span>
+        <span class="mb-help" data-tooltip="{{localize 'MBF.Custom.PartsHelp'}}" aria-label="{{localize 'MBF.Custom.PartsHelp'}}">?</span>
+      </div>
+      <div class="mbf-shop-groups">
+        {{#each groups}}
+        <section>
+          <div class="mb-caps">{{label}}</div>
+          <div class="mbf-stock-grid">
+            {{#each pieces}}
+            <label class="mbf-stock-card">
+              <img src="{{img}}" alt="">
+              <span class="mbf-stock-text"><span class="mbf-stock-name">{{name}}</span><span class="mbf-stock-price">{{priceText}}</span></span>
+              <input type="number" name="parts.{{key}}" value="{{count}}" min="0" max="20" step="1" aria-label="{{name}}">
+            </label>
+            {{/each}}
+          </div>
+        </section>
+        {{/each}}
+      </div>
+    </section>
+
+    <div class="form-group stacked">
+      <label>{{localize "MBF.Custom.Effect"}} <span class="mb-help" data-tooltip="{{localize 'MBF.Custom.EffectHelp'}}" aria-label="{{localize 'MBF.Custom.EffectHelp'}}">?</span></label>
+      <textarea name="effect" rows="6">{{effect}}</textarea>
+    </div>
+  </div>
+</div>

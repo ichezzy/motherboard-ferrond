@@ -18,7 +18,8 @@ export const QUERY = {
   shopBuy: `${MODULE_ID}.shopBuy`,
   shopSell: `${MODULE_ID}.shopSell`,
   shopCommission: `${MODULE_ID}.shopCommission`,
-  breakPart: `${MODULE_ID}.breakPart`
+  breakPart: `${MODULE_ID}.breakPart`,
+  designRequest: `${MODULE_ID}.designRequest`
 };
 
 /* -------------------------------------------- */

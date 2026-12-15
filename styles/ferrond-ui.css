@@ -144,3 +144,45 @@
 .mbf-ui.mb-gm .mbf-legend-0 { color: var(--mb-shard); }
 .mbf-ui.mb-gm .mbf-legend-1 { color: var(--mb-metal); }
 .mbf-ui.mb-gm .mbf-legend-2 { color: var(--mb-component); }
+
+/* ---------- Crafting overview (GM, wrench) ---------- */
+/* Character head: name, tier and the line; below it the roll chips and the workbench button. */
+.mbf-ui .mbf-char-head { flex-wrap: wrap; row-gap: var(--mb-space-8); }
+.mbf-ui .mbf-char-head .mbf-head-end {
+  order: 3;
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--mb-space-8);
+}
+.mbf-ui .mbf-char-head .mb-btn { flex: none; }
+.mbf-ui .mbf-nr { font: 400 13px var(--mb-font-mono); color: var(--mb-muted); white-space: nowrap; }
+.mbf-ui .mbf-cell-item { display: flex; align-items: center; gap: var(--mb-space-10); }
+.mbf-ui .mbf-cell-item img { width: 36px; height: 36px; flex: none; border: none; object-fit: contain; }
+.mbf-ui .mbf-cell-item .mb-hint { display: block; margin-top: 2px; }
+.mbf-ui.mbf-crafting-overview .mb-table input[type="number"] { width: 4.5rem; }
+.mbf-ui.mbf-crafting-overview .mb-table input[type="checkbox"] { width: 18px; height: 18px; margin: 0; }
+/* Small countdown boxes on the dark table (the ticket's boxes are ink on paper). */
+.mbf-ui .mbf-mini-boxes { margin: 0 0 var(--mb-space-4); }
+.mbf-ui .mbf-mini-boxes .mb-box {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--mb-line-2);
+  color: var(--mb-accent-soft);
+  font-size: 10px;
+}
+.mbf-ui .mbf-block { display: block; margin-top: 2px; }
+.mbf-ui .mbf-row-actions { display: inline-flex; align-items: center; gap: var(--mb-space-6); }
+.mbf-ui .mbf-row-actions .mb-btn { flex: none; }
+
+/* ---------- Recipe editor (GM) ---------- */
+.mbf-ui.mbf-recipe-editor .mbf-shop-groups { max-height: none; overflow: visible; padding-right: 0; }
+.mbf-ui.mbf-recipe-editor .mbf-stock-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--mb-space-6); }
+.mbf-ui.mbf-recipe-editor .mbf-stock-name { font-size: 13px; }
+/* A fixed-height GM form: head and footer stay, only the form scrolls between them
+   (otherwise the body shrinks and the footer lands on top of the overflowing fields). */
+.application.mbf-ui.mbf-recipe-editor .window-content { overflow: hidden; display: flex; flex-direction: column; }
+.mbf-ui.mbf-recipe-editor .mb-gm-body { flex: 1; min-height: 0; }
+.mbf-ui.mbf-recipe-editor .mb-gm-main { flex: 1; min-height: 0; overflow-y: auto; }
+.mbf-ui.mbf-recipe-editor .form-footer { flex: none; }

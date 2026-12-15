@@ -8,7 +8,8 @@
 import { MODULE_ID, ITEM_PACK } from "./data.mjs";
 import { fromModulePack } from "./gm.mjs";
 import { STAGES } from "./recipes.mjs";
-import { AUGMENTS, AUGMENT_CATEGORY, augment, augmentIcon, augmentItemId, featureId, weaponFeatureFor } from "./ikonis-rules.mjs";
+import { AUGMENTS, AUGMENT_CATEGORY, allAugments, augment, augmentIcon, augmentItemId, featureId, weaponFeatureFor } from "./ikonis-rules.mjs";
+import { isCustomKey } from "./custom-store.mjs";
 
 const L = key => game.i18n.localize(key);
 
@@ -32,7 +33,8 @@ export function registerAugments() {
           required: true,
           blank: false,
           initial: AUGMENTS[0]?.key ?? "force",
-          choices: Object.fromEntries(AUGMENTS.map(a => [a.key, a.name])),
+          // A function: custom augments come and go while the world runs.
+          choices: () => Object.fromEntries(allAugments().map(a => [a.key, a.name])),
           label: "MBF.Augment.Key"
         })
       }, { label: "MBF.Augment.Category" })
@@ -61,6 +63,7 @@ export function augmentKeyOf(item) {
 
 /** Item data for a new augment item: from the compendium, or built from the recipe. */
 async function sourceFor(key) {
+  if (isCustomKey(key)) return augmentItemData(key);
   return (await fromModulePack(ITEM_PACK, augmentItemId(key))) ?? augmentItemData(key);
 }
 

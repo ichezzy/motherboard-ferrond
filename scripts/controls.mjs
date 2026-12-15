@@ -1,6 +1,6 @@
 /**
  * The "Ferrond" group in the scene controls on the left (gear).
- *   GM:      Scrap Reward, Scrap Shack (manage the shop)
+ *   GM:      Scrap Reward, Scrap Shack (manage the shop), Crafting overview (wrench)
  *   Players: Scrap Shack (browse) – only while a shop is open
  * The group has no canvas layer, so the token layer stays active while it is selected.
  */
@@ -8,6 +8,7 @@ import { openScrapReward } from "./reward-dialog.mjs";
 import { shopState } from "./shop.mjs";
 import { openShopManager } from "./shop-manager.mjs";
 import { openShopWindow } from "./shop-window.mjs";
+import { openCraftingOverview } from "./crafting-overview.mjs";
 
 const GROUP = "ferrond";
 
@@ -37,6 +38,16 @@ export function addFerrondControls(controls) {
     button: true,
     onChange: () => (game.user.isGM ? openShopManager() : openShopWindow())
   };
+  if (game.user.isGM) {
+    tools.mbfCraftingOverview = {
+      name: "mbfCraftingOverview",
+      title: "MBF.Overview.Title",
+      icon: "mbf-tool-icon mbf-tool-wrench",
+      order: 3,
+      button: true,
+      onChange: () => openCraftingOverview()
+    };
+  }
   controls[GROUP] = {
     name: GROUP,
     title: "MBF.Controls.Ferrond",

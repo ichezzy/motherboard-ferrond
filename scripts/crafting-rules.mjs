@@ -6,18 +6,26 @@ import { ICON_PATH } from "./data.mjs";
 import { RECIPES } from "./recipes-data.mjs";
 import { STAGES } from "./recipes.mjs";
 import { augmentItemId } from "./ikonis-rules.mjs";
+import { customRecipe, customRecipes } from "./custom-store.mjs";
 
-export const recipe = key => RECIPES.find(r => r.key === key) ?? null;
+/** A recipe from the vault table – or a custom one the GM worked out (custom-store.mjs). */
+export const recipe = key => RECIPES.find(r => r.key === key) ?? customRecipe(key);
+/** The vault's recipes and the custom ones. */
+export const allRecipes = () => [...RECIPES, ...customRecipes()];
 
 /** Loot sub-categories of crafted things that are not augments or consumables. */
 export const DEVICE_CATEGORY = "ferrond-device";
 export const ARMOR_PART_CATEGORY = "ferrond-armor-part";
 export const BLUEPRINT_CATEGORY = "ferrond-blueprint";
 
-/** From Rare on you need a blueprint (vault: "ab Rar braucht man einen Bauplan"). */
+/**
+ * From Rare on you need a blueprint (vault: "ab Rar braucht man einen Bauplan").
+ * A custom recipe always does: only who worked it out (or got the blueprint) knows it.
+ */
 export const BLUEPRINT_STAGES = ["rare", "veryRare", "legendary"];
-export const needsBlueprint = r => BLUEPRINT_STAGES.includes(r?.stage);
+export const needsBlueprint = r => Boolean(r?.custom) || BLUEPRINT_STAGES.includes(r?.stage);
 export const BLUEPRINT_RECIPES = RECIPES.filter(needsBlueprint);
+export const blueprintRecipes = () => allRecipes().filter(needsBlueprint);
 
 /**
  * Does a character know this recipe? Consumables, Common and Uncommon everyone knows;
@@ -44,6 +52,7 @@ export const blueprintItemId = key => id16("mbfB", key);
 const ICON_ALIASES = { "stoerknall-nachladen": "stoerknall" };
 export function productIcon(key) {
   const r = recipe(key);
+  if (r?.custom) return r.img;
   if (r?.type === "augment") return `${ICON_PATH}/augments/${key}.webp`;
   return `${ICON_PATH}/crafting/${ICON_ALIASES[key] ?? key}.webp`;
 }

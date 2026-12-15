@@ -10,8 +10,7 @@ import { pay, cleanWallet, formatCost, addCosts, DENOMINATIONS } from "./money.m
 import { shopState, pieceView, buy, sell, commission, SHOP_HOOK } from "./shop.mjs";
 import { scrapInfo } from "./scrap.mjs";
 import { STAGES, PRODUCT_TYPES } from "./recipes.mjs";
-import { RECIPES } from "./recipes-data.mjs";
-import { productIcon, knowsRecipe } from "./crafting-rules.mjs";
+import { allRecipes, productIcon, knowsRecipe } from "./crafting-rules.mjs";
 import { workshopCan, commissionOrder, approvalReason, wageFor, durationOf } from "./commission-rules.mjs";
 import { scrapCounts, blueprintKeys } from "./crafted-items.mjs";
 
@@ -163,7 +162,7 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   #commissionContext(actor, shop, wallet) {
     const have = scrapCounts(actor);
     const blueprints = blueprintKeys(actor);
-    const jobsHere = RECIPES.filter(r => workshopCan(shop.workshop, r) && knowsRecipe(r, blueprints));
+    const jobsHere = allRecipes().filter(r => workshopCan(shop.workshop, r) && knowsRecipe(r, blueprints));
     const quote = r => {
       const pieces = r.type === "consumable" ? Math.max(1, this.#pieces[r.key] ?? 1) : 1;
       const order = commissionOrder(r, have, shop.stock, pieces);

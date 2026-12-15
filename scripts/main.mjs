@@ -24,6 +24,9 @@ import {
 import { registerArmorParts, registerArmorPartTab, installArmorPart, removeArmorPart } from "./armor-parts.mjs";
 import { commission } from "./shop.mjs";
 import { openWorkbench, registerWorkbenchRefresh } from "./workbench.mjs";
+import { openCraftingOverview, registerCraftingOverviewRefresh } from "./crafting-overview.mjs";
+import { registerCustomCrafting, renderDesignCard, requestDesign } from "./custom-crafting.mjs";
+import { openRecipeEditor, registerRecipeEditorRefresh } from "./recipe-editor.mjs";
 
 Hooks.once("init", () => {
   registerCurrencySetting();
@@ -41,6 +44,8 @@ Hooks.once("init", () => {
   registerCraftedCategories();
   // Armor parts: armor features (installed) – one per armor.
   registerArmorParts();
+  // Custom crafting: recipes worked out at the table (world setting), their features and the request query.
+  registerCustomCrafting();
   registerStudyMoveSetting();
 
   // For macros: game.modules.get("motherboard-ferrond").api.openScrapReward() etc.
@@ -48,7 +53,8 @@ Hooks.once("init", () => {
     openScrapReward, openShopManager, openShopWindow,
     makeIkonis, unmakeIkonis, installAugment, removeAugment, addAugmentItem,
     openWorkbench, startProject, rollProject, buildConsumables, setRollReady, addProduct,
-    commission, disassemble, studyPiece, installArmorPart, removeArmorPart
+    commission, disassemble, studyPiece, installArmorPart, removeArmorPart, openCraftingOverview,
+    openRecipeEditor, requestDesign
   };
 });
 
@@ -65,6 +71,8 @@ Hooks.once("ready", async () => {
   registerShopManagerRefresh();
   registerShopWindowRefresh();
   registerWorkbenchRefresh();
+  registerCraftingOverviewRefresh();
+  registerRecipeEditorRefresh();
   // The long rest of "Daggerheart: Quick Actions" (its own downtime window).
   registerQuickActionsWatch();
   // The downtime move "Study a Blueprint" in both rest windows (setting).
@@ -78,13 +86,14 @@ Hooks.once("ready", async () => {
   console.log(`${MODULE_ID} | Ready.`);
 });
 
-// The "Ferrond" group on the left (gear): Scrap Reward and Scrap Shack.
+// The "Ferrond" group on the left (gear): Scrap Reward, Scrap Shack and the crafting overview.
 Hooks.on("getSceneControlButtons", addFerrondControls);
 
 Hooks.on("renderChatMessageHTML", (message, html) => {
   renderReleaseCard(message, html);
   renderShopCard(message, html, openShopWindow);
   renderBreakCard(message, html);
+  renderDesignCard(message, html, openRecipeEditor);
 });
 
 // Sheets that draw their own inventory (Daggerheart Sleek UI): scrap and augments into own sections.

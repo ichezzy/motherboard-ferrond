@@ -8,9 +8,12 @@
  */
 import { RECIPES } from "./recipes-data.mjs";
 import { productIcon } from "./crafting-rules.mjs";
+import { customRecipe, customRecipes } from "./custom-store.mjs";
 
 export const ARMOR_PARTS = RECIPES.filter(r => r.type === "armorPart");
-export const armorPart = key => ARMOR_PARTS.find(r => r.key === key) ?? null;
+/** …and the custom armor parts the GM worked out. */
+export const allArmorParts = () => [...ARMOR_PARTS, ...customRecipes().filter(r => r.type === "armorPart")];
+export const armorPart = key => ARMOR_PARTS.find(r => r.key === key) ?? (customRecipe(key)?.type === "armorPart" ? customRecipe(key) : null);
 
 export const PART_PREFIX = "ferrond-part-";
 export const partFeatureId = key => `${PART_PREFIX}${key}`;

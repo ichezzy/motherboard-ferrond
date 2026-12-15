@@ -7,15 +7,15 @@
  */
 import { MODULE_ID, ITEM_PACK, SCRAP_ITEMS } from "./data.mjs";
 import { STAGES, PRODUCT_TYPES } from "./recipes.mjs";
-import { RECIPES } from "./recipes-data.mjs";
 import { scrapInfo } from "./scrap.mjs";
 import { AUGMENT_CATEGORY } from "./ikonis-rules.mjs";
 import { addAugmentItem } from "./augments.mjs";
 import { fromModulePack } from "./gm.mjs";
 import {
-  recipe, needsBlueprint, DEVICE_CATEGORY, ARMOR_PART_CATEGORY, BLUEPRINT_CATEGORY, BLUEPRINT_RECIPES,
+  recipe, allRecipes, blueprintRecipes, needsBlueprint, DEVICE_CATEGORY, ARMOR_PART_CATEGORY, BLUEPRINT_CATEGORY,
   productItemId, blueprintItemId, productIcon, BLUEPRINT_ICON
 } from "./crafting-rules.mjs";
+import { isCustomKey } from "./custom-store.mjs";
 
 const L = key => game.i18n.localize(key);
 
@@ -44,12 +44,13 @@ export function registerCraftedCategories() {
   const categories = CONFIG.DH?.ITEM?.itemCategories;
   if (!categories) return;
   const fields = foundry.data.fields;
+  // Choices are functions: custom recipes come and go while the world runs.
   const keyField = (list, label) => new fields.SchemaField({
     key: new fields.StringField({
       required: true,
       blank: false,
-      initial: list[0]?.key ?? "",
-      choices: Object.fromEntries(list.map(r => [r.key, r.name])),
+      initial: list()[0]?.key ?? "",
+      choices: () => Object.fromEntries(list().map(r => [r.key, r.name])),
       label
     })
   }, { label });
@@ -57,17 +58,17 @@ export function registerCraftedCategories() {
   categories[DEVICE_CATEGORY] = {
     label: "MBF.Crafting.Category.device",
     sheetGroup: "MBF.Crafting.Group.device",
-    data: keyField(RECIPES.filter(r => r.type === "device"), "MBF.Crafting.Category.device")
+    data: keyField(() => allRecipes().filter(r => r.type === "device"), "MBF.Crafting.Category.device")
   };
   categories[ARMOR_PART_CATEGORY] = {
     label: "MBF.Crafting.Category.armorPart",
     sheetGroup: "MBF.Crafting.Group.armorPart",
-    data: keyField(RECIPES.filter(r => r.type === "armorPart"), "MBF.Crafting.Category.armorPart")
+    data: keyField(() => allRecipes().filter(r => r.type === "armorPart"), "MBF.Crafting.Category.armorPart")
   };
   categories[BLUEPRINT_CATEGORY] = {
     label: "MBF.Crafting.Category.blueprint",
     sheetGroup: "MBF.Crafting.Group.blueprint",
-    data: keyField(BLUEPRINT_RECIPES, "MBF.Crafting.Category.blueprint")
+    data: keyField(blueprintRecipes, "MBF.Crafting.Category.blueprint")
   };
 
   const Loot = CONFIG.Item.dataModels?.loot;
@@ -182,12 +183,18 @@ export function blueprintData(key) {
 /** Put a blueprint into an inventory (from the compendium, else built from the recipe). */
 export async function addBlueprint(actor, key) {
   if (blueprintKeys(actor).has(key)) return;
-  const data = (await fromModulePack(ITEM_PACK, blueprintItemId(key))) ?? blueprintData(key);
+  const data = (isCustomKey(key) ? null : await fromModulePack(ITEM_PACK, blueprintItemId(key))) ?? blueprintData(key);
   return actor.createEmbeddedDocuments("Item", [data]);
 }
 
+/** Take a blueprint out of an inventory (every copy of it). */
+export async function removeBlueprint(actor, key) {
+  const ids = actor.items.filter(i => blueprintKeyOf(i) === key).map(i => i.id);
+  if (ids.length) await actor.deleteEmbeddedDocuments("Item", ids);
+}
+
 async function sourceFor(key) {
-  const data = (await fromModulePack(ITEM_PACK, productItemId(key))) ?? productData(key);
+  const data = (isCustomKey(key) ? null : await fromModulePack(ITEM_PACK, productItemId(key))) ?? productData(key);
   data.flags ??= {};
   data.flags[MODULE_ID] = { ...(data.flags[MODULE_ID] ?? {}), crafted: key };
   return data;
