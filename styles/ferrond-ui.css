@@ -5,10 +5,12 @@
    generated from the Motherboard UI kit by tools/kit.mjs.
    ============================================================ */
 
-/* ---------- Workbench: start a new project ---------- */
-.mbf-ui .mbf-new-ticket {
+/* ---------- Workbench: start a new project ----------
+   Ferrond's own buttons carry the kit's weight guard too: crlngn-ui colours every button's border on hover. */
+.mbf-ui .mbf-new-ticket:not(#mb):not(#mb) {
   height: auto;
   min-height: 170px;
+  padding: 0 var(--mb-space-8);
   border: 2px dashed var(--mb-line-2);
   border-radius: var(--mb-radius);
   background: transparent;
@@ -22,7 +24,7 @@
   letter-spacing: 1.4px;
   text-transform: uppercase;
 }
-.mbf-ui .mbf-new-ticket i { font-size: 24px; color: var(--mb-accent); }
+.mbf-ui .mbf-new-ticket:not(#mb):not(#mb) i { font-size: 24px; margin: 0; color: var(--mb-accent); }
 
 /* Your pieces (Take Apart): bigger part chips */
 .mbf-ui .mbf-pouch { display: flex; flex-wrap: wrap; gap: var(--mb-space-8); }
