@@ -38,6 +38,8 @@ The scene controls on the left get their own group **Ferrond** (gear):
 - **Scrap Reward** (GM) – release scrap after a fight or a search.
 - **Scrap Shack** – the GM manages the shop; players see the group only while a shop is open
   and use it to browse the shop.
+- **Crafting** (GM, wrench) – the crafting overview: every character's projects, design requests,
+  blueprints and own recipes.
 
 The group has no canvas layer of its own, so the token layer stays active while it is selected.
 
@@ -108,8 +110,8 @@ An **Ikonis** is a weapon bound to its person. It has **Bonded** (Daggerheart's 
   (Guard, Deny, Block with −1 Evasion), an extra Armor Slot (Absorb), Powerful (Amplify),
   advantage reminder (Override), one range step (Scope). Augments with a Stress cost (Split,
   Magnetzug, Kick, Follow) get an action that pays it. The rest is rule text on the weapon.
-- The compendium **Ferrond Items** has all augments in the folder *Augments*. Until crafting comes,
-  the GM hands them out from there.
+- The compendium **Ferrond Items** has all augments in the folder *Augments*; the GM can also hand
+  them out from there.
 
 Augments come from the recipe table in the vault note *Crafting (DH)* (`npm run recipes`).
 
@@ -121,13 +123,14 @@ the GM gets a reminder.
 
 Every character has a **workbench** – one window for everything a character builds and fits. The
 **Workbench** bar at the top of the inventory opens it (Daggerheart's sheet and Sleek UI); the Ikonis
-and Armor Part tabs on the item sheets link to it too. The left rail has six areas:
+and Armor Part tabs on the item sheets link to it too. The left rail has seven areas:
 
 - **Overview** – the projects on the bench as workshop tickets (number, countdown boxes, last roll,
   a *Done* stamp when finished), what you can build right now, your blueprints and your scrap.
 - **Build** – the recipes you know, filtered by *Ready* or *Missing parts*, and a work order with the
   materials (have / missing) and **Start project**.
 - **Consumables** – lay out parts for several pieces and build them in one roll.
+- **Design** – ask the GM for something new and work out its blueprint (see *Custom crafting*).
 - **Ikonis** – the slots of every Ikonis; install augments from the inventory or take them out.
 - **Armor** – the part slot of every armor; build a part in or take it out.
 - **Take apart** – take pieces apart or study them for their blueprint.
@@ -167,6 +170,40 @@ Critical and Success give the blueprint, Fear breaks one Component (the GM picks
 card, the other parts come back then). The study roll comes from the downtime move
 **Study a Blueprint**, which the module adds to Daggerheart's rest window and to the custom moves of
 *Daggerheart: Quick Actions* (setting), or the GM allows one by hand.
+
+### Crafting overview (GM)
+
+**Ferrond → Crafting** (wrench) gives the GM one window for the whole group:
+
+- **Projects** – every character's tickets in a table: progress boxes, Difficulty (change it right
+  there), last roll. Chips in each character's head allow the project or study roll; a button opens
+  their workbench.
+- **Requests** – design requests from the players, with **Work it out** (see below).
+- **Blueprints** – who knows which blueprint; tick a box to give one (posted in the chat) or untick
+  it to take it back.
+- **Own recipes** – every custom recipe with its parts, who it is for and who has the blueprint.
+  Edit, delete or make a new one yourself.
+
+### Custom crafting
+
+Players can build things that are not in the recipe table:
+
+1. **Ask:** in the workbench, area *Design*, **New design** – a name and a sentence on what it
+   should do. The GM gets a chat card (only the GM and the player see it) and the request in the
+   crafting overview.
+2. **Work it out:** the GM opens the recipe window from the card or from *Requests* and sets type
+   (augment, device, armor part, consumable), rarity, picture, parts and rules text. The window shows
+   Difficulty, countdown, tier and workshop for that rarity; Crystal or Silver makes it Patcher work.
+   **Approve** posts it in the chat; **Turn down** tells the player.
+3. **Design roll:** at a long rest the player takes **Study a Blueprint** and then, in *Design*,
+   **Work it out** – a Knowledge roll against the rarity's Difficulty (no + 5). Success puts the
+   blueprint in the inventory; on a failure they try again after the next long rest.
+4. **Build:** from then on it is a recipe like any other – workbench, shop commission, take apart.
+
+Custom recipes are stored in the world (not in the vault or the compendium). They always need their
+blueprint, whatever their rarity. Their rules text is shown on the item but **not automated** –
+the GM applies it. Custom augments still go into Ikonis slots and custom armor parts into armor.
+Without a picture of its own a custom piece shows the blueprint picture.
 
 ### Having something built (Scrap Shack)
 
@@ -209,7 +246,8 @@ For macros: `game.modules.get("motherboard-ferrond").api` has `openScrapReward()
 `makeIkonis(weapon)`, `installAugment(weapon, item)`, `removeAugment(weapon, key)`, `addAugmentItem(actor, key)`,
 `openWorkbench(actor)`, `setRollReady(actor, true, "project" | "study")`, `addProduct(actor, key, count)`,
 `commission(actor, key, pieces)`, `disassemble(actor, item)`, `studyPiece(actor, item)`,
-`installArmorPart(armor, item)` and `removeArmorPart(armor)`.
+`installArmorPart(armor, item)`, `removeArmorPart(armor)`, `openCraftingOverview(view)`,
+`openRecipeEditor(id)`, `requestDesign(actor, name, idea)` and `designRecipe(actor, key)`.
 
 ## Install
 

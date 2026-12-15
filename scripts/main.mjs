@@ -19,8 +19,7 @@ import { registerTechSetting, applyTech } from "./tech.mjs";
 import { registerCraftedCategories, addProduct } from "./crafted-items.mjs";
 import {
   registerDowntimeWatch, registerQuickActionsWatch, startProject, rollProject, buildConsumables, setRollReady,
-  disassemble, studyPiece, renderBreakCard, registerStudyMoveSetting, applyStudyMove
-} from "./crafting.mjs";
+  disassemble, studyPiece, renderBreakCard, registerStudyMoveSetting, applyStudyMove, designRecipe } from "./crafting.mjs";
 import { registerArmorParts, registerArmorPartTab, installArmorPart, removeArmorPart } from "./armor-parts.mjs";
 import { commission } from "./shop.mjs";
 import { openWorkbench, registerWorkbenchRefresh } from "./workbench.mjs";
@@ -54,7 +53,7 @@ Hooks.once("init", () => {
     makeIkonis, unmakeIkonis, installAugment, removeAugment, addAugmentItem,
     openWorkbench, startProject, rollProject, buildConsumables, setRollReady, addProduct,
     commission, disassemble, studyPiece, installArmorPart, removeArmorPart, openCraftingOverview,
-    openRecipeEditor, requestDesign
+    openRecipeEditor, requestDesign, designRecipe
   };
 });
 
