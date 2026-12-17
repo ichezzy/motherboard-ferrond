@@ -1,0 +1,86 @@
+<div class="mb-app">
+  <header class="mb-head is-compact">
+    <div>
+      <h2 class="mb-title">{{today}}</h2>
+      <div class="mb-sub">{{sub}}</div>
+    </div>
+    <div class="mb-head-side"><span class="mb-brand">MOTHERBOARD</span></div>
+  </header>
+
+  <div class="mb-body">
+    <nav class="mb-rail" aria-label="{{localize 'MBF.Calendar.Months'}}">
+      {{#each nav}}
+      <button type="button" class="mb-rail-btn {{#if active}}is-active{{/if}}{{#if beyond}} mbf-cal-beyond{{/if}}" data-action="mbfMonth" data-month="{{month}}"{{#if active}} aria-current="page"{{/if}}>
+        <i class="fa-solid {{#if beyond}}fa-forward{{else}}fa-calendar{{/if}}"></i><span>{{label}}</span>{{#if current}}<span class="mb-badge is-accent">{{localize "MBF.Calendar.Now"}}</span>{{else}}<span class="mb-count">{{range}}</span>{{/if}}
+      </button>
+      {{/each}}
+    </nav>
+
+    <main class="mb-main">
+      <section>
+        <div class="mb-section-head">
+          <span class="mb-pill">{{monthTitle}}</span>
+          <span class="mb-caps">{{monthRange}}</span>
+          <span class="mb-help" data-tooltip="{{#if beyondView}}{{localize 'MBF.Calendar.HelpBeyond'}}{{else}}{{localize 'MBF.Calendar.HelpGrid'}}{{/if}}" aria-label="{{localize 'MBF.Calendar.HelpGrid'}}">?</span>
+        </div>
+        <div class="mbf-cal-grid" role="grid" aria-label="{{monthTitle}}">
+          <div class="mbf-cal-corner mb-caps">{{localize "MBF.Calendar.Week"}}</div>
+          {{#each columns}}
+          <div class="mbf-cal-col {{cls}}"><span class="mbf-cal-col-day">{{day}}</span>{{#if named}}<span class="mbf-cal-col-name">{{name}}</span>{{/if}}</div>
+          {{/each}}
+          {{#each rows}}
+          <div class="mbf-cal-week{{#if beyond}} is-beyond{{/if}}">{{week}}</div>
+          {{#each days}}
+          <button type="button" class="mbf-cal-day {{cls}}" data-action="mbfSelect" data-week="{{week}}" data-day="{{day}}" aria-label="{{label}}">
+            <span class="mbf-cal-num">{{day}}</span>
+            {{#if whiteout}}<i class="fa-solid fa-sun mbf-cal-mark" data-tooltip="{{localize 'MBF.Calendar.Whiteout'}}"></i>{{/if}}
+          </button>
+          {{/each}}
+          {{/each}}
+        </div>
+      </section>
+
+      <section class="mbf-cal-chosen">
+        <div class="mb-section-head">
+          <span class="mb-pill">{{chosen.date}}</span>
+          <span class="mb-caps">{{chosen.month}}</span>
+          {{#if chosen.name}}<span class="mb-chip is-kind">{{chosen.name}}</span>{{/if}}
+          <span class="mbf-cal-when">{{chosen.when}}</span>
+          {{#if isGM}}{{#unless chosen.isToday}}
+          <button type="button" class="mb-btn is-small mbf-cal-make-today" data-action="mbfMakeToday"><i class="fa-solid fa-location-dot"></i> {{localize "MBF.Calendar.MakeToday"}}</button>
+          {{/unless}}{{/if}}
+        </div>
+      </section>
+
+      {{#if isGM}}
+      <section class="mbf-cal-controls">
+        <div class="mb-section-head">
+          <span class="mb-pill">{{localize "MBF.Calendar.Controls"}}</span>
+          <span class="mb-help" data-tooltip="{{localize 'MBF.Calendar.HelpControls'}}" aria-label="{{localize 'MBF.Calendar.HelpControls'}}">?</span>
+        </div>
+        <div class="mbf-cal-row">
+          <button type="button" class="mb-btn" data-action="mbfAdvance" data-days="1"><i class="fa-solid fa-forward-step"></i> {{localize "MBF.Calendar.NextDay"}}</button>
+          <button type="button" class="mb-btn" data-action="mbfAdvance" data-days="8"><i class="fa-solid fa-forward-fast"></i> {{localize "MBF.Calendar.NextWeek"}}</button>
+          <button type="button" class="mb-btn is-ghost" data-action="mbfAdvance" data-days="-1" data-tooltip="{{localize 'MBF.Calendar.BackDay'}}" aria-label="{{localize 'MBF.Calendar.BackDay'}}"><i class="fa-solid fa-backward-step"></i></button>
+        </div>
+        <div class="form-group">
+          <label for="mbf-cal-date">{{localize "MBF.Calendar.SetDate"}}</label>
+          <div class="form-fields">
+            <input type="text" id="mbf-cal-date" name="mbfDate" placeholder="{{today}}" autocomplete="off">
+            <button type="button" class="mb-btn is-small" data-action="mbfSetDate">{{localize "MBF.Calendar.Set"}}</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="mbf-cal-weeks">{{localize "MBF.Calendar.YearLength"}}</label>
+          <div class="form-fields">
+            <input type="number" id="mbf-cal-weeks" name="mbfWeeks" value="{{yearWeeks}}" min="{{minWeeks}}" max="{{maxWeeks}}" step="1" placeholder="–">
+            <span class="mb-caps">{{localize "MBF.Calendar.WeeksUnit"}}</span>
+            <button type="button" class="mb-btn is-small" data-action="mbfYearLength">{{localize "MBF.Calendar.Set"}}</button>
+          </div>
+        </div>
+        <p class="hint">{{yearInfo}}</p>
+      </section>
+      {{/if}}
+    </main>
+  </div>
+</div>

@@ -1,0 +1,17 @@
+<div class="mbf-cal-inner">
+<div class="mbf-cal-head">
+  <button type="button" class="mbf-cal-open" data-mbf-cal="open" data-tooltip="{{localize 'MBF.Calendar.OpenHint'}}" aria-label="{{localize 'MBF.Calendar.OpenHint'}}">
+    <i class="fa-solid fa-calendar-days"></i>
+    <span class="mbf-cal-date">{{date}}</span>
+    <span class="mbf-cal-month{{#if beyond}} is-beyond{{/if}}">{{month}}</span>
+  </button>
+  <button type="button" class="mbf-cal-toggle" data-mbf-cal="toggle" data-tooltip="{{toggleLabel}}" aria-label="{{toggleLabel}}" aria-expanded="{{#if collapsed}}false{{else}}true{{/if}}">
+    <i class="fa-solid {{#if collapsed}}fa-chevron-up{{else}}fa-chevron-down{{/if}}"></i>
+  </button>
+</div>
+{{#if todayLabel}}<div class="mbf-cal-today{{#if gridDown}} is-grid-down{{/if}}{{#if whiteout}} is-whiteout{{/if}}"><i class="fa-solid {{todayIcon}}"></i> {{todayLabel}}</div>{{/if}}
+{{#unless collapsed}}
+<div class="mbf-cal-line"><span>{{nextName}}</span><span class="mbf-cal-in">{{nextIn}}</span></div>
+<div class="mbf-cal-line is-whiteout"><span>{{localize "MBF.Calendar.Whiteout"}}</span><span class="mbf-cal-in">{{whiteoutIn}}</span></div>
+{{/unless}}
+</div>

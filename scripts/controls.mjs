@@ -1,6 +1,6 @@
 /**
  * The "Ferrond" group in the scene controls on the left (gear).
- *   GM:      Scrap Reward, Scrap Shack (manage the shop), Crafting overview (wrench), Rustling overview
+ *   GM:      Scrap Reward, Scrap Shack (manage the shop), Crafting overview (wrench), Rustling overview, Calendar
  *   Players: Scrap Shack (browse) – only while a shop is open
  * The group has no canvas layer, so the token layer stays active while it is selected.
  */
@@ -10,6 +10,7 @@ import { openShopManager } from "./shop-manager.mjs";
 import { openShopWindow } from "./shop-window.mjs";
 import { openCraftingOverview } from "./crafting-overview.mjs";
 import { openRustlingOverview } from "./rustling-overview.mjs";
+import { openCalendar } from "./calendar-window.mjs";
 
 const GROUP = "ferrond";
 
@@ -55,6 +56,14 @@ export function addFerrondControls(controls) {
       order: 4,
       button: true,
       onChange: () => openRustlingOverview()
+    };
+    tools.mbfCalendar = {
+      name: "mbfCalendar",
+      title: "MBF.Calendar.Title",
+      icon: "fa-solid fa-calendar-days",
+      order: 5,
+      button: true,
+      onChange: () => openCalendar()
     };
   }
   controls[GROUP] = {

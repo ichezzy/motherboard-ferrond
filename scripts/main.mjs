@@ -32,6 +32,9 @@ import {
 } from "./rustling.mjs";
 import { openRustling, registerRustlingRefresh } from "./rustling-window.mjs";
 import { openRustlingOverview, registerRustlingOverviewRefresh } from "./rustling-overview.mjs";
+import { registerCalendar, registerCalendarClock, calendarApi } from "./calendar.mjs";
+import { registerCalendarDisplay } from "./calendar-display.mjs";
+import { openCalendar, registerCalendarRefresh } from "./calendar-window.mjs";
 
 Hooks.once("init", () => {
   registerCurrencySetting();
@@ -56,6 +59,8 @@ Hooks.once("init", () => {
   // Overdrive: Daggerheart's duality rolls are watched for the Cyware Roll; the GM gets Violent Override.
   registerCywareWatch();
   registerStudyMoveSetting();
+  // Ferrond's calendar: the known years (world setting) and Foundry's calendar set to Ferrond's.
+  registerCalendar();
 
   // For macros: game.modules.get("motherboard-ferrond").api.openScrapReward() etc.
   game.modules.get(MODULE_ID).api = {
@@ -65,7 +70,10 @@ Hooks.once("init", () => {
     commission, disassemble, studyPiece, installArmorPart, removeArmorPart, openCraftingOverview,
     openRecipeEditor, requestDesign, designRecipe,
     openRustling, openRustlingOverview, setRustling, markCorruption, advanceStage, maintenance,
-    useOverdrive, startNewScene, rollFearDie, setFearDieDue
+    useOverdrive, startNewScene, rollFearDie, setFearDieDue,
+    openCalendar,
+    // Ferrond's date: api.calendar.getDate() → { day, week, year, month, beyond, named, whiteout, text, … }
+    calendar: { ...calendarApi, open: openCalendar }
   };
 });
 
@@ -86,6 +94,10 @@ Hooks.once("ready", async () => {
   registerRecipeEditorRefresh();
   registerRustlingRefresh();
   registerRustlingOverviewRefresh();
+  // The calendar: redraw on every change of the world time; the date above the player list.
+  registerCalendarClock();
+  registerCalendarRefresh();
+  registerCalendarDisplay();
   // The end of a combat is a new scene for the Rustlings in it (Overdrive is ready again).
   registerSceneReset();
   // The long rest of "Daggerheart: Quick Actions" (its own downtime window).
