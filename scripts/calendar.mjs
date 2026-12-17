@@ -10,19 +10,37 @@
  *   components.dayOfWeek 0–7 (3 = Debyte Day, 7 = Mendurance Day)
  *   components.month     0–7, 8 = beyond the eighth month
  * The simpler way to read the date is the API: game.modules.get("motherboard-ferrond").api.calendar.
+ *
+ * Hooks (Hooks.callAll on every client; dates as from api.calendar.getDate()):
+ *   motherboard-ferrond.newDay         (date, previous)  every change of the day, forwards or back
+ *   motherboard-ferrond.debyteDay      (date)            time moved forward onto a Debyte Day
+ *   motherboard-ferrond.menduranceDay  (date)            … onto a Mendurance Day (the Whiteout is one too)
+ *   motherboard-ferrond.whiteout       (date)            … onto the Whiteout
+ *   motherboard-ferrond.newYear        (date, previous)  … into a new year (1/1 after the Whiteout)
+ *   motherboard-ferrond.calendarEvents (events)          the events changed (what this user may see)
  */
 import { MODULE_ID } from "./data.mjs";
 import { requireGM } from "./gm.mjs";
 import {
   START_YEARS, SECONDS_PER_DAY, DAYS_PER_WEEK, FULL_WEEKS, MONTHS, MAX_WEEKS, NAMED_DAYS, cleanYears,
   dateOfDay, dateOfTime, dayOfDate, dateProblem, parseDate, yearsForDate, setYearWeeks, yearStartDay,
-  daysUntil as daysUntilRule, formatDate
+  daysUntil as daysUntilRule, formatDate, cleanEvent, cleanEvents, visibleEvents, eventsOn, compareDates, daysBetween
 } from "./calendar-rules.mjs";
 
 export const YEARS_SETTING = "calendarYears";
 export const COLLAPSED_SETTING = "calendarCollapsed";
+export const EVENTS_SETTING = "calendarEvents";
 /** Fired when the date or the known years change (redraw). */
 export const CALENDAR_HOOK = `${MODULE_ID}.calendar`;
+/** The hooks for other modules (see the top of this file). */
+export const CALENDAR_HOOKS = {
+  newDay: `${MODULE_ID}.newDay`,
+  debyteDay: `${MODULE_ID}.debyteDay`,
+  menduranceDay: `${MODULE_ID}.menduranceDay`,
+  whiteout: `${MODULE_ID}.whiteout`,
+  newYear: `${MODULE_ID}.newYear`,
+  events: `${MODULE_ID}.calendarEvents`
+};
 
 const L = key => game.i18n.localize(key);
 
@@ -43,6 +61,9 @@ export function knownYears() {
 export function getDate(time = game.time.worldTime) {
   return dateOfTime(time, knownYears());
 }
+
+/** A date for hooks and the API: a copy with its text (3/27/489). */
+export const publicDate = d => ({ ...d, text: formatDate(d) });
 
 /** Seconds since the start of the day, kept when the date changes. */
 function timeOfDay(time = game.time.worldTime) {
@@ -123,6 +144,16 @@ export function registerCalendar() {
       Hooks.callAll(CALENDAR_HOOK);
     }
   });
+  game.settings.register(MODULE_ID, EVENTS_SETTING, {
+    scope: "world",
+    config: false,
+    type: Object,
+    default: { events: [] },
+    onChange: () => {
+      Hooks.callAll(CALENDAR_HOOKS.events, getEvents());
+      Hooks.callAll(CALENDAR_HOOK);
+    }
+  });
   game.settings.register(MODULE_ID, COLLAPSED_SETTING, {
     scope: "client",
     config: false,
@@ -136,9 +167,99 @@ export function registerCalendar() {
   // game.time does not exist yet: Foundry builds it after init, with this calendar.
 }
 
-/** Ready: redraw whenever the world time moves. */
+/** Ready: redraw whenever the world time moves, and tell other modules when a day begins. */
 export function registerCalendarClock() {
-  Hooks.on("updateWorldTime", () => Hooks.callAll(CALENDAR_HOOK));
+  Hooks.on("updateWorldTime", (worldTime, delta) => {
+    Hooks.callAll(CALENDAR_HOOK);
+    const now = getDate(worldTime);
+    const before = getDate(worldTime - (Number(delta) || 0));
+    if (now.abs === before.abs) return;
+    Hooks.callAll(CALENDAR_HOOKS.newDay, publicDate(now), publicDate(before));
+    // The named days only count when time moves forward onto them (not when the GM steps back).
+    if (now.abs < before.abs) return;
+    if (now.year > before.year) Hooks.callAll(CALENDAR_HOOKS.newYear, publicDate(now), publicDate(before));
+    if (now.named === "debyte") Hooks.callAll(CALENDAR_HOOKS.debyteDay, publicDate(now));
+    if (now.named === "mendurance") Hooks.callAll(CALENDAR_HOOKS.menduranceDay, publicDate(now));
+    if (now.whiteout) Hooks.callAll(CALENDAR_HOOKS.whiteout, publicDate(now));
+  });
+}
+
+/* -------------------------------------------- */
+/*  Events                                      */
+/* -------------------------------------------- */
+
+function storedEvents() {
+  try {
+    return cleanEvents(game.settings.get(MODULE_ID, EVENTS_SETTING));
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * The events this user may see (the GM all, players only the public ones), in date order.
+ *   getEvents()                      all
+ *   getEvents({ date })              one day: { day, week, year } or "3/27/489"
+ *   getEvents({ from, to })          a range (both days included; either may be left out)
+ */
+export function getEvents({ date, from, to } = {}) {
+  let events = visibleEvents(storedEvents(), game.user.isGM);
+  const asDate = d => (typeof d === "string" ? parseDate(d) : d);
+  if (date) events = eventsOn(events, asDate(date));
+  if (from) events = events.filter(ev => compareDates(ev, asDate(from)) >= 0);
+  if (to) events = events.filter(ev => compareDates(ev, asDate(to)) <= 0);
+  return events.map(ev => ({ ...ev, date: formatDate(ev) }));
+}
+
+/** Can an event sit on this date? Known years: a real day. Later years: any week up to 128. */
+function eventDateProblem(date) {
+  const problem = dateProblem(date, knownYears());
+  return problem === "MBF.Calendar.Error.UnknownYear" ? null : problem;
+}
+
+async function saveEvents(events) {
+  await game.settings.set(MODULE_ID, EVENTS_SETTING, { events });
+}
+
+/**
+ * GM: a new event. { title, text, gmOnly, day, week, year, source, flags } – without a date it goes on today.
+ * Returns the event (with its id).
+ */
+export async function createEvent(data = {}) {
+  requireGM();
+  const today = getDate();
+  const date = { day: data.day ?? today.day, week: data.week ?? today.week, year: data.year ?? today.year };
+  const problem = eventDateProblem(date);
+  if (problem) throw new Error(L(problem));
+  const event = cleanEvent({ ...data, ...date, id: foundry.utils.randomID() });
+  if (!event) throw new Error(L("MBF.Calendar.Error.NoTitle"));
+  await saveEvents([...storedEvents(), event]);
+  return event;
+}
+
+/** GM: change an event (any of title, text, gmOnly, day, week, year, flags). */
+export async function updateEvent(id, changes = {}) {
+  requireGM();
+  const events = storedEvents();
+  const index = events.findIndex(ev => ev.id === id);
+  if (index < 0) throw new Error(L("MBF.Calendar.Error.NoEvent"));
+  const merged = { ...events[index], ...changes, id };
+  const problem = eventDateProblem(merged);
+  if (problem) throw new Error(L(problem));
+  const event = cleanEvent(merged);
+  if (!event) throw new Error(L("MBF.Calendar.Error.NoTitle"));
+  events[index] = event;
+  await saveEvents(events);
+  return event;
+}
+
+/** GM: delete an event. */
+export async function deleteEvent(id) {
+  requireGM();
+  const events = storedEvents();
+  if (!events.some(ev => ev.id === id)) throw new Error(L("MBF.Calendar.Error.NoEvent"));
+  await saveEvents(events.filter(ev => ev.id !== id));
+  return true;
 }
 
 /* -------------------------------------------- */
@@ -185,18 +306,31 @@ export async function setYearLength(weeks) {
   return getDate();
 }
 
-/** Days until the next Debyte Day, Mendurance Day or Whiteout (null: the Whiteout is not announced). */
+/**
+ * Days until the next Debyte Day, Mendurance Day or Whiteout ("debyte", "mendurance", "whiteout"),
+ * or until a date ({ day, week, year } or "3/27/489"; negative if it has passed).
+ * null: the Whiteout is not announced yet, or the date lies in a year whose length is not known.
+ */
 export function daysUntil(name) {
-  return daysUntilRule(name, getDate());
+  const today = getDate();
+  if (typeof name === "string" && !name.includes("/")) return daysUntilRule(name, today);
+  const date = typeof name === "string" ? parseDate(name) : name;
+  return date ? daysBetween(today, date, knownYears()) : null;
 }
 
 /** For the API: plain copies, so nobody changes the state by accident. */
 export const calendarApi = {
-  getDate: time => ({ ...getDate(time), text: formatDate(getDate(time)) }),
+  hooks: { ...CALENDAR_HOOKS },
+  getDate: time => publicDate(getDate(time)),
   format: time => formatDate(getDate(time)),
   knownYears: () => knownYears().map(y => ({ ...y })),
   daysUntil,
   advance,
-  setDate,
-  setYearLength
+  /** setDate(3, 27, 489), setDate("3/27/489") or setDate({ day, week, year }). */
+  setDate: (day, week, year) => setDate(typeof day === "number" ? { day, week, year } : day),
+  setYearLength,
+  getEvents,
+  createEvent,
+  updateEvent,
+  deleteEvent
 };

@@ -780,8 +780,23 @@
         "UnknownYear": "That year has not begun yet. Set the length of the running year first.",
         "Weeks": "A year has between 1 and {max} weeks.",
         "WeeksBeforeToday": "The year cannot end before today (week {week}).",
-        "Days": "Give a number of days."
-      }
+        "Days": "Give a number of days.",
+        "NoTitle": "An event needs a title.",
+        "NoEvent": "That event does not exist (any more)."
+      },
+      "AddEvent": "Add event",
+      "EditEvent": "Change event",
+      "DeleteEvent": "Delete event",
+      "DeleteAsk": "Delete \"{title}\" on {date}?",
+      "Save": "Save",
+      "EventTitle": "Title",
+      "EventDate": "Date",
+      "EventText": "Note",
+      "EventGmOnly": "Only I can see it",
+      "OnlyGM": "GM only",
+      "Upcoming": "Next events",
+      "NoUpcoming": "No events ahead.",
+      "NoEventsDay": "No events on this day."
     }
   }
 }

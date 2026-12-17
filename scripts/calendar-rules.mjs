@@ -207,3 +207,71 @@ export function monthsOfYear(weeks) {
   if (weeks > FULL_WEEKS) out.push(MONTHS + 1);
   return out;
 }
+
+/* -------------------------------------------- */
+/*  Events                                      */
+/* -------------------------------------------- */
+
+/**
+ * An event on a day: { id, day, week, year, title, text, gmOnly, source, flags }.
+ * gmOnly hides it from the players (in the calendar; the world setting itself is readable by all).
+ * source is the module that made it (e.g. "motherboard-quest-log"), flags its own data (e.g. a quest id).
+ */
+export const TITLE_MAX = 80;
+export const TEXT_MAX = 500;
+
+/** Order of two dates: negative if a is earlier. */
+export const compareDates = (a, b) => a.year - b.year || a.week - b.week || a.day - b.day;
+export const sameDate = (a, b) => compareDates(a, b) === 0;
+
+/** A clean event, or null if it has no title or no possible date. */
+export function cleanEvent(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const day = int(raw.day);
+  const week = int(raw.week);
+  const year = int(raw.year);
+  const title = String(raw.title ?? "").trim().slice(0, TITLE_MAX);
+  if (!title || ![day, week, year].every(Number.isInteger)) return null;
+  if (day < 1 || day > DAYS_PER_WEEK || week < 1 || week > MAX_WEEKS) return null;
+  const id = String(raw.id ?? "").trim();
+  if (!id) return null;
+  return {
+    id, day, week, year, title,
+    text: String(raw.text ?? "").trim().slice(0, TEXT_MAX),
+    gmOnly: raw.gmOnly === true,
+    source: raw.source ? String(raw.source) : null,
+    flags: raw.flags && typeof raw.flags === "object" ? JSON.parse(JSON.stringify(raw.flags)) : {}
+  };
+}
+
+/** The stored events, clean and in date order (same day: in the order they were made). */
+export function cleanEvents(raw) {
+  const list = Array.isArray(raw?.events) ? raw.events : Array.isArray(raw) ? raw : [];
+  const seen = new Set();
+  const out = [];
+  for (const entry of list) {
+    const ev = cleanEvent(entry);
+    if (!ev || seen.has(ev.id)) continue;
+    seen.add(ev.id);
+    out.push(ev);
+  }
+  return out.map((ev, n) => ({ ev, n })).sort((a, b) => compareDates(a.ev, b.ev) || a.n - b.n).map(x => x.ev);
+}
+
+/** What a user may see: the GM everything, players only the public events. */
+export const visibleEvents = (events, isGM) => cleanEvents(events).filter(ev => isGM || !ev.gmOnly);
+
+/** The events of one day. */
+export const eventsOn = (events, date) => events.filter(ev => sameDate(ev, date));
+
+/** The next events from a date on (that day included). */
+export function upcomingEvents(events, from, limit = 8) {
+  return events.filter(ev => compareDates(ev, from) >= 0).slice(0, limit);
+}
+
+/** Days from one date to another (null if either cannot be placed with the known years). */
+export function daysBetween(from, to, years) {
+  const a = dayOfDate(from, years);
+  const b = dayOfDate(to, years);
+  return a === null || b === null ? null : b - a;
+}

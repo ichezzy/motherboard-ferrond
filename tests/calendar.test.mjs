@@ -104,3 +104,26 @@ test("calendar: stored years are cleaned", () => {
   assert.deepEqual(cleanYears({ years: [{ year: 489, weeks: 67 }, { year: 491, weeks: 60 }] }), [{ year: 489, weeks: 67 }]);
   assert.deepEqual(cleanYears([{ year: "500", weeks: "62" }]), [{ year: 500, weeks: 62 }]);
 });
+
+test("calendar events: cleaned, sorted, filtered", async () => {
+  const { cleanEvents, visibleEvents, eventsOn, upcomingEvents, compareDates, daysBetween } = await import("../scripts/calendar-rules.mjs");
+  const raw = { events: [
+    { id: "b", day: 5, week: 27, year: 489, title: " Raid ", text: "x", gmOnly: true },
+    { id: "a", day: 3, week: 27, year: 489, title: "Market", source: "motherboard-quest-log", flags: { quest: "q1" } },
+    { id: "c", day: 3, week: 27, year: 489, title: "Second" },
+    { id: "a", day: 1, week: 1, year: 489, title: "Duplicate id" },
+    { id: "d", day: 9, week: 1, year: 489, title: "No such day" },
+    { id: "e", day: 1, week: 1, year: 489, title: "  " }
+  ] };
+  const all = cleanEvents(raw);
+  assert.deepEqual(all.map(e => e.id), ["a", "c", "b"]);
+  assert.equal(all[2].title, "Raid");
+  assert.equal(all[0].source, "motherboard-quest-log");
+  assert.deepEqual(all[0].flags, { quest: "q1" });
+  assert.deepEqual(visibleEvents(raw, false).map(e => e.id), ["a", "c"]);
+  assert.deepEqual(eventsOn(all, { day: 3, week: 27, year: 489 }).map(e => e.id), ["a", "c"]);
+  assert.deepEqual(upcomingEvents(all, { day: 4, week: 27, year: 489 }).map(e => e.id), ["b"]);
+  assert.deepEqual(upcomingEvents(all, { day: 3, week: 27, year: 489 }, 2).map(e => e.id), ["a", "c"]);
+  assert.ok(compareDates({ day: 8, week: 67, year: 489 }, { day: 1, week: 1, year: 490 }) < 0);
+  assert.equal(daysBetween({ day: 3, week: 27, year: 489 }, { day: 1, week: 1, year: 490 }, Y), 67 * 8 - (26 * 8 + 2));
+});

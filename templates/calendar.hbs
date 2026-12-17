@@ -32,8 +32,9 @@
           <div class="mbf-cal-week{{#if beyond}} is-beyond{{/if}}">{{week}}</div>
           {{#each days}}
           <button type="button" class="mbf-cal-day {{cls}}" data-action="mbfSelect" data-week="{{week}}" data-day="{{day}}" aria-label="{{label}}">
-            <span class="mbf-cal-num">{{day}}</span>
-            {{#if whiteout}}<i class="fa-solid fa-sun mbf-cal-mark" data-tooltip="{{localize 'MBF.Calendar.Whiteout'}}"></i>{{/if}}
+            <span class="mbf-cal-day-top"><span class="mbf-cal-num">{{day}}</span>{{#if whiteout}}<i class="fa-solid fa-sun mbf-cal-mark"></i>{{/if}}</span>
+            {{#each events}}<span class="mbf-cal-ev{{#if gmOnly}} is-secret{{/if}}">{{#if gmOnly}}<i class="fa-solid fa-eye-slash"></i> {{/if}}{{title}}</span>{{/each}}
+            {{#if more}}<span class="mbf-cal-more">{{more}}</span>{{/if}}
           </button>
           {{/each}}
           {{/each}}
@@ -46,10 +47,56 @@
           <span class="mb-caps">{{chosen.month}}</span>
           {{#if chosen.name}}<span class="mb-chip is-kind">{{chosen.name}}</span>{{/if}}
           <span class="mbf-cal-when">{{chosen.when}}</span>
-          {{#if isGM}}{{#unless chosen.isToday}}
-          <button type="button" class="mb-btn is-small mbf-cal-make-today" data-action="mbfMakeToday"><i class="fa-solid fa-location-dot"></i> {{localize "MBF.Calendar.MakeToday"}}</button>
-          {{/unless}}{{/if}}
+          {{#if isGM}}
+          <div class="mbf-cal-head-end">
+            <button type="button" class="mb-btn is-small is-ghost" data-action="mbfAddEvent"><i class="fa-solid fa-calendar-plus"></i> {{localize "MBF.Calendar.AddEvent"}}</button>
+            {{#unless chosen.isToday}}<button type="button" class="mb-btn is-small" data-action="mbfMakeToday"><i class="fa-solid fa-location-dot"></i> {{localize "MBF.Calendar.MakeToday"}}</button>{{/unless}}
+          </div>
+          {{/if}}
         </div>
+        {{#if chosen.events.length}}
+        <div class="mbf-cal-events">
+          {{#each chosen.events}}
+          <div class="mbf-cal-event{{#if gmOnly}} is-secret{{/if}}">
+            <div class="mbf-cal-event-main">
+              <strong>{{title}}</strong>{{#if gmOnly}} <span class="mb-chip">{{localize "MBF.Calendar.OnlyGM"}}</span>{{/if}}
+              {{#if text}}<p class="mbf-cal-event-text">{{text}}</p>{{/if}}
+            </div>
+            {{#if @root.isGM}}
+            <div class="mbf-cal-event-actions">
+              <button type="button" class="mb-icon-btn" data-action="mbfEditEvent" data-id="{{id}}" data-tooltip="{{localize 'MBF.Calendar.EditEvent'}}" aria-label="{{localize 'MBF.Calendar.EditEvent'}}"><i class="fa-solid fa-pen"></i></button>
+              <button type="button" class="mb-icon-btn" data-action="mbfDeleteEvent" data-id="{{id}}" data-tooltip="{{localize 'MBF.Calendar.DeleteEvent'}}" aria-label="{{localize 'MBF.Calendar.DeleteEvent'}}"><i class="fa-solid fa-trash"></i></button>
+            </div>
+            {{/if}}
+          </div>
+          {{/each}}
+        </div>
+        {{else}}
+        <p class="mb-hint">{{localize "MBF.Calendar.NoEventsDay"}}</p>
+        {{/if}}
+      </section>
+
+      <section class="mbf-cal-upcoming">
+        <div class="mb-section-head">
+          <span class="mb-pill">{{localize "MBF.Calendar.Upcoming"}}</span>
+        </div>
+        {{#if hasUpcoming}}
+        <div class="mbf-cal-list">
+          {{#each upcoming}}
+          {{#if thisYear}}
+          <button type="button" class="mbf-cal-list-row{{#if gmOnly}} is-secret{{/if}}" data-action="mbfSelect" data-week="{{week}}" data-day="{{day}}">
+            <span class="mbf-cal-list-date">{{date}}</span><span class="mbf-cal-list-title">{{#if gmOnly}}<i class="fa-solid fa-eye-slash"></i> {{/if}}{{title}}</span><span class="mbf-cal-list-when">{{when}}</span>
+          </button>
+          {{else}}
+          <div class="mbf-cal-list-row{{#if gmOnly}} is-secret{{/if}}">
+            <span class="mbf-cal-list-date">{{date}}</span><span class="mbf-cal-list-title">{{#if gmOnly}}<i class="fa-solid fa-eye-slash"></i> {{/if}}{{title}}</span><span class="mbf-cal-list-when">{{when}}</span>
+          </div>
+          {{/if}}
+          {{/each}}
+        </div>
+        {{else}}
+        <p class="mb-hint">{{localize "MBF.Calendar.NoUpcoming"}}</p>
+        {{/if}}
       </section>
 
       {{#if isGM}}

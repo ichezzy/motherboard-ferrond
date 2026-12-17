@@ -2,13 +2,17 @@
  * The calendar (for everyone): the months of the running year on the left, a month as 8 weeks × 8 days.
  * Today is highlighted, the Whiteout marked, the weeks past 64 are a block of their own beyond the
  * eighth month. Earlier years cannot be looked at – each calendar only reaches the running year.
- * Click a day to see it. The GM also gets the controls: a day on, a week on, make the chosen day
- * today, set a date, set the length of the running year.
+ * Click a day to see it and its events; the next events are listed below. Players see the public
+ * events only. The GM also gets the controls: events (add, change, delete), a day on, a week on,
+ * make the chosen day today, set a date, set the length of the running year.
  */
 import { MODULE_ID } from "./data.mjs";
-import { getDate, advance, setDate, setYearLength, CALENDAR_HOOK } from "./calendar.mjs";
 import {
-  DAYS_PER_WEEK, FULL_WEEKS, MAX_WEEKS, NAMED_DAYS, monthsOfYear, weeksOfMonth, monthOfWeek, isBeyond, formatDate
+  getDate, knownYears, advance, setDate, setYearLength, getEvents, createEvent, updateEvent, deleteEvent, CALENDAR_HOOK
+} from "./calendar.mjs";
+import {
+  DAYS_PER_WEEK, FULL_WEEKS, MAX_WEEKS, NAMED_DAYS, TITLE_MAX, TEXT_MAX, monthsOfYear, weeksOfMonth, monthOfWeek,
+  isBeyond, formatDate, parseDate, eventsOn, upcomingEvents, daysBetween
 } from "./calendar-rules.mjs";
 import { durationText, monthLabel, namedLabel } from "./calendar-display.mjs";
 import { run } from "./rustling-window.mjs";
@@ -30,7 +34,10 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       mbfAdvance: CalendarWindow.#onAdvance,
       mbfMakeToday: CalendarWindow.#onMakeToday,
       mbfSetDate: CalendarWindow.#onSetDate,
-      mbfYearLength: CalendarWindow.#onYearLength
+      mbfYearLength: CalendarWindow.#onYearLength,
+      mbfAddEvent: CalendarWindow.#onAddEvent,
+      mbfEditEvent: CalendarWindow.#onEditEvent,
+      mbfDeleteEvent: CalendarWindow.#onDeleteEvent
     }
   };
 
@@ -60,6 +67,9 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.#selected && this.#selected.week > weeks) this.#selected = null;
     const sel = this.#selected ?? { week: today.week, day: today.day };
     const isGM = game.user.isGM;
+    const events = getEvents();
+    const cellEvents = (day, week) => eventsOn(events, { day, week, year: today.year });
+    const eventView = ev => ({ id: ev.id, title: ev.title, text: ev.text, gmOnly: ev.gmOnly, date: ev.date });
 
     const nav = months.map(m => ({
       month: m,
@@ -88,7 +98,13 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
           whiteout ? "is-whiteout" : "",
           sel.week === week && sel.day === day ? "is-selected" : ""
         ].filter(Boolean).join(" ");
-        return { day, week, text: `${day}/${week}`, cls, whiteout, label: F("MBF.Calendar.DayLabel", { date: `${day}/${week}/${today.year}` }) };
+        const evs = cellEvents(day, week);
+        return {
+          day, week, cls: cls + (evs.length ? " has-events" : ""), whiteout,
+          events: evs.slice(0, 2).map(eventView),
+          more: evs.length > 2 ? `+${evs.length - 2}` : "",
+          label: F("MBF.Calendar.DayLabel", { date: `${day}/${week}/${today.year}` }) + (evs.length ? ` · ${evs.map(e => e.title).join(", ")}` : "")
+        };
       })
     }));
 
@@ -103,8 +119,22 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       when: offset === 0 ? L("MBF.Calendar.Today")
         : offset > 0 ? F("MBF.Calendar.In", { time: durationText(offset) })
         : F("MBF.Calendar.Ago", { time: durationText(-offset) }),
-      isToday: offset === 0
+      isToday: offset === 0,
+      events: cellEvents(sel.day, sel.week).map(eventView)
     };
+
+    // The next events from today on (this year and later ones).
+    const years = knownYears();
+    const upcoming = upcomingEvents(events, today, 8).map(ev => {
+      const days = daysBetween(today, ev, years);
+      return {
+        ...eventView(ev),
+        when: days === 0 ? L("MBF.Calendar.Today") : days === null ? "" : F("MBF.Calendar.In", { time: durationText(days) }),
+        thisYear: ev.year === today.year,
+        week: ev.week,
+        day: ev.day
+      };
+    });
 
     const toWhiteout = today.weeks === null ? null : today.weeks * DAYS_PER_WEEK - 1 - today.dayOfYear;
     const whiteoutText = toWhiteout === null ? L("MBF.Calendar.NotAnnounced")
@@ -127,6 +157,8 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       yearInfo: today.weeks === null
         ? F("MBF.Calendar.YearPending", { year: today.year })
         : F("MBF.Calendar.YearInfo", { year: today.year, weeks: today.weeks, days: today.weeks * DAYS_PER_WEEK }),
+      upcoming,
+      hasUpcoming: upcoming.length > 0,
       maxWeeks: MAX_WEEKS,
       minWeeks: today.week
     };
@@ -173,6 +205,29 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
+  static async #onAddEvent() {
+    const today = getDate();
+    const sel = this.#selected ?? { week: today.week, day: today.day };
+    await eventDialog({ day: sel.day, week: sel.week, year: today.year });
+  }
+
+  static async #onEditEvent(event, target) {
+    const ev = getEvents().find(e => e.id === target.dataset.id);
+    if (ev) await eventDialog(ev);
+  }
+
+  static async #onDeleteEvent(event, target) {
+    const ev = getEvents().find(e => e.id === target.dataset.id);
+    if (!ev) return;
+    const yes = await foundry.applications.api.DialogV2.confirm({
+      window: { title: L("MBF.Calendar.DeleteEvent"), icon: "fa-solid fa-trash" },
+      classes: ["mbf-ui", "mb-gm"],
+      content: `<p class="mb-lead">${foundry.utils.escapeHTML(F("MBF.Calendar.DeleteAsk", { title: ev.title, date: ev.date }))}</p>`,
+      rejectClose: false
+    });
+    if (yes) await run(() => deleteEvent(ev.id));
+  }
+
   static async #onYearLength() {
     const input = this.element.querySelector("input[name='mbfWeeks']");
     await run(() => setYearLength(Number(input?.value)));
@@ -181,6 +236,34 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
 
 /** "1–8", or "65" for a single week. */
 const rangeText = weeks => (!weeks.length ? "" : weeks.length === 1 ? String(weeks[0]) : `${weeks[0]}–${weeks.at(-1)}`);
+
+/** GM: add (no id) or change an event. */
+async function eventDialog(ev) {
+  const esc = v => foundry.utils.escapeHTML(String(v ?? ""));
+  const date = `${ev.day}/${ev.week}/${ev.year}`;
+  const content = `<div class="mb-gm-main standard-form mbf-cal-event-form">
+    <div class="form-group"><label>${esc(L("MBF.Calendar.EventTitle"))}</label><div class="form-fields"><input type="text" name="title" maxlength="${TITLE_MAX}" value="${esc(ev.title)}" required autofocus></div></div>
+    <div class="form-group"><label>${esc(L("MBF.Calendar.EventDate"))}</label><div class="form-fields"><input type="text" name="date" value="${esc(date)}" placeholder="3/27/489"></div></div>
+    <div class="form-group stacked"><label>${esc(L("MBF.Calendar.EventText"))}</label><textarea name="text" maxlength="${TEXT_MAX}" rows="3">${esc(ev.text)}</textarea></div>
+    <div class="form-group"><label>${esc(L("MBF.Calendar.EventGmOnly"))}</label><div class="form-fields"><input type="checkbox" name="gmOnly" ${ev.gmOnly ? "checked" : ""}></div></div>
+  </div>`;
+  const data = await foundry.applications.api.DialogV2.prompt({
+    window: { title: L(ev.id ? "MBF.Calendar.EditEvent" : "MBF.Calendar.AddEvent"), icon: "fa-solid fa-calendar-plus" },
+    classes: ["mbf-ui", "mb-gm", "mbf-calendar-dialog"],
+    position: { width: 480 },
+    content,
+    ok: {
+      label: L(ev.id ? "MBF.Calendar.Save" : "MBF.Calendar.AddEvent"),
+      icon: "fa-solid fa-check",
+      callback: (event, button) => new foundry.applications.ux.FormDataExtended(button.form).object
+    },
+    rejectClose: false
+  });
+  if (!data) return;
+  const parsed = parseDate(data.date) ?? { day: NaN, week: NaN, year: NaN };
+  const changes = { title: data.title, text: data.text, gmOnly: !!data.gmOnly, ...parsed };
+  await run(() => (ev.id ? updateEvent(ev.id, changes) : createEvent(changes)));
+}
 
 /** Open the calendar (everyone). */
 export function openCalendar() {
