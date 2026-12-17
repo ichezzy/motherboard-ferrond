@@ -1,7 +1,8 @@
 # Motherboard: Ferrond
 
 A Foundry VTT module for the Daggerheart campaign *White Signal*, set in Ferrond.
-It holds the setting's house rules: money, scrap loot, the scrap trade, the Ikonis and crafting.
+It holds the setting's house rules: money, scrap loot, the scrap trade, the Ikonis, crafting and the
+Rustling Transformation.
 
 - Foundry VTT 14, Daggerheart system 2.12.9
 - Replaces [dh-ikonis](https://git.geeks.gay/cosmo/dh-ikonis): Ferrond brings its own Ikonis. Switch dh-ikonis off.
@@ -40,6 +41,7 @@ The scene controls on the left get their own group **Ferrond** (gear):
   and use it to browse the shop.
 - **Crafting** (GM, wrench) – the crafting overview: every character's projects, design requests,
   blueprints and own recipes.
+- **Rustling (GM)** (wave) – the Rustling overview (see *Rustling Transformation*).
 
 The group has no canvas layer of its own, so the token layer stays active while it is selected.
 
@@ -229,6 +231,44 @@ One part per armor – in the workbench (*Armor*) or on Daggerheart's armor shee
 is an armor feature with an action that works once per long rest (Prallblech pays a Stress);
 Daggerheart's rest refreshes it.
 
+### Rustling Transformation
+
+Cyware takes a character over step by step. The GM decides who is a **Rustling**: in
+**Ferrond → Rustling (GM)** tick the character. Their inventory then gets a **Rustling** bar with the
+stage and the points; it opens the character's **Rustling window**.
+
+- **Transformation:** Stage 1 (1 boost), Stage 2 (2 boosts), Stage 3 (last action). Stages never go
+  back down.
+- **Corruption:** five boxes. At 5 points the character finishes the action and its boosts, then
+  clicks **Advance to Stage …** – the boxes are cleared. At Stage 3 the window shows the
+  **Blaze of Glory**: one final action that critically succeeds (with GM approval), then Cyware takes
+  over for good.
+- **Overdrive** (once per scene, not at Stage 3): before an action roll the player clicks
+  **Overdrive** and describes Cyware pushing a capability beyond its limits. Their next Daggerheart
+  action roll is a **Cyware Roll**. The chat card lists the boosts to pick on a success
+  (Power, Reach, Speed – applied by hand). With Fear **Blue Static** marks a Corruption Point,
+  success or failure. At Stage 2 the GM also gets **Violent Override** with **Spend a Fear**: the GM
+  controls one action (attack the nearest reachable person, allies included).
+  **Take back** returns an unused Overdrive. It is ready again after **New scene** (GM overview) or
+  when a combat with the character ends.
+- **Fear Die after a long rest:** a long rest in Daggerheart's rest window or in the downtime window
+  of *Daggerheart: Quick Actions* (when the GM clicks *Start Downtime*) makes the Fear Die due. The
+  chat says so, the inventory bar shows **Fear Die due**, and the Long Rest card in the Rustling
+  window has **Roll Fear Die**. The d12 marks a point on 1–3 at Stage 1 or 1–6 at Stage 2; with all
+  five boxes full nothing more is marked until the character advances. No Fear Die at Stage 3.
+- **Maintenance:** a Backsplicer removes a Corruption Point (GM). The name and the date are stamped
+  in the window.
+
+Rustling cards in the chat are whispered to the character's owners and the GM.
+
+**Rustling (GM)** shows every character: Rustling yes or no, the Blue Static boxes, Overdrive
+(ready or used), the **Fear Die** (make it due by hand or take it back), **Netshadow** and the last
+maintenance. **Netshadow** is the GM's rule for characters cut off from the network: while ticked
+they get no Fear Die after a long rest. Players never see it. **New scene** makes Overdrive ready
+again for every Rustling.
+
+The GM can correct a stage or clear a point in the Rustling window; everything else follows play.
+
 ### Tech damage
 
 Ferrond knows only physical and tech damage. The module names Daggerheart's magic damage **Tech**
@@ -247,7 +287,10 @@ For macros: `game.modules.get("motherboard-ferrond").api` has `openScrapReward()
 `openWorkbench(actor)`, `setRollReady(actor, true, "project" | "study")`, `addProduct(actor, key, count)`,
 `commission(actor, key, pieces)`, `disassemble(actor, item)`, `studyPiece(actor, item)`,
 `installArmorPart(armor, item)`, `removeArmorPart(armor)`, `openCraftingOverview(view)`,
-`openRecipeEditor(id)`, `requestDesign(actor, name, idea)` and `designRecipe(actor, key)`.
+`openRecipeEditor(id)`, `requestDesign(actor, name, idea)`, `designRecipe(actor, key)`,
+`openRustling(actor)`, `openRustlingOverview()`, `setRustling(actor, true)`, `markCorruption(actor)`,
+`advanceStage(actor)`, `maintenance(actor, by)`, `useOverdrive(actor)`, `startNewScene(actors)`,
+`rollFearDie(actor)` and `setFearDieDue(actor, true)`.
 
 ## Install
 
