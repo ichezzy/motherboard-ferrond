@@ -446,6 +446,150 @@
       "Send": "Ask the GM",
       "SentNote": "Sent to the GM."
     },
+    "Rustling": {
+      "Title": "Rustling",
+      "WindowTitle": "Rustling: {actor}",
+      "GMTitle": "Rustling (GM)",
+      "Head": "Rustling",
+      "Transformation": "Transformation",
+      "Bar": "Rustling",
+      "Stage": "Stage {n}",
+      "StageShort": "Stage",
+      "PointsOf": "{points}/5",
+      "BlueStatic": "Blue Static",
+      "HelpBlueStatic": "At 5 points, finish the action and boosts, then advance one stage and clear all boxes. Stages never decrease.",
+      "StageBig": {
+        "1": "1 Boost",
+        "2": "2 Boosts",
+        "3": "Last Action"
+      },
+      "StageSmall": {
+        "1": "Rest 1–3",
+        "2": "Rest 1–6",
+        "3": "Auto Crit"
+      },
+      "SetStage": "GM: set this stage (a correction – stages never decrease in play)",
+      "Corruption": "Corruption",
+      "Points": "Points",
+      "FiveAdvance": "5 = Advance",
+      "MarkPoint": "Mark a Corruption Point",
+      "ClearPoint": "GM: clear this point (a correction)",
+      "AdvanceHint": "Finish the action and its boosts first.",
+      "AdvanceTo": "Advance to Stage {n}",
+      "BlazeTitle": "Blaze of Glory",
+      "Blaze": "<strong>Stage 3:</strong> You must make a <strong>Blaze of Glory</strong> death move: one final action that <strong>automatically critically succeeds</strong> (with GM approval). Then Cyware takes over permanently; you are no longer playable.",
+      "Overdrive": "Overdrive",
+      "HelpOverdrive": "Once per scene, before an action roll, describe Cyware pushing an existing capability beyond its limits. This is a Cyware Roll. On a success, apply 1 boost at Stage 1 or 2 at Stage 2. Apply the same boost twice or combine two different boosts.",
+      "UsedThisScene": "Used this scene",
+      "Boost": {
+        "power": {
+          "name": "Power",
+          "text": "If the action deals damage, add one damage die of a type it uses. If it clears HP or Stress, one chosen creature clears 1 additional HP or Stress. Otherwise, significantly increase its potency."
+        },
+        "reach": {
+          "name": "Reach",
+          "text": "Increase the action's range or area of effect to the next range, as the fiction allows."
+        },
+        "speed": {
+          "name": "Speed",
+          "text": "Complete the action in significantly less time. If it ticks down a Progress Countdown, tick it down one additional time."
+        }
+      },
+      "Rule": {
+        "blueStatic": {
+          "name": "Blue Static",
+          "text": "After a Cyware Roll <strong>with Fear,</strong> mark <strong>1 Corruption Point,</strong> whether you succeed or fail."
+        },
+        "violent": {
+          "name": "Violent Override",
+          "text": "At <strong>Stage 2,</strong> after a Cyware Roll with Fear, the GM can <strong>spend a Fear</strong> to control one action: attack the nearest reachable person, including an ally. This can trigger on the roll that first brings you to Stage 2."
+        },
+        "longRest": {
+          "name": "Long Rest",
+          "text": "After each long rest, roll your <strong>Fear Die (d12).</strong> Mark <strong>1 Corruption Point</strong> on <strong>1–3 at Stage 1</strong> or <strong>1–6 at Stage 2.</strong>"
+        },
+        "maintenance": {
+          "name": "Maintenance",
+          "text": "A <strong>Backsplicer</strong> may remove <strong>1 Corruption Point.</strong> The GM determines availability, price and materials, and whether a <strong>Scraphead</strong> can upgrade your transformation."
+        }
+      },
+      "Stamp": "Backsplicer · Date",
+      "Backsplicer": "Backsplicer",
+      "MaintenanceBtn": "Maintenance",
+      "MaintenanceTitle": "Maintenance",
+      "MaintenanceLead": "A Backsplicer removes 1 Corruption Point from {actor}. Name them for the stamp, or leave it empty.",
+      "MaintenanceOk": "Remove 1 point",
+      "ShadowOn": "Netshadow",
+      "ShadowOff": "Not in the netshadow",
+      "ShadowHelp": "GM only: in the netshadow there is no long-rest roll. Players never see this.",
+      "Shadow": "Netshadow",
+      "Characters": "Characters",
+      "HelpOverview": "Tick a character to make them a Rustling: their inventory gets a Rustling button. Netshadow: no long-rest roll while ticked (players never see it). Fear Die: due after each long rest – make it due or take it back by hand. New scene: Overdrive is ready again. Chat lines about Rustlings go only to their owners and you; Violent Override only to you.",
+      "SubOne": "1 Rustling · GM view",
+      "SubMany": "{count} Rustlings · GM view",
+      "LastMaintenance": "Last maintenance",
+      "Open": "Open",
+      "ActiveLabel": "{actor} is a Rustling",
+      "ShadowLabel": "{actor} is in the netshadow",
+      "NotRustling": "{actor} is not a Rustling.",
+      "NoBoxes": "Stage 3 has no boxes left.",
+      "AdvanceFirst": "All five boxes are marked – advance first.",
+      "NotFull": "Advance needs 5 Corruption Points.",
+      "NoPoints": "{actor} has no Corruption Points to remove.",
+      "Chat": {
+        "mark": "{actor} marks a Corruption Point ({points}/5).",
+        "advance": "{actor} advances to <strong>Stage {stage}</strong> of the Blue Static.",
+        "blaze": "<strong>Blaze of Glory:</strong> {actor} makes one final action that automatically critically succeeds (with GM approval). Then Cyware takes over permanently.",
+        "maintenance": "{by} removes a Corruption Point from {actor} ({points}/5).",
+        "overdrive": "{actor} uses <strong>Overdrive</strong>: the next action roll is a Cyware Roll.",
+        "restDue": "{actor} took a long rest: roll the <strong>Fear Die (d12)</strong> in the Rustling window."
+      },
+      "OverdriveBtn": "Overdrive",
+      "OverdriveHint": "Describe Cyware pushing a capability beyond its limits – then make the action roll.",
+      "Armed": "Cyware Roll next",
+      "ArmedHint": "Your next action roll is a Cyware Roll.",
+      "CancelOverdrive": "Take back",
+      "OverdriveUsed": "Overdrive is already used this scene.",
+      "NoOverdriveLast": "Stage 3: no Overdrive – the last action already succeeds critically.",
+      "Ready": "Ready",
+      "Used": "Used",
+      "NewScene": "New scene",
+      "NewSceneHint": "Overdrive can be used again by every Rustling. The end of a combat does this for the Rustlings in it.",
+      "NewSceneDone": "New scene: Overdrive is ready again ({count}).",
+      "CywareRoll": "Cyware Roll",
+      "Result": {
+        "critical": "Critical Success",
+        "hope": "with Hope",
+        "fear": "with Fear"
+      },
+      "Success": "Success",
+      "Failure": "Failure",
+      "Card": {
+        "marked": "<strong>Blue Static:</strong> 1 Corruption Point marked ({points}/5).",
+        "advance": "<strong>5 points:</strong> finish the action and boosts, then advance one stage (Rustling window).",
+        "boostOne": "Apply 1 boost:",
+        "boostMany": "Apply {n} boosts – the same twice or two different:",
+        "ifSuccess": "(only on a success)",
+        "violent": "<strong>Violent Override:</strong> {actor} made a Cyware Roll with Fear. You can <strong>spend a Fear</strong> to control one action: attack the nearest reachable person, including an ally.",
+        "spendFear": "Spend a Fear",
+        "fearSpent": "Fear spent – the GM controls one action.",
+        "noFear": "There is no Fear to spend."
+      },
+      "FearDie": "Fear Die",
+      "RestDue": "Fear Die due",
+      "RollFearDie": "Roll Fear Die",
+      "Due": "Due",
+      "RestDueOn": "Make the Fear Die due for {actor}",
+      "RestDueOff": "Take back the Fear Die of {actor}",
+      "NoRestRoll": "No Fear Die to roll – it comes after a long rest.",
+      "NoRestRollLast": "No Fear Die at Stage 3.",
+      "Rest": {
+        "rule": "after the long rest – Stage {stage}: 1–{upTo} marks a Corruption Point.",
+        "marked": "<strong>{result}</strong> – Blue Static marks a Corruption Point ({points}/5).",
+        "clear": "<strong>{result}</strong> – nothing is marked.",
+        "blocked": "<strong>{result}</strong> – all five boxes are full: advance to the next stage first."
+      }
+    },
     "UI": {
       "WorkbenchTitle": "Workbench",
       "ShackTitle": "Scrap Shack",

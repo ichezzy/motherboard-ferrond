@@ -1,6 +1,6 @@
 /**
  * The "Ferrond" group in the scene controls on the left (gear).
- *   GM:      Scrap Reward, Scrap Shack (manage the shop), Crafting overview (wrench)
+ *   GM:      Scrap Reward, Scrap Shack (manage the shop), Crafting overview (wrench), Rustling overview
  *   Players: Scrap Shack (browse) – only while a shop is open
  * The group has no canvas layer, so the token layer stays active while it is selected.
  */
@@ -9,6 +9,7 @@ import { shopState } from "./shop.mjs";
 import { openShopManager } from "./shop-manager.mjs";
 import { openShopWindow } from "./shop-window.mjs";
 import { openCraftingOverview } from "./crafting-overview.mjs";
+import { openRustlingOverview } from "./rustling-overview.mjs";
 
 const GROUP = "ferrond";
 
@@ -46,6 +47,14 @@ export function addFerrondControls(controls) {
       order: 3,
       button: true,
       onChange: () => openCraftingOverview()
+    };
+    tools.mbfRustling = {
+      name: "mbfRustling",
+      title: "MBF.Rustling.GMTitle",
+      icon: "fa-solid fa-wave-square",
+      order: 4,
+      button: true,
+      onChange: () => openRustlingOverview()
     };
   }
   controls[GROUP] = {

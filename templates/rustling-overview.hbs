@@ -1,0 +1,73 @@
+<div class="mb-app">
+  <header class="mb-head is-compact">
+    <div>
+      <h2 class="mb-title">{{localize "MBF.Rustling.Head"}}</h2>
+      <div class="mb-sub">{{sub}}</div>
+    </div>
+    <div class="mb-head-side"><span class="mb-brand">MOTHERBOARD</span></div>
+  </header>
+
+  <div class="mb-body">
+    <main class="mb-main">
+      <section>
+        <div class="mb-section-head">
+          <span class="mb-pill">{{localize "MBF.Rustling.Characters"}}</span>
+          <span class="mb-help" data-tooltip="{{localize 'MBF.Rustling.HelpOverview'}}" aria-label="{{localize 'MBF.Rustling.HelpOverview'}}">?</span>
+          {{#if hasRustlings}}<button type="button" class="mb-btn is-small is-ghost mbf-rs-scene" data-action="mbfNewScene" data-tooltip="{{localize 'MBF.Rustling.NewSceneHint'}}"><i class="fa-solid fa-clapperboard"></i> {{localize "MBF.Rustling.NewScene"}}</button>{{/if}}
+        </div>
+        {{#if hasRows}}
+        <table class="mb-table">
+          <thead>
+            <tr>
+              <th>{{localize "MBF.UI.Character"}}</th>
+              <th class="is-center">{{localize "MBF.Rustling.Head"}}</th>
+              <th>{{localize "MBF.Rustling.BlueStatic"}}</th>
+              <th class="is-center">{{localize "MBF.Rustling.Overdrive"}}</th>
+              <th class="is-center">{{localize "MBF.Rustling.FearDie"}}</th>
+              <th class="is-center">{{localize "MBF.Rustling.Shadow"}}</th>
+              <th>{{localize "MBF.Rustling.LastMaintenance"}}</th>
+              <th class="is-center">{{localize "MBF.Overview.Actions"}}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each rows}}
+            <tr>
+              <td><strong>{{name}}</strong></td>
+              <td class="is-center"><input type="checkbox" data-mbf-active="{{id}}" {{#if active}}checked{{/if}} aria-label="{{activeLabel}}"></td>
+              <td>
+                {{#if active}}
+                <span class="mb-caps">{{localize "MBF.Rustling.StageShort"}} {{stage}}</span>
+                <div class="mb-boxes mbf-mini-boxes" aria-label="{{pointsText}}">{{#each boxes}}<span class="mb-box">{{#if filled}}<i class="fa-solid fa-xmark"></i>{{/if}}</span>{{/each}}</div>
+                {{else}}<span class="mb-hint">–</span>{{/if}}
+              </td>
+              <td class="is-center">{{#if active}}<span class="mb-chip {{overdriveCls}}">{{overdriveLabel}}</span>{{else}}<span class="mb-hint">–</span>{{/if}}</td>
+              <td class="is-center">
+                {{#if restPossible}}
+                {{#if restDue}}
+                <span class="mb-chip is-warn">{{localize "MBF.Rustling.Due"}}<button type="button" data-action="mbfFearDieDue" data-actor="{{id}}" data-due="false" data-tooltip="{{restOffLabel}}" aria-label="{{restOffLabel}}"><i class="fa-solid fa-xmark"></i></button></span>
+                {{else}}
+                <button type="button" class="mb-btn is-ghost is-small is-icon" data-action="mbfFearDieDue" data-actor="{{id}}" data-due="true" data-tooltip="{{restLabel}}" aria-label="{{restLabel}}"><i class="fa-solid fa-dice-d12"></i></button>
+                {{/if}}
+                {{else}}<span class="mb-hint">–</span>{{/if}}
+              </td>
+              <td class="is-center">{{#if active}}<input type="checkbox" data-mbf-shadow="{{id}}" {{#if shadow}}checked{{/if}} aria-label="{{shadowLabel}}">{{else}}<span class="mb-hint">–</span>{{/if}}</td>
+              <td>{{#if active}}<span class="mb-hint">{{last}}</span>{{else}}<span class="mb-hint">–</span>{{/if}}</td>
+              <td class="is-center">
+                {{#if active}}
+                <span class="mbf-row-actions">
+                  <button type="button" class="mb-btn is-small" data-action="mbfOpen" data-actor="{{id}}"><i class="fa-solid fa-wave-square"></i> {{localize "MBF.Rustling.Open"}}</button>
+                  <button type="button" class="mb-icon-btn" data-action="mbfMaintain" data-actor="{{id}}" data-tooltip="{{localize 'MBF.Rustling.MaintenanceBtn'}}" aria-label="{{localize 'MBF.Rustling.MaintenanceBtn'}}"{{#unless canMaintain}} disabled{{/unless}}><i class="fa-solid fa-syringe"></i></button>
+                </span>
+                {{/if}}
+              </td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+        {{else}}
+        <p class="mb-hint">{{localize "MBF.Overview.NoCharacters"}}</p>
+        {{/if}}
+      </section>
+    </main>
+  </div>
+</div>

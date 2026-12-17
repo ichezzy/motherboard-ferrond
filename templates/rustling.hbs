@@ -1,0 +1,132 @@
+<div class="mb-app">
+  <header class="mb-head">
+    <div>
+      <h2 class="mb-title">{{localize "MBF.Rustling.Head"}}</h2>
+      <div class="mb-sub">{{actorName}} · {{localize "MBF.Rustling.Transformation"}}</div>
+    </div>
+    <div class="mb-head-side">
+      {{#if isGM}}
+      <span class="mb-chip {{#if shadow}}is-ready{{/if}}">
+        <i class="fa-solid fa-tower-broadcast"></i>
+        {{#if shadow}}{{localize "MBF.Rustling.ShadowOn"}}{{else}}{{localize "MBF.Rustling.ShadowOff"}}{{/if}}
+        <button type="button" data-action="mbfShadow" data-on="{{#if shadow}}false{{else}}true{{/if}}" data-tooltip="{{localize 'MBF.Rustling.ShadowHelp'}}" aria-label="{{localize 'MBF.Rustling.ShadowHelp'}}"><i class="fa-solid {{#if shadow}}fa-ban{{else}}fa-plus{{/if}}"></i></button>
+      </span>
+      {{/if}}
+      <span class="mb-chip is-kind">{{stageLabel}} · {{pointsText}}</span>
+      <span class="mb-brand">MOTHERBOARD</span>
+    </div>
+  </header>
+
+  <div class="mb-body">
+    <main class="mb-main">
+      <section>
+        <div class="mb-section-head"><span class="mb-pill">{{localize "MBF.Rustling.BlueStatic"}}</span><span class="mb-help" data-tooltip="{{localize 'MBF.Rustling.HelpBlueStatic'}}" aria-label="{{localize 'MBF.Rustling.HelpBlueStatic'}}">?</span></div>
+        <div class="mbf-rs-stages">
+          {{#each stages}}
+          <div class="mbf-rs-stage is-stage-{{n}} {{#if current}}is-current{{/if}} {{#if reached}}is-reached{{/if}}">
+            <div class="mbf-rs-stage-top">
+              <span class="mbf-rs-stage-label">{{label}}</span>
+              {{#if canSet}}
+              <button type="button" class="mbf-rs-dot" data-action="mbfStage" data-stage="{{n}}" data-tooltip="{{localize 'MBF.Rustling.SetStage'}}" aria-label="{{localize 'MBF.Rustling.SetStage'}}">{{#if reached}}<i class="fa-solid fa-circle"></i>{{/if}}</button>
+              {{else}}
+              <span class="mbf-rs-dot">{{#if reached}}<i class="fa-solid fa-circle"></i>{{/if}}</span>
+              {{/if}}
+            </div>
+            <div class="mbf-rs-stage-big">{{big}}</div>
+            <div class="mbf-rs-stage-small">{{small}}</div>
+          </div>
+          {{/each}}
+        </div>
+
+        <div class="mbf-rs-points">
+          <div class="mbf-rs-points-label">{{localize "MBF.Rustling.Corruption"}}<small>{{localize "MBF.Rustling.Points"}}</small></div>
+          <div class="mbf-rs-boxes">
+            {{#each boxes}}
+            <button type="button" class="mbf-rs-box {{#if filled}}is-filled{{/if}} {{#if next}}is-next{{/if}}" data-action="mbfBox" data-n="{{n}}"{{#if canClick}} data-tooltip="{{tooltip}}" aria-label="{{tooltip}}"{{else}} disabled aria-label="{{n}}"{{/if}}>{{#if filled}}<i class="fa-solid fa-xmark"></i>{{/if}}</button>
+            {{/each}}
+          </div>
+          <span class="mbf-rs-advance-note">{{localize "MBF.Rustling.FiveAdvance"}}</span>
+        </div>
+
+        {{#if canAdvance}}
+        <div class="mbf-rs-advance">
+          <p class="mb-hint">{{localize "MBF.Rustling.AdvanceHint"}}</p>
+          <button type="button" class="mb-btn" data-action="mbfAdvance"><i class="fa-solid fa-angles-up"></i> {{advanceLabel}}</button>
+        </div>
+        {{/if}}
+
+        {{#if isLast}}
+        <div class="mbf-rs-blaze">
+          <span class="mb-hazard">{{localize "MBF.Rustling.BlazeTitle"}}</span>
+          <p>{{{blaze}}}</p>
+        </div>
+        {{/if}}
+      </section>
+
+      <section>
+        <div class="mb-section-head">
+          <span class="mb-pill">{{localize "MBF.Rustling.Overdrive"}}</span>
+          <span class="mb-help" data-tooltip="{{localize 'MBF.Rustling.HelpOverdrive'}}" aria-label="{{localize 'MBF.Rustling.HelpOverdrive'}}">?</span>
+          <span class="mbf-rs-used">
+            {{localize "MBF.Rustling.UsedThisScene"}}
+            {{#if canEdit}}
+            <button type="button" class="mbf-rs-box is-small {{#if overdriveUsed}}is-filled{{/if}}" data-action="mbfUsed" data-used="{{#if overdriveUsed}}false{{else}}true{{/if}}" aria-label="{{localize 'MBF.Rustling.UsedThisScene'}}">{{#if overdriveUsed}}<i class="fa-solid fa-xmark"></i>{{/if}}</button>
+            {{else}}
+            <span class="mbf-rs-box is-small {{#if overdriveUsed}}is-filled{{/if}}">{{#if overdriveUsed}}<i class="fa-solid fa-xmark"></i>{{/if}}</span>
+            {{/if}}
+          </span>
+        </div>
+        {{#if armed}}
+        <div class="mbf-rs-overdrive is-armed">
+          <span class="mb-chip is-warn"><i class="fa-solid fa-bolt"></i> {{localize "MBF.Rustling.Armed"}}</span>
+          <span class="mb-hint">{{localize "MBF.Rustling.ArmedHint"}}</span>
+          {{#if canEdit}}<button type="button" class="mb-btn is-small is-ghost" data-action="mbfCancel">{{localize "MBF.Rustling.CancelOverdrive"}}</button>{{/if}}
+        </div>
+        {{else if canOverdrive}}
+        <div class="mbf-rs-overdrive">
+          <button type="button" class="mb-btn" data-action="mbfOverdrive"><i class="fa-solid fa-bolt"></i> {{localize "MBF.Rustling.OverdriveBtn"}}</button>
+          <span class="mb-hint">{{localize "MBF.Rustling.OverdriveHint"}}</span>
+        </div>
+        {{/if}}
+        <div class="mbf-rs-cards is-three">
+          {{#each boosts}}
+          <div class="mbf-rs-card">
+            <div class="mbf-rs-card-title">{{name}}</div>
+            <p>{{text}}</p>
+          </div>
+          {{/each}}
+        </div>
+      </section>
+
+      <section>
+        <div class="mb-section-head"><span class="mb-pill">{{localize "MBF.Rustling.Corruption"}}</span></div>
+        <div class="mbf-rs-cards is-two">
+          {{#each rules}}
+          <div class="mbf-rs-card">
+            <p><strong>{{name}}:</strong> {{{text}}}</p>
+            {{#if isLongRest}}{{#if @root.restDue}}
+            <div class="mbf-rs-rest">
+              <span class="mb-chip is-warn"><i class="fa-solid fa-dice-d12"></i> {{localize "MBF.Rustling.RestDue"}}</span>
+              {{#if @root.canEdit}}<button type="button" class="mb-btn is-small" data-action="mbfFearDie"><i class="fa-solid fa-dice-d12"></i> {{localize "MBF.Rustling.RollFearDie"}}</button>{{/if}}
+            </div>
+            {{/if}}{{/if}}
+            {{#if isMaintenance}}
+            <div class="mbf-rs-stamps">
+              {{#each @root.stamps}}
+              <div class="mbf-rs-stamp {{#if empty}}is-empty{{/if}}">
+                <span class="mbf-rs-stamp-label">{{localize "MBF.Rustling.Stamp"}}</span>
+                {{#unless empty}}<span class="mbf-rs-stamp-text">{{by}}</span><span class="mbf-rs-stamp-text is-date">{{date}}</span>{{/unless}}
+              </div>
+              {{/each}}
+            </div>
+            {{#if @root.isGM}}
+            <button type="button" class="mb-btn is-small is-ghost" data-action="mbfMaintain"{{#unless @root.canMaintain}} disabled{{/unless}}><i class="fa-solid fa-syringe"></i> {{localize "MBF.Rustling.MaintenanceBtn"}}</button>
+            {{/if}}
+            {{/if}}
+          </div>
+          {{/each}}
+        </div>
+      </section>
+    </main>
+  </div>
+</div>

@@ -146,6 +146,40 @@ test("the recipe editor renders one root element for a request and a new recipe"
   assert.equal(rootCount(template({ ...editor, idea: "", isConsumable: true })), 1);
 });
 
+test("the Rustling window renders one root element at every stage, for players and the GM", () => {
+  const template = H.compile(fs.readFileSync(path.join(TEMPLATES, "rustling.hbs"), "utf8"));
+  const boxes = [1, 2, 3, 4, 5].map(n => ({ n, filled: n <= 2, next: n === 3, last: n === 2, canClick: n === 3, tooltip: "Mark" }));
+  const sheet = {
+    actorName: "Mara", isGM: false, canEdit: true, shadow: false, stageLabel: "Stage 1", pointsText: "2/5",
+    stages: [1, 2, 3].map(n => ({ n, label: `Stage ${n}`, big: "1 Boost", small: "Rest 1–3", current: n === 1, reached: n === 1, canSet: false })),
+    boxes, canAdvance: false, advanceLabel: "Advance to Stage 2", isLast: false, blaze: "<strong>Stage 3</strong>",
+    overdriveUsed: false,
+    boosts: ["power", "reach", "speed"].map(key => ({ key, name: key, text: "x" })),
+    rules: ["blueStatic", "violent", "longRest", "maintenance"].map(key => ({ key, name: key, text: "<strong>x</strong>", isMaintenance: key === "maintenance", isLongRest: key === "longRest" })),
+    stamps: [{ by: "Cell", date: "15.12.2026", empty: false }, { empty: true }, { empty: true }],
+    canMaintain: true
+  };
+  assert.equal(rootCount(template(sheet)), 1);
+  assert.equal(rootCount(template({ ...sheet, isGM: true, shadow: true, canAdvance: true, overdriveUsed: true })), 1);
+  assert.equal(rootCount(template({ ...sheet, isLast: true, canEdit: false, stages: sheet.stages.map(st => ({ ...st, canSet: true })) })), 1);
+  assert.equal(rootCount(template({ ...sheet, canOverdrive: true })), 1);
+  assert.equal(rootCount(template({ ...sheet, armed: true, overdriveUsed: true })), 1);
+  assert.equal(rootCount(template({ ...sheet, restDue: true })), 1);
+  assert.equal(rootCount(template({ ...sheet, restDue: true, canEdit: false })), 1);
+});
+
+test("the Rustling overview renders one root element with and without characters", () => {
+  const template = H.compile(fs.readFileSync(path.join(TEMPLATES, "rustling-overview.hbs"), "utf8"));
+  const rows = [
+    { id: "a", name: "Mara", active: true, shadow: true, stage: 2, boxes: [{ filled: true }, { filled: false }], pointsText: "1/5", last: "Cell · 15.12.2026", canMaintain: true, overdriveLabel: "Ready", overdriveCls: "is-ready" },
+    { id: "c", name: "Ilse", active: true, stage: 1, boxes: [], restPossible: true, restDue: true, restLabel: "Make due", restOffLabel: "Take back" },
+    { id: "d", name: "Oren", active: true, stage: 1, boxes: [], restPossible: true, restDue: false, restLabel: "Make due", restOffLabel: "Take back" },
+    { id: "b", name: "Vanya", active: false }
+  ];
+  assert.equal(rootCount(template({ sub: "1 Rustling", rows, hasRows: true, hasRustlings: true })), 1);
+  assert.equal(rootCount(template({ sub: "0", rows: [], hasRows: false })), 1);
+});
+
 test("the shop window renders one root element on every tab", () => {
   const template = H.compile(fs.readFileSync(path.join(TEMPLATES, "shop-window.hbs"), "utf8"));
   const shop = {

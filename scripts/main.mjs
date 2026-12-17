@@ -26,6 +26,12 @@ import { openWorkbench, registerWorkbenchRefresh } from "./workbench.mjs";
 import { openCraftingOverview, registerCraftingOverviewRefresh } from "./crafting-overview.mjs";
 import { registerCustomCrafting, renderDesignCard, requestDesign } from "./custom-crafting.mjs";
 import { openRecipeEditor, registerRecipeEditorRefresh } from "./recipe-editor.mjs";
+import {
+  registerRustling, registerCywareWatch, registerSceneReset, renderCywareCard, renderViolentCard,
+  setRustling, markCorruption, advanceStage, maintenance, useOverdrive, startNewScene, rollFearDie, setFearDieDue
+} from "./rustling.mjs";
+import { openRustling, registerRustlingRefresh } from "./rustling-window.mjs";
+import { openRustlingOverview, registerRustlingOverviewRefresh } from "./rustling-overview.mjs";
 
 Hooks.once("init", () => {
   registerCurrencySetting();
@@ -45,6 +51,10 @@ Hooks.once("init", () => {
   registerArmorParts();
   // Custom crafting: recipes worked out at the table (world setting), their features and the request query.
   registerCustomCrafting();
+  // Rustling Transformation: the netshadow (GM rule) as a world setting; the rest lives on the characters.
+  registerRustling();
+  // Overdrive: Daggerheart's duality rolls are watched for the Cyware Roll; the GM gets Violent Override.
+  registerCywareWatch();
   registerStudyMoveSetting();
 
   // For macros: game.modules.get("motherboard-ferrond").api.openScrapReward() etc.
@@ -53,7 +63,9 @@ Hooks.once("init", () => {
     makeIkonis, unmakeIkonis, installAugment, removeAugment, addAugmentItem,
     openWorkbench, startProject, rollProject, buildConsumables, setRollReady, addProduct,
     commission, disassemble, studyPiece, installArmorPart, removeArmorPart, openCraftingOverview,
-    openRecipeEditor, requestDesign, designRecipe
+    openRecipeEditor, requestDesign, designRecipe,
+    openRustling, openRustlingOverview, setRustling, markCorruption, advanceStage, maintenance,
+    useOverdrive, startNewScene, rollFearDie, setFearDieDue
   };
 });
 
@@ -72,6 +84,10 @@ Hooks.once("ready", async () => {
   registerWorkbenchRefresh();
   registerCraftingOverviewRefresh();
   registerRecipeEditorRefresh();
+  registerRustlingRefresh();
+  registerRustlingOverviewRefresh();
+  // The end of a combat is a new scene for the Rustlings in it (Overdrive is ready again).
+  registerSceneReset();
   // The long rest of "Daggerheart: Quick Actions" (its own downtime window).
   registerQuickActionsWatch();
   // The downtime move "Study a Blueprint" in both rest windows (setting).
@@ -85,7 +101,7 @@ Hooks.once("ready", async () => {
   console.log(`${MODULE_ID} | Ready.`);
 });
 
-// The "Ferrond" group on the left (gear): Scrap Reward, Scrap Shack and the crafting overview.
+// The "Ferrond" group on the left (gear): Scrap Reward, Scrap Shack, the crafting and the Rustling overview.
 Hooks.on("getSceneControlButtons", addFerrondControls);
 
 Hooks.on("renderChatMessageHTML", (message, html) => {
@@ -93,6 +109,8 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
   renderShopCard(message, html, openShopWindow);
   renderBreakCard(message, html);
   renderDesignCard(message, html, openRecipeEditor);
+  renderCywareCard(message, html);
+  renderViolentCard(message, html);
 });
 
 // Sheets that draw their own inventory (Daggerheart Sleek UI): scrap and augments into own sections.

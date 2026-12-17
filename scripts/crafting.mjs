@@ -5,7 +5,7 @@
  * A roll becomes ready when the character takes "Work on a Project" in Daggerheart's rest
  * window (or when the GM allows one). Everything runs on the owner's client; the chat shows it all.
  */
-import { MODULE_ID, scrapItem } from "./data.mjs";
+import { MODULE_ID, scrapItem, LONG_REST_HOOK } from "./data.mjs";
 import { esc } from "./gm.mjs";
 import { STAGES } from "./recipes.mjs";
 import { addScrap } from "./scrap.mjs";
@@ -365,7 +365,10 @@ export function registerDowntimeWatch() {
     const project = Number(moves[WORK_ON_A_PROJECT]?.selected) > 0;
     const study = Number(moves[DH_STUDY_MOVE]?.selected) > 0;
     const actor = this.actor;
+    const longRest = this.shortRest === false;
     const result = await original.apply(this, args);
+    // Other parts of Ferrond (the Rustling's Fear Die) follow every long rest.
+    if (longRest && actor?.type === "character" && actor.isOwner) Hooks.callAll(LONG_REST_HOOK, [actor]);
     if ((project || study) && actor?.isOwner && actor.type === "character") {
       try {
         const update = {};
@@ -393,6 +396,8 @@ const QA = "daggerheart-quickactions";
  * card in the chat, then sends the signal "downtimeUIClosed", and only after that clears its state and
  * the players' choices. Ferrond listens to both (on the client of the GM who applies the rest) and
  * counts each rest once, so the choices are always read while they still exist.
+ * Its simple rest window (sidebar "Rest": Short Rest / Long Rest) only rolls Fear and posts the same
+ * card, with no list of who rested: then the whole party took the long rest (no crafting moves).
  */
 export function registerQuickActionsWatch() {
   if (!game.modules.get(QA)?.active) return;
@@ -419,6 +424,12 @@ export function registerQuickActionsWatch() {
       .filter(a => a?.type === "character");
     const projects = actorsFor(QA_MOVES.project);
     const studies = actorsFor(QA_MOVES.study);
+    // Everyone in the rest: other parts of Ferrond (the Rustling's Fear Die) follow every long rest.
+    const resting = Object.entries(state.actors)
+      .filter(([, gm]) => gm?.included)
+      .map(([id]) => game.actors.get(id))
+      .filter(a => a?.type === "character");
+    if (resting.length) Hooks.callAll(LONG_REST_HOOK, resting);
     log(`${source}: long rest – Work on a Project:`, projects.map(a => a.name), "Study a Blueprint:", studies.map(a => a.name),
       { state, choices: Object.keys(state.actors).map(id => [id, choicesOf(id)]) });
     if (!projects.length && !studies.length) return;
@@ -444,8 +455,27 @@ export function registerQuickActionsWatch() {
     const content = message.content ?? "";
     const longTitle = game.i18n.localize("DAGGERHEART.APPLICATIONS.Downtime.longRest.title");
     const fearLine = game.i18n.localize("DH_QUICKACTIONS.REST.gmEarnsFear");
-    if (content.includes(longTitle) && content.includes(fearLine)) grant("rest card");
+    if (!content.includes(longTitle) || !content.includes(fearLine)) return;
+    if (hasDowntimeState()) grant("rest card");
+    else partyLongRest();
   });
+
+  /** The downtime window is in use (it lists the actors) – otherwise the card came from the simple rest window. */
+  function hasDowntimeState() {
+    try {
+      const actors = game.settings.get(QA, "downtimeUIState")?.actors;
+      return Boolean(actors && Object.keys(actors).length);
+    } catch {
+      return false;
+    }
+  }
+
+  /** The simple rest window: the whole party rests. Only follow-ups of a long rest, no crafting moves. */
+  function partyLongRest() {
+    const party = game.actors.filter(a => a.type === "character" && a.hasPlayerOwner);
+    log("simple rest window: long rest for the party", party.map(a => a.name));
+    if (party.length) Hooks.callAll(LONG_REST_HOOK, party);
+  }
 
   // 2. The close signal (still before the state is cleared). userId is the last hook argument.
   const onSetting = (setting, ...rest) => {

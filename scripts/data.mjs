@@ -11,6 +11,9 @@ export const SCRAP_CATEGORY = "ferrond-scrap";
 export const ITEM_PACK = "items";
 export const TABLE_PACK = "tables";
 
+/** Called with a list of characters after they took a long rest (Daggerheart's rest window or Quick Actions). */
+export const LONG_REST_HOOK = `${MODULE_ID}.longRest`;
+
 /** Query names (Foundry User#query, answered by the active GM). */
 export const QUERY = {
   claim: `${MODULE_ID}.claimScrap`,
@@ -19,7 +22,8 @@ export const QUERY = {
   shopSell: `${MODULE_ID}.shopSell`,
   shopCommission: `${MODULE_ID}.shopCommission`,
   breakPart: `${MODULE_ID}.breakPart`,
-  designRequest: `${MODULE_ID}.designRequest`
+  designRequest: `${MODULE_ID}.designRequest`,
+  violentOverride: `${MODULE_ID}.violentOverride`
 };
 
 /* -------------------------------------------- */

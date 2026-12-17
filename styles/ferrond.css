@@ -279,3 +279,11 @@ button.icon.mbf-currency {
   flex: 1 1 auto;
   width: auto;
 }
+.mbf-rustling-chat i {
+  color: #4A8EDF;
+  margin-right: 0.25em;
+}
+.mbf-cyware .mbf-cyware-boosts p { margin: 0.3rem 0 0; }
+.mbf-cyware .mbf-cyware-pick { display: flex; gap: 0.3rem; margin-top: 0.4rem; }
+.mbf-cyware .mbf-cyware-pick button,
+.mbf-violent .mbf-violent-fear button { flex: 1; margin-top: 0.4rem; }

@@ -15,6 +15,8 @@ import { DEVICE_CATEGORY, ARMOR_PART_CATEGORY, recipe } from "./crafting-rules.m
 import { blueprintKeyOf, craftedKeyOf } from "./crafted-items.mjs";
 import { craftingState } from "./crafting.mjs";
 import { openWorkbench } from "./workbench.mjs";
+import { isRustling, rustlingState, fearDieDue } from "./rustling.mjs";
+import { openRustling } from "./rustling-window.mjs";
 
 const TAG_CLASS = { shard: "tag-orange", metal: "tag-blue", component: "tag-green" };
 
@@ -120,6 +122,7 @@ export function registerContextMenuHooks(handler) {
 
 /**
  * The "Crafting" bar at the top of the inventory: opens the workbench and shows the state.
+ * For a Rustling (the GM switched it on) it also opens the Rustling window and shows stage and points.
  * Sleek UI: first thing in ".inventory-tab". Daggerheart: after the search bar of the inventory tab.
  */
 function addWorkbenchBar(app, root) {
@@ -152,6 +155,30 @@ function addWorkbenchBar(app, root) {
   bar.append(button, chip(game.i18n.format(count === 1 ? "MBF.Crafting.OneProject" : "MBF.Crafting.Projects", { count }), false));
   if (state.rollReady) bar.append(chip(game.i18n.localize("MBF.UI.ProjectReady"), true));
   if (state.studyReady) bar.append(chip(game.i18n.localize("MBF.UI.StudyReady"), true));
+  if (isRustling(actor)) {
+    const rs = rustlingState(actor);
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "mb-btn is-small mbf-rs-bar-btn";
+    open.innerHTML = `<i class="fa-solid fa-wave-square"></i> ${game.i18n.localize("MBF.Rustling.Bar")}`;
+    open.addEventListener("click", event => {
+      event.preventDefault();
+      event.stopPropagation();
+      openRustling(actor);
+    });
+    const stage = game.i18n.format("MBF.Rustling.Stage", { n: rs.stage });
+    bar.append(open, chip(`${stage} · ${game.i18n.format("MBF.Rustling.PointsOf", { points: rs.points })}`, false));
+    if (rs.cywareArmed) {
+      const armed = chip(game.i18n.localize("MBF.Rustling.Armed"), false);
+      armed.classList.add("is-warn");
+      bar.append(armed);
+    }
+    if (fearDieDue(actor)) {
+      const due = chip(game.i18n.localize("MBF.Rustling.RestDue"), false);
+      due.classList.add("is-warn");
+      bar.append(due);
+    }
+  }
 
   if (sleek) sleek.prepend(bar);
   else {

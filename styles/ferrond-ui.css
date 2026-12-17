@@ -188,3 +188,165 @@
 .mbf-ui.mbf-recipe-editor .mb-gm-body { flex: 1; min-height: 0; }
 .mbf-ui.mbf-recipe-editor .mb-gm-main { flex: 1; min-height: 0; overflow-y: auto; }
 .mbf-ui.mbf-recipe-editor .form-footer { flex: none; }
+
+/* ---------- Rustling (after the printed Rustling sheet: accent Blaurausch blue, rust only on the stamps) ---------- */
+.mbf-ui.mbf-rustling,
+.mbf-ui .mb-btn.mbf-rs-bar-btn {
+  --mb-accent: #4A8EDF;
+  --mb-accent-dark: #2D63AE;
+  --mb-accent-soft: #BBD5F5;
+  --mbf-static: rgba(74, 142, 223, 0.6);
+}
+.mbf-ui .mbf-rs-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--mb-space-12); }
+.mbf-ui .mbf-rs-stage {
+  position: relative;
+  overflow: hidden;
+  padding: var(--mb-space-14) var(--mb-space-16) var(--mb-space-16);
+  border: 1px solid var(--mb-line);
+  border-radius: var(--mb-radius);
+  background: var(--mb-card);
+}
+/* Static lines, denser from stage to stage – like a picture about to fail */
+.mbf-ui .mbf-rs-stage::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 12px;
+  width: 40%;
+  height: 16px;
+  background: repeating-linear-gradient(to bottom, var(--mbf-static) 0 1px, transparent 1px 6px);
+  pointer-events: none;
+}
+.mbf-ui .mbf-rs-stage.is-stage-2::after { width: 52%; height: 24px; background: repeating-linear-gradient(to bottom, var(--mbf-static) 0 1px, transparent 1px 4px); }
+.mbf-ui .mbf-rs-stage.is-stage-3::after { width: 64%; height: 34px; background: repeating-linear-gradient(to bottom, var(--mbf-static) 0 1px, transparent 1px 3px); }
+.mbf-ui .mbf-rs-stage.is-current { border-color: var(--mb-accent); box-shadow: inset 0 0 0 1px var(--mb-accent); }
+.mbf-ui .mbf-rs-stage-top { display: flex; align-items: center; justify-content: space-between; gap: var(--mb-space-8); }
+.mbf-ui .mbf-rs-stage-label { font: 700 12px var(--mb-font-head); letter-spacing: 1.6px; text-transform: uppercase; color: var(--mb-accent); }
+.mbf-ui .mbf-rs-dot {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1.5px solid var(--mb-line-3);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mb-accent);
+  font-size: 10px;
+}
+.mbf-ui button.mbf-rs-dot { cursor: pointer; }
+.mbf-ui button.mbf-rs-dot:hover { border-color: var(--mb-accent); background: var(--mb-card-2); }
+.mbf-ui .mbf-rs-stage.is-reached .mbf-rs-dot { border-color: var(--mb-accent); }
+.mbf-ui .mbf-rs-stage-big { margin-top: var(--mb-space-8); font: 800 26px/1 var(--mb-font-title); letter-spacing: 1px; text-transform: uppercase; color: var(--mb-text-2); }
+.mbf-ui .mbf-rs-stage.is-reached .mbf-rs-stage-big { color: var(--mb-white); }
+.mbf-ui .mbf-rs-stage-small { margin-top: var(--mb-space-6); font: 400 12px var(--mb-font-mono); color: var(--mb-muted); }
+
+.mbf-ui .mbf-rs-points { display: flex; align-items: center; gap: var(--mb-space-14); margin-top: var(--mb-space-16); }
+.mbf-ui .mbf-rs-points-label { display: flex; flex-direction: column; font: 800 15px/1.1 var(--mb-font-head); letter-spacing: 1.4px; text-transform: uppercase; color: var(--mb-white); }
+.mbf-ui .mbf-rs-points-label small { font: 600 10px var(--mb-font-body); letter-spacing: 1.6px; color: var(--mb-muted); }
+.mbf-ui .mbf-rs-boxes { display: flex; gap: var(--mb-space-6); }
+.mbf-ui .mbf-rs-box:not(#mb):not(#mb) {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border: 2px solid var(--mb-line-3);
+  border-radius: var(--mb-radius-sm);
+  background: transparent;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mb-accent-soft);
+  font-size: 16px;
+  line-height: normal;
+}
+.mbf-ui .mbf-rs-box:not(#mb):not(#mb) i { font-size: inherit; margin: 0; }
+.mbf-ui .mbf-rs-box.is-small:not(#mb):not(#mb) { width: 22px; height: 22px; font-size: 13px; }
+.mbf-ui .mbf-rs-box.is-filled:not(#mb):not(#mb) { border-color: var(--mb-accent); background: color-mix(in srgb, var(--mb-accent) 22%, transparent); }
+.mbf-ui button.mbf-rs-box:not(:disabled) { cursor: pointer; }
+.mbf-ui button.mbf-rs-box.is-next:not(#mb):not(#mb):not(:disabled) { border-style: dashed; border-color: var(--mb-accent); }
+.mbf-ui button.mbf-rs-box:not(#mb):not(#mb):not(:disabled):hover { background: var(--mb-card-2); border-color: var(--mb-accent); }
+.mbf-ui button.mbf-rs-box:disabled { opacity: 1; cursor: default; }
+.mbf-ui .mbf-rs-advance-note { margin-left: auto; font: 400 12px var(--mb-font-mono); letter-spacing: 1px; text-transform: uppercase; color: var(--mb-muted); }
+.mbf-ui .mbf-rs-advance {
+  display: flex;
+  align-items: center;
+  gap: var(--mb-space-14);
+  margin-top: var(--mb-space-12);
+  padding: var(--mb-space-10) var(--mb-space-14);
+  border: 1px dashed var(--mb-accent);
+  border-radius: var(--mb-radius);
+}
+.mbf-ui .mbf-rs-advance .mb-hint { flex: 1; }
+.mbf-ui .mbf-rs-advance .mb-btn { flex: none; }
+.mbf-ui .mbf-rs-blaze {
+  margin-top: var(--mb-space-12);
+  padding: var(--mb-space-12) var(--mb-space-14);
+  border: 1px solid var(--mb-amber-dark);
+  border-radius: var(--mb-radius);
+  background: var(--mb-card);
+}
+.mbf-ui .mbf-rs-blaze p { margin: var(--mb-space-8) 0 0; font: 400 14px/1.5 var(--mb-font-body); color: var(--mb-text-2); }
+.mbf-ui .mbf-rs-blaze strong { color: var(--mb-white); }
+
+.mbf-ui .mbf-rs-used { order: 3; display: inline-flex; align-items: center; gap: var(--mb-space-8); font: 700 12px var(--mb-font-head); letter-spacing: 1.5px; text-transform: uppercase; color: var(--mb-text-2); }
+.mbf-ui .mbf-rs-cards { display: grid; gap: var(--mb-space-12); }
+.mbf-ui .mbf-rs-cards.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mbf-ui .mbf-rs-cards.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mbf-ui .mbf-rs-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-space-10);
+  padding: var(--mb-space-12) var(--mb-space-14);
+  border: 1px solid var(--mb-line);
+  border-radius: var(--mb-radius);
+  background: var(--mb-card);
+}
+.mbf-ui .mbf-rs-card p { margin: 0; font: 400 14px/1.5 var(--mb-font-body); color: var(--mb-text-2); }
+.mbf-ui .mbf-rs-card strong { color: var(--mb-white); }
+.mbf-ui .mbf-rs-card-title { font: 800 16px var(--mb-font-head); letter-spacing: 1.6px; text-transform: uppercase; color: var(--mb-accent); }
+.mbf-ui .mbf-rs-card .mb-btn { align-self: flex-start; }
+.mbf-ui .mbf-rs-stamps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--mb-space-8); }
+.mbf-ui .mbf-rs-stamp {
+  min-width: 0;
+  min-height: 50px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-space-4);
+  padding: var(--mb-space-6) var(--mb-space-8);
+  border: 1.5px solid var(--mb-rust);
+  border-radius: var(--mb-radius-sm);
+}
+.mbf-ui .mbf-rs-stamp.is-empty::after { content: ""; margin-top: auto; border-bottom: 1px solid var(--mb-rust-dark); }
+.mbf-ui .mbf-rs-stamp-label { font: 700 9px var(--mb-font-body); letter-spacing: 0.4px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--mb-rust); }
+.mbf-ui .mbf-rs-stamp-text { font: 400 12px var(--mb-font-mono); color: var(--mb-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mbf-ui .mbf-rs-stamp-text.is-date { color: var(--mb-muted); }
+.mbf-ui.mbf-rustling-overview .mb-table input[type="checkbox"] { width: 18px; height: 18px; margin: 0; }
+.mbf-ui.mbf-rustling-overview .mbf-mini-boxes { margin-top: var(--mb-space-4); }
+.mbf-ui.mbf-workbench-bar .mbf-rs-bar-btn { margin-left: auto; }
+.mbf-ui .mbf-rs-overdrive {
+  display: flex;
+  align-items: center;
+  gap: var(--mb-space-12);
+  margin-bottom: var(--mb-space-12);
+}
+.mbf-ui .mbf-rs-overdrive .mb-btn { flex: none; }
+.mbf-ui .mbf-rs-overdrive .mb-hint { flex: 1; }
+.mbf-ui .mbf-rs-overdrive.is-armed { padding: var(--mb-space-8) var(--mb-space-12); border: 1px dashed var(--mb-accent); border-radius: var(--mb-radius); }
+/* After a long rest: the Fear Die waits in the Long Rest rule card */
+.mbf-ui .mbf-rs-rest {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--mb-space-8);
+  margin-top: var(--mb-space-10);
+}
+.mbf-ui .mbf-rs-rest .mb-btn { flex: none; }
+.mbf-ui .mb-section-head .mbf-rs-scene { order: 3; flex: none; }
