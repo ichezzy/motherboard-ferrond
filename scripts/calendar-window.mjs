@@ -16,6 +16,7 @@ import {
 } from "./calendar-rules.mjs";
 import { durationText, monthLabel, namedLabel } from "./calendar-display.mjs";
 import { run } from "./rustling-window.mjs";
+import { openAnnouncement } from "./lumenwerk.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = key => game.i18n.localize(key);
@@ -37,7 +38,8 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       mbfYearLength: CalendarWindow.#onYearLength,
       mbfAddEvent: CalendarWindow.#onAddEvent,
       mbfEditEvent: CalendarWindow.#onEditEvent,
-      mbfDeleteEvent: CalendarWindow.#onDeleteEvent
+      mbfDeleteEvent: CalendarWindow.#onDeleteEvent,
+      mbfAnnounce: () => openAnnouncement()
     }
   };
 

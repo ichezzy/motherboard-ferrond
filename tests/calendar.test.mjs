@@ -127,3 +127,57 @@ test("calendar events: cleaned, sorted, filtered", async () => {
   assert.ok(compareDates({ day: 8, week: 67, year: 489 }, { day: 1, week: 1, year: 490 }) < 0);
   assert.equal(daysBetween({ day: 3, week: 27, year: 489 }, { day: 1, week: 1, year: 490 }, Y), 67 * 8 - (26 * 8 + 2));
 });
+
+test("year length: the anchors of the scheme and the trend after 488", async () => {
+  const { meanFor, spreadFor, cleanScheme, ROLL_DEFAULTS } = await import("../scripts/calendar-rules.mjs");
+  assert.equal(meanFor(1), 64);
+  assert.equal(meanFor(141), 63.8);
+  assert.equal(meanFor(372), 62.5);
+  assert.equal(meanFor(401), 62);
+  assert.equal(meanFor(488), 59.5);
+  assert.equal(spreadFor(1), 0.6);
+  assert.equal(spreadFor(101), 0.8);
+  assert.equal(spreadFor(429), 3.6);
+  assert.equal(spreadFor(463), 4.3);
+  assert.equal(spreadFor(488), 5);
+  // In between: straight lines.
+  assert.equal(meanFor(71), 63.9);
+  assert.equal(spreadFor(51), 0.7);
+  assert.equal(meanFor(444), 60.76);
+  // After 488: m −0.03, s +0.025 per year.
+  assert.equal(meanFor(489), 59.47);
+  assert.equal(meanFor(490), 59.44);
+  assert.equal(spreadFor(490), 5.05);
+  // The GM's own steps.
+  assert.equal(meanFor(498, { meanStep: -0.1 }), 58.5);
+  assert.equal(spreadFor(498, { spreadStep: 0 }), 5);
+  assert.equal(spreadFor(1000, { spreadStep: -1 }), 0);
+  assert.deepEqual(cleanScheme({}), ROLL_DEFAULTS);
+  assert.deepEqual(cleanScheme({ min: 80, max: 40, meanStep: "x" }), { ...ROLL_DEFAULTS, min: 40, max: 80 });
+  assert.deepEqual(cleanScheme({ min: 0, max: 500 }), { ...ROLL_DEFAULTS, min: 1, max: 128 });
+});
+
+test("year length: the roll is rounded and kept within the limits", async () => {
+  const { rollWeeks } = await import("../scripts/calendar-rules.mjs");
+  const fixed = (...values) => { let n = 0; return () => values[n++ % values.length]; };
+  // u1 = 1 - 0.6, u2 = 0 → z = sqrt(-2 ln 0.4) ≈ 1.354
+  const r = rollWeeks(490, undefined, fixed(0.6, 0));
+  assert.equal(r.mean, 59.44);
+  assert.equal(r.spread, 5.05);
+  assert.ok(Math.abs(r.z - 1.3537) < 0.001);
+  assert.equal(r.weeks, Math.round(59.44 + 5.05 * r.z));
+  // A huge z is clamped.
+  assert.equal(rollWeeks(490, undefined, fixed(0.999999, 0)).weeks, 72);
+  assert.equal(rollWeeks(490, undefined, fixed(0.999999, 0.5)).weeks, 50);
+  assert.equal(rollWeeks(490, { min: 55, max: 60 }, fixed(0.999999, 0)).weeks, 60);
+  // Many rolls: always whole weeks between 50 and 72, centred near the mean.
+  let sum = 0;
+  for (let n = 0; n < 4000; n++) {
+    const w = rollWeeks(490).weeks;
+    assert.ok(Number.isInteger(w) && w >= 50 && w <= 72);
+    sum += w;
+  }
+  assert.ok(Math.abs(sum / 4000 - 59.44) < 0.5);
+  // Early years barely move.
+  assert.equal(rollWeeks(1, undefined, fixed(0.6, 0)).weeks, 65);
+});

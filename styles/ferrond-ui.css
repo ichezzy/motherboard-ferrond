@@ -557,3 +557,37 @@
 .mbf-ui .mbf-cal-list-title i { font-size: 10px; color: var(--mb-muted); }
 .mbf-ui .mbf-cal-list-when { font: 400 12px var(--mb-font-mono); color: var(--mb-muted); }
 .mbf-ui.mbf-calendar-dialog textarea { min-height: 72px; }
+
+/* ---------- Calendar: chat cards (bring their own ground, like a panel) ---------- */
+.mbf-ui.mbf-cal-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-space-6);
+  padding: var(--mb-space-8) var(--mb-space-10);
+  background: var(--mb-head);
+  border: 1px solid var(--mb-line);
+  border-left: 3px solid var(--mb-accent);
+  border-radius: var(--mb-radius);
+  color: var(--mb-text);
+  font: 400 13px/1.45 var(--mb-font-body);
+}
+.mbf-ui.mbf-cal-card p { margin: 0; color: var(--mb-text-2); }
+.mbf-ui .mbf-cal-card-head { display: flex; align-items: baseline; gap: var(--mb-space-6); flex-wrap: wrap; }
+.mbf-ui .mbf-cal-card-head i { color: var(--mb-accent); }
+.mbf-ui .mbf-cal-card-head strong { flex: 1; font: 700 15px/1.2 var(--mb-font-head); letter-spacing: 0.5px; color: var(--mb-white); }
+.mbf-ui .mbf-cal-card-head span { font: 700 13px var(--mb-font-head); color: var(--mb-muted); }
+.mbf-ui.mbf-cal-card.is-debyte { border-left-color: var(--mb-amber); }
+.mbf-ui.mbf-cal-card.is-debyte .mbf-cal-card-head i { color: var(--mb-amber); }
+.mbf-ui.mbf-cal-card.is-mendurance { border-left-color: var(--mb-teal-light); }
+.mbf-ui.mbf-cal-card.is-mendurance .mbf-cal-card-head i { color: var(--mb-teal-light); }
+.mbf-ui.mbf-cal-card.is-whiteout { border-left-color: var(--mb-white); background: color-mix(in srgb, var(--mb-white) 10%, var(--mb-head)); }
+.mbf-ui.mbf-cal-card.is-whiteout .mbf-cal-card-head i { color: var(--mb-white); }
+.mbf-ui.mbf-cal-card.is-announce .mbf-cal-card-head i,
+.mbf-ui.mbf-cal-card.is-roll .mbf-cal-card-head i { color: var(--mb-teal-light); }
+
+/* ---------- Lumenwerk's announcement ---------- */
+.mbf-ui.mbf-lumenwerk .mbf-lumenwerk-body { display: flex; flex-direction: column; gap: var(--mb-space-14); }
+.mbf-ui.mbf-lumenwerk .form-fields { display: flex; align-items: center; gap: var(--mb-space-8); }
+.mbf-ui.mbf-lumenwerk input[name="weeks"] { max-width: 90px; }
+.mbf-ui .mbf-lw-preview { margin: 0; font: 700 15px var(--mb-font-head); letter-spacing: 0.4px; color: var(--mb-accent-soft); }
+.mbf-ui .mbf-lw-actions { display: flex; justify-content: flex-end; }

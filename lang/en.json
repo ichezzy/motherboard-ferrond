@@ -12,6 +12,31 @@
       "StudyMove": {
         "Name": "Downtime move \"Study a Blueprint\"",
         "Hint": "Adds the long-rest move \"Study a Blueprint\" to Daggerheart's rest window and to the custom moves of Daggerheart: Quick Actions. Taking it makes one Knowledge roll ready at the workbench."
+      },
+      "ShopMendurance": {
+        "Name": "Scrap Shack on Mendurance Day",
+        "Hint": "When Lumenwerk takes the grid down and the Scrap Shack is open.",
+        "ask": "Ask me",
+        "close": "Close it",
+        "nothing": "Leave it open"
+      },
+      "Scheme": {
+        "meanStep": {
+          "Name": "Year length: mean change per year",
+          "Hint": "Lumenwerk's roll after 488: the mean m (59.5 weeks in 488) changes by this much per year."
+        },
+        "spreadStep": {
+          "Name": "Year length: spread change per year",
+          "Hint": "The spread s (5.0 weeks in 488) changes by this much per year."
+        },
+        "min": {
+          "Name": "Year length: shortest year",
+          "Hint": "A roll never gives fewer weeks."
+        },
+        "max": {
+          "Name": "Year length: longest year",
+          "Hint": "A roll never gives more weeks."
+        }
       }
     },
     "Currency": {
@@ -796,7 +821,42 @@
       "OnlyGM": "GM only",
       "Upcoming": "Next events",
       "NoUpcoming": "No events ahead.",
-      "NoEventsDay": "No events on this day."
+      "NoEventsDay": "No events on this day.",
+      "Lumenwerk": "Lumenwerk",
+      "CDBF": "CDBF",
+      "Card": {
+        "DebyteHead": "Debyte Day — the CDBF collects",
+        "DebyteText": "Rates, licences and debts are due today.",
+        "MenduranceHead": "Mendurance Day — Lumenwerk takes the grid down",
+        "MenduranceText": "Parts of the grid go dark for maintenance. The week ends without the net.",
+        "WhiteoutHead": "Whiteout",
+        "WhiteoutText": "The year {year} ends. Lumenwerk shuts the grid down; when it comes back, the new calendar begins.",
+        "AnnounceHead": "Lumenwerk announces the calendar for {year}",
+        "AnnounceText": "This year has {weeks} weeks ({days} days). The Whiteout falls on {whiteout}.",
+        "ShopTitle": "Mendurance Day",
+        "ShopAsk": "The grid goes down. Close {name} for the day?"
+      },
+      "Roll": {
+        "Head": "Lumenwerk's roll for {year}",
+        "Line": "m {mean} · s {spread} → {value} → {weeks} weeks",
+        "Clamped": "(rolled {raw}, kept between {min} and {max})"
+      },
+      "Announce": {
+        "Title": "Lumenwerk's announcement",
+        "Head": "The new calendar",
+        "Hint": "Roll or type the length of the running year and announce it to everyone.",
+        "LeadNew": "The Whiteout is over. How many weeks does {year} have?",
+        "LeadChange": "{year} has {weeks} weeks. Announce a new length?",
+        "Mean": "Mean m",
+        "Spread": "Spread s",
+        "Limits": "Limits",
+        "Weeks": "Weeks",
+        "Roll": "Roll",
+        "Apply": "Announce",
+        "Length": "{weeks} weeks ({days} days)",
+        "BeyondWeeks": "{n} beyond the eighth month",
+        "NoWeeks": "Roll or type the weeks."
+      }
     }
   }
 }

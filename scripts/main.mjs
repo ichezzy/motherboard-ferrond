@@ -35,6 +35,8 @@ import { openRustlingOverview, registerRustlingOverviewRefresh } from "./rustlin
 import { registerCalendar, registerCalendarClock, calendarApi } from "./calendar.mjs";
 import { registerCalendarDisplay } from "./calendar-display.mjs";
 import { openCalendar, registerCalendarRefresh } from "./calendar-window.mjs";
+import { registerCalendarCards } from "./calendar-cards.mjs";
+import { openAnnouncement } from "./lumenwerk.mjs";
 
 Hooks.once("init", () => {
   registerCurrencySetting();
@@ -73,7 +75,7 @@ Hooks.once("init", () => {
     useOverdrive, startNewScene, rollFearDie, setFearDieDue,
     openCalendar,
     // Ferrond's date: api.calendar.getDate() → { day, week, year, month, beyond, named, whiteout, text, … }
-    calendar: { ...calendarApi, open: openCalendar }
+    calendar: { ...calendarApi, open: openCalendar, openAnnouncement }
   };
 });
 
@@ -98,6 +100,8 @@ Hooks.once("ready", async () => {
   registerCalendarClock();
   registerCalendarRefresh();
   registerCalendarDisplay();
+  // Debyte Day, Mendurance Day, Whiteout: chat cards; 1/1 of a new year: Lumenwerk's announcement.
+  registerCalendarCards();
   // The end of a combat is a new scene for the Rustlings in it (Overdrive is ready again).
   registerSceneReset();
   // The long rest of "Daggerheart: Quick Actions" (its own downtime window).

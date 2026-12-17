@@ -123,6 +123,7 @@
             <input type="number" id="mbf-cal-weeks" name="mbfWeeks" value="{{yearWeeks}}" min="{{minWeeks}}" max="{{maxWeeks}}" step="1" placeholder="–">
             <span class="mb-caps">{{localize "MBF.Calendar.WeeksUnit"}}</span>
             <button type="button" class="mb-btn is-small" data-action="mbfYearLength">{{localize "MBF.Calendar.Set"}}</button>
+            <button type="button" class="mb-btn is-small is-ghost" data-action="mbfAnnounce" data-tooltip="{{localize 'MBF.Calendar.Announce.Hint'}}"><i class="fa-solid fa-tower-broadcast"></i> {{localize "MBF.Calendar.Announce.Title"}}</button>
           </div>
         </div>
         <p class="hint">{{yearInfo}}</p>

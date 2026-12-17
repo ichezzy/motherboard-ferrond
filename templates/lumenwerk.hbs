@@ -1,0 +1,33 @@
+<div class="mb-gm-body">
+  <header class="mb-head is-compact">
+    <div>
+      <h2 class="mb-title">{{localize "MBF.Calendar.Announce.Head"}}</h2>
+      <div class="mb-sub">{{sub}}</div>
+    </div>
+    <span class="mb-brand">LUMENWERK</span>
+  </header>
+
+  <div class="mb-gm-main standard-form mbf-lumenwerk-body">
+    <p class="mb-lead">{{lead}}</p>
+    <div class="mb-facts">
+      <div><div class="mb-fact-label">{{localize "MBF.Calendar.Announce.Mean"}}</div><div class="mb-fact-value">{{mean}}</div></div>
+      <div><div class="mb-fact-label">{{localize "MBF.Calendar.Announce.Spread"}}</div><div class="mb-fact-value">{{spread}}</div></div>
+      <div><div class="mb-fact-label">{{localize "MBF.Calendar.Announce.Limits"}}</div><div class="mb-fact-value">{{min}}–{{max}}</div></div>
+    </div>
+
+    <div class="form-group">
+      <label for="mbf-lw-weeks">{{localize "MBF.Calendar.Announce.Weeks"}}</label>
+      <div class="form-fields">
+        <input type="number" id="mbf-lw-weeks" name="weeks" value="{{weeks}}" min="{{minWeeks}}" max="{{maxWeeks}}" step="1" placeholder="–">
+        <button type="button" class="mb-btn is-ghost" data-action="mbfRoll"><i class="fa-solid fa-dice"></i> {{localize "MBF.Calendar.Announce.Roll"}}</button>
+      </div>
+      {{#if rolled}}<p class="hint">{{rolled}}</p>{{/if}}
+    </div>
+
+    <p class="mbf-lw-preview" data-mbf-preview>{{preview}}</p>
+
+    <div class="mbf-lw-actions">
+      <button type="button" class="mb-btn" data-action="mbfAnnounce"><i class="fa-solid fa-tower-broadcast"></i> {{localize "MBF.Calendar.Announce.Apply"}}</button>
+    </div>
+  </div>
+</div>

@@ -22,14 +22,24 @@
 import { MODULE_ID } from "./data.mjs";
 import { requireGM } from "./gm.mjs";
 import {
-  START_YEARS, SECONDS_PER_DAY, DAYS_PER_WEEK, FULL_WEEKS, MONTHS, MAX_WEEKS, NAMED_DAYS, cleanYears,
+  START_YEARS, SECONDS_PER_DAY, DAYS_PER_WEEK, FULL_WEEKS, MONTHS, MIN_WEEKS, MAX_WEEKS, NAMED_DAYS, cleanYears,
   dateOfDay, dateOfTime, dayOfDate, dateProblem, parseDate, yearsForDate, setYearWeeks, yearStartDay,
-  daysUntil as daysUntilRule, formatDate, cleanEvent, cleanEvents, visibleEvents, eventsOn, compareDates, daysBetween
+  daysUntil as daysUntilRule, formatDate, cleanEvent, cleanEvents, visibleEvents, eventsOn, compareDates, daysBetween,
+  ROLL_DEFAULTS, cleanScheme, rollWeeks
 } from "./calendar-rules.mjs";
 
 export const YEARS_SETTING = "calendarYears";
 export const COLLAPSED_SETTING = "calendarCollapsed";
 export const EVENTS_SETTING = "calendarEvents";
+/** Scrap Shack on a Mendurance Day: "ask" · "close" · "nothing". */
+export const SHOP_MENDURANCE_SETTING = "calendarShopOnMendurance";
+/** Lumenwerk's roll after 488: steps per year and the limits. */
+const SCHEME_SETTINGS = {
+  meanStep: "calendarMeanStep",
+  spreadStep: "calendarSpreadStep",
+  min: "calendarMinWeeks",
+  max: "calendarMaxWeeks"
+};
 /** Fired when the date or the known years change (redraw). */
 export const CALENDAR_HOOK = `${MODULE_ID}.calendar`;
 /** The hooks for other modules (see the top of this file). */
@@ -154,6 +164,33 @@ export function registerCalendar() {
       Hooks.callAll(CALENDAR_HOOK);
     }
   });
+  // Visible in Configure Settings.
+  game.settings.register(MODULE_ID, SHOP_MENDURANCE_SETTING, {
+    name: "MBF.Settings.ShopMendurance.Name",
+    hint: "MBF.Settings.ShopMendurance.Hint",
+    scope: "world",
+    config: true,
+    type: String,
+    choices: {
+      ask: "MBF.Settings.ShopMendurance.ask",
+      close: "MBF.Settings.ShopMendurance.close",
+      nothing: "MBF.Settings.ShopMendurance.nothing"
+    },
+    default: "ask"
+  });
+  for (const [key, id] of Object.entries(SCHEME_SETTINGS)) {
+    const whole = key === "min" || key === "max";
+    game.settings.register(MODULE_ID, id, {
+      name: `MBF.Settings.Scheme.${key}.Name`,
+      hint: `MBF.Settings.Scheme.${key}.Hint`,
+      scope: "world",
+      config: true,
+      type: new foundry.data.fields.NumberField({
+        required: true, nullable: false, integer: whole, ...(whole ? { min: MIN_WEEKS, max: MAX_WEEKS } : { step: 0.005 })
+      }),
+      default: ROLL_DEFAULTS[key]
+    });
+  }
   game.settings.register(MODULE_ID, COLLAPSED_SETTING, {
     scope: "client",
     config: false,
@@ -318,6 +355,48 @@ export function daysUntil(name) {
   return date ? daysBetween(today, date, knownYears()) : null;
 }
 
+/* -------------------------------------------- */
+/*  Lumenwerk's roll                            */
+/* -------------------------------------------- */
+
+/** The GM's scheme (settings), always usable. */
+export function rollScheme() {
+  const raw = {};
+  for (const [key, id] of Object.entries(SCHEME_SETTINGS)) {
+    try {
+      raw[key] = game.settings.get(MODULE_ID, id);
+    } catch {
+      raw[key] = ROLL_DEFAULTS[key];
+    }
+  }
+  return cleanScheme(raw);
+}
+
+/** Foundry's dice generator (Mersenne Twister) when there is one. */
+const uniform = () => (typeof CONFIG.Dice?.randomUniform === "function" ? CONFIG.Dice.randomUniform() : Math.random());
+
+/**
+ * GM: roll the length of a year with Lumenwerk's scheme (default: the running year).
+ * The roll goes to the chat for the GM only (chat: false to keep it quiet). It does not change the
+ * calendar – set it with setYearLength or in Lumenwerk's announcement.
+ */
+export async function rollYearLength(year, { chat = true } = {}) {
+  requireGM();
+  const r = rollWeeks(year ?? getDate().year, rollScheme(), uniform);
+  if (chat) {
+    const clamped = r.raw !== r.weeks ? ` ${game.i18n.format("MBF.Calendar.Roll.Clamped", { raw: r.raw, min: r.min, max: r.max })}` : "";
+    await ChatMessage.create({
+      speaker: { alias: L("MBF.Calendar.Lumenwerk") },
+      whisper: game.users.filter(u => u.isGM).map(u => u.id),
+      content: `<div class="mbf-ui mbf-cal-card is-roll">
+        <div class="mbf-cal-card-head"><i class="fa-solid fa-dice"></i><strong>${game.i18n.format("MBF.Calendar.Roll.Head", { year: r.year })}</strong></div>
+        <p>${game.i18n.format("MBF.Calendar.Roll.Line", { mean: r.mean, spread: r.spread, value: r.value.toFixed(1), weeks: r.weeks })}${clamped}</p>
+      </div>`
+    });
+  }
+  return r;
+}
+
 /** For the API: plain copies, so nobody changes the state by accident. */
 export const calendarApi = {
   hooks: { ...CALENDAR_HOOKS },
@@ -329,6 +408,8 @@ export const calendarApi = {
   /** setDate(3, 27, 489), setDate("3/27/489") or setDate({ day, week, year }). */
   setDate: (day, week, year) => setDate(typeof day === "number" ? { day, week, year } : day),
   setYearLength,
+  rollYearLength,
+  rollScheme,
   getEvents,
   createEvent,
   updateEvent,

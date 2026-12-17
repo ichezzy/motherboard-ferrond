@@ -275,3 +275,63 @@ export function daysBetween(from, to, years) {
   const b = dayOfDate(to, years);
   return a === null || b === null ? null : b - a;
 }
+
+/* -------------------------------------------- */
+/*  The length of a year (Lumenwerk's roll)     */
+/* -------------------------------------------- */
+
+/**
+ * The scheme the years 1 to 489 came from (Welt/Jahreslängen Ferronds): weeks = a normal distribution
+ * with mean m and spread s, rounded, kept between 50 and 72. m and s run in straight lines between
+ * these anchors; after 488 they go on by a step per year (GM settings).
+ */
+export const MEAN_ANCHORS = [[1, 64], [141, 63.8], [372, 62.5], [401, 62.0], [488, 59.5]];
+export const SPREAD_ANCHORS = [[1, 0.6], [101, 0.8], [141, 1.2], [372, 2.2], [401, 3.0], [429, 3.6], [463, 4.3], [488, 5.0]];
+export const ROLL_DEFAULTS = { meanStep: -0.03, spreadStep: 0.025, min: 50, max: 72 };
+
+/** The GM's scheme settings, always usable: whole limits between 1 and 128, min ≤ max. */
+export function cleanScheme(raw = {}) {
+  const num = (v, d) => (Number.isFinite(Number(v)) && v !== "" && v !== null ? Number(v) : d);
+  const lim = (v, d) => Math.min(MAX_WEEKS, Math.max(MIN_WEEKS, Math.round(num(v, d))));
+  let min = lim(raw.min, ROLL_DEFAULTS.min);
+  let max = lim(raw.max, ROLL_DEFAULTS.max);
+  if (min > max) [min, max] = [max, min];
+  return { meanStep: num(raw.meanStep, ROLL_DEFAULTS.meanStep), spreadStep: num(raw.spreadStep, ROLL_DEFAULTS.spreadStep), min, max };
+}
+
+function along(anchors, year, step) {
+  const [firstYear, firstValue] = anchors[0];
+  const [lastYear, lastValue] = anchors.at(-1);
+  if (year <= firstYear) return firstValue;
+  if (year >= lastYear) return lastValue + (year - lastYear) * step;
+  for (let n = 1; n < anchors.length; n++) {
+    const [y1, v1] = anchors[n];
+    if (year > y1) continue;
+    const [y0, v0] = anchors[n - 1];
+    return v0 + ((v1 - v0) * (year - y0)) / (y1 - y0);
+  }
+  return lastValue;
+}
+
+const two = v => Math.round(v * 100) / 100;
+/** Mean m of a year, rounded to hundredths (490 → 59.44). */
+export const meanFor = (year, scheme = ROLL_DEFAULTS) => two(along(MEAN_ANCHORS, int(year), cleanScheme(scheme).meanStep));
+/** Spread s of a year, never below 0 (490 → 5.05). */
+export const spreadFor = (year, scheme = ROLL_DEFAULTS) => Math.max(0, two(along(SPREAD_ANCHORS, int(year), cleanScheme(scheme).spreadStep)));
+
+/**
+ * Roll the length of a year: { year, mean, spread, z, value, raw, weeks, min, max }.
+ * random gives numbers in [0, 1) (Foundry's dice generator in the game, a fixed list in the tests).
+ */
+export function rollWeeks(year, scheme = ROLL_DEFAULTS, random = Math.random) {
+  const s = cleanScheme(scheme);
+  const mean = meanFor(year, s);
+  const spread = spreadFor(year, s);
+  // Box–Muller: two even numbers become one from the standard normal distribution.
+  const u1 = 1 - random();
+  const u2 = random();
+  const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  const value = mean + spread * z;
+  const raw = Math.round(value);
+  return { year: int(year), mean, spread, z, value, raw, weeks: Math.min(s.max, Math.max(s.min, raw)), min: s.min, max: s.max };
+}
