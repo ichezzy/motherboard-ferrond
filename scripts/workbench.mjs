@@ -17,9 +17,9 @@ import {
 } from "./crafting.mjs";
 import { customEntries, customKey, designDC, CUSTOM_ICON } from "./custom-store.mjs";
 import { requestDesign, CUSTOM_HOOK } from "./custom-crafting.mjs";
-import { augment, augmentIcon } from "./ikonis-rules.mjs";
+import { augment, augmentIcon, maxCopies } from "./ikonis-rules.mjs";
 import { augmentKeyOf } from "./augments.mjs";
-import { isIkonis, slotCount, installedKeys, installAugment, removeAugment } from "./ikonis.mjs";
+import { isIkonis, slotCount, installedKeys, installAugment, removeAugment, canTakeAnother } from "./ikonis.mjs";
 import { armorPart } from "./armor-part-rules.mjs";
 import { installedPart, availableParts, installArmorPart, removeArmorPart } from "./armor-parts.mjs";
 
@@ -209,11 +209,11 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
     const invAugments = actor.items.filter(i => augmentKeyOf(i)).map(item => {
       const key = augmentKeyOf(item);
       const targets = ikonisWeapons
-        .filter(w => installedKeys(w).length < slotCount(w) && !installedKeys(w).includes(key))
+        .filter(w => installedKeys(w).length < slotCount(w) && canTakeAnother(w, key))
         .map(w => ({ weaponId: w.id, label: ikonisWeapons.length > 1 ? F("MBF.UI.InstallIn", { weapon: w.name }) : L("MBF.UI.Install") }));
       return {
         id: item.id, name: augment(key)?.name ?? item.name, img: item.img, qty: item.system.quantity ?? 1,
-        multi: (item.system.quantity ?? 1) > 1, stage: augment(key) ? stageLabel(augment(key)) : "",
+        multi: (item.system.quantity ?? 1) > 1, stage: augment(key) ? stageLabel(augment(key)) : "", twice: maxCopies(key) > 1,
         effect: augment(key)?.effect ?? "", targets, hasTargets: targets.length > 0 && canEdit
       };
     });

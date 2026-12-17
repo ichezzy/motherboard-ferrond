@@ -8,7 +8,7 @@
 import { MODULE_ID, ITEM_PACK } from "./data.mjs";
 import { fromModulePack } from "./gm.mjs";
 import { STAGES } from "./recipes.mjs";
-import { AUGMENTS, AUGMENT_CATEGORY, allAugments, augment, augmentIcon, augmentItemId, featureId, weaponFeatureFor } from "./ikonis-rules.mjs";
+import { AUGMENTS, AUGMENT_CATEGORY, allAugments, augment, augmentIcon, augmentItemId, featureId, weaponFeatureFor, maxCopies } from "./ikonis-rules.mjs";
 import { isCustomKey } from "./custom-store.mjs";
 
 const L = key => game.i18n.localize(key);
@@ -20,7 +20,11 @@ export function registerAugments() {
     console.warn(`${MODULE_ID} | CONFIG.DH.ITEM.weaponFeatures is missing – augments do nothing.`);
     return;
   }
-  for (const recipe of AUGMENTS) features[featureId(recipe.key)] = weaponFeatureFor(recipe);
+  for (const recipe of AUGMENTS) {
+    features[featureId(recipe.key)] = weaponFeatureFor(recipe);
+    // The eight with two boxes: a second copy is a feature of its own, so both effects apply.
+    if (maxCopies(recipe.key) > 1) features[featureId(recipe.key, 2)] = weaponFeatureFor(recipe);
+  }
 
   const categories = CONFIG.DH.ITEM.itemCategories;
   if (categories) {

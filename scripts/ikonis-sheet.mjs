@@ -7,7 +7,7 @@
  */
 import { MODULE_ID } from "./data.mjs";
 import { STAGES } from "./recipes.mjs";
-import { PRESETS, TRAITS, augment, augmentIcon } from "./ikonis-rules.mjs";
+import { PRESETS, TRAITS, augment, augmentIcon, maxCopies } from "./ikonis-rules.mjs";
 import { augmentKeyOf } from "./augments.mjs";
 import {
   isIkonis, ownerOf, slotCount, installedKeys, availableAugments, ikonisName,
@@ -154,11 +154,13 @@ async function onInstall() {
   const items = availableAugments(weapon);
   if (!items.length) return ui.notifications.info("MBF.Ikonis.NoAugmentsHint", { localize: true });
   const rows = items.map((item, n) => {
-    const recipe = augment(augmentKeyOf(item));
+    const key = augmentKeyOf(item);
+    const recipe = augment(key);
+    const twice = maxCopies(key) > 1 ? ` · ${esc(L("MBF.Ikonis.TwiceTag"))}` : "";
     return `<label class="mbf-augment-choice">
       <input type="radio" name="augment" value="${item.id}"${n === 0 ? " checked" : ""}>
       <img src="${esc(item.img)}" alt="">
-      <span><strong>${esc(recipe.name)}</strong> <em>${esc(STAGES[recipe.stage].label)}</em>${recipe.effect}</span>
+      <span><strong>${esc(recipe.name)}</strong> <em>${esc(STAGES[recipe.stage].label)}${twice}</em>${recipe.effect}</span>
     </label>`;
   });
   const id = await foundry.applications.api.DialogV2.prompt({

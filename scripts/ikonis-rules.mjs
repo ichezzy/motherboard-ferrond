@@ -17,8 +17,40 @@ export const AUGMENT_CATEGORY = "ferrond-augment";
 export const BONDED_FEATURE = "bonded";
 
 export const FEATURE_PREFIX = "ferrond-aug-";
-export const featureId = key => `${FEATURE_PREFIX}${key}`;
-export const keyOfFeature = id => (String(id).startsWith(FEATURE_PREFIX) ? String(id).slice(FEATURE_PREFIX.length) : null);
+/** The second copy of an augment is a weapon feature of its own (Daggerheart keeps one entry per feature). */
+export const SECOND_COPY = "__2";
+export const featureId = (key, copy = 1) => `${FEATURE_PREFIX}${key}${copy === 2 ? SECOND_COPY : ""}`;
+export const keyOfFeature = id => {
+  const s = String(id);
+  if (!s.startsWith(FEATURE_PREFIX)) return null;
+  const rest = s.slice(FEATURE_PREFIX.length);
+  return rest.endsWith(SECOND_COPY) ? rest.slice(0, -SECOND_COPY.length) : rest;
+};
+
+/**
+ * The augments with two boxes on the Motherboard sheet may be installed twice, each copy in its own
+ * slot – their effects add up (vault "Crafting (DH)", rule 5, ✅ Chezzy 17.12.2026). All others once.
+ */
+export const TWICE = ["force", "guard", "converge", "scope", "fix", "scare", "sear", "bury"];
+export const maxCopies = key => (TWICE.includes(key) ? 2 : 1);
+/** Feature id for the next copy of an augment, given the feature ids already on the weapon; null if none is free. */
+export function nextFeatureId(key, featureIds = []) {
+  const has = new Set(featureIds);
+  for (let copy = 1; copy <= maxCopies(key); copy++) if (!has.has(featureId(key, copy))) return featureId(key, copy);
+  return null;
+}
+/** Feature id to take out (the second copy first), or null if the augment is not installed. */
+export function removableFeatureId(key, featureIds = []) {
+  const has = new Set(featureIds);
+  for (let copy = maxCopies(key); copy >= 1; copy--) if (has.has(featureId(key, copy))) return featureId(key, copy);
+  return null;
+}
+/** How often each augment is installed: { force: 2, scope: 1 }. */
+export function copiesOf(keys = []) {
+  const out = {};
+  for (const k of keys) out[k] = (out[k] ?? 0) + 1;
+  return out;
+}
 
 export const augmentIcon = key => customRecipe(key)?.img ?? `${ICON_PATH}/augments/${key}.webp`;
 export const augmentItemId = key => `mbfAug${key}0000000000000000`.slice(0, 16);
@@ -108,7 +140,7 @@ export const AUGMENT_RULES = {
   absorb: { effect: { changes: [{ key: "system.rules.damageReduction.maxArmorMarked.value", type: "add", value: 1 }] } },
   override: { effect: { conditionals: [sameWeapon, attacksOnly], changes: [{ key: "system.advantageSources", type: "add", value: "Override" }] } },
   amplify: { rollModifiers: ["pw"] },
-  scope: { rangeStep: 1 },
+  scope: { rangeStep: 1 }, // twice: two steps
   split: { stress: 1 },
   magnetzug: { stress: 1 },
   kick: { stress: 2 },

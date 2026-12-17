@@ -8,8 +8,8 @@
 import { MODULE_ID } from "./data.mjs";
 import { esc } from "./gm.mjs";
 import {
-  BONDED_FEATURE, IKONIS_FLAGS, AUGMENT_RULES, augment, featureId, keyOfFeature, flagPath,
-  slotsForTier, shiftRange, presetUpdate
+  BONDED_FEATURE, IKONIS_FLAGS, AUGMENT_RULES, augment, keyOfFeature, flagPath,
+  slotsForTier, shiftRange, presetUpdate, maxCopies, nextFeatureId, removableFeatureId, copiesOf
 } from "./ikonis-rules.mjs";
 import { augmentKeyOf, addAugmentItem, takeAugmentItem } from "./augments.mjs";
 
@@ -33,20 +33,40 @@ export function slotCount(weapon) {
   return slotsForTier(actor?.type === "character" ? actor.system.tier : 1);
 }
 
-/** Keys of the installed augments, in install order. */
+/** Keys of the installed augments, in install order (an augment installed twice is listed twice). */
 export function installedKeys(weapon) {
   return Object.keys(weapon?.system?.itemFeatures ?? {}).map(keyOfFeature).filter(k => k && augment(k));
 }
 
-/** Augment items in the owner's inventory that are not installed in this weapon yet. */
+/** Can one more copy of this augment go into the weapon (not counting free slots)? */
+export function canTakeAnother(weapon, key) {
+  return (copiesOf(installedKeys(weapon))[key] ?? 0) < maxCopies(key);
+}
+
+/** Augment items in the owner's inventory that this weapon can still take (once, or twice for the eight). */
 export function availableAugments(weapon) {
   const actor = ownerOf(weapon);
   if (!actor) return [];
-  const installed = new Set(installedKeys(weapon));
   return actor.items.filter(i => {
     const key = augmentKeyOf(i);
-    return key && !installed.has(key) && (i.system.quantity ?? 1) > 0;
+    return key && canTakeAnother(weapon, key) && (i.system.quantity ?? 1) > 0;
   });
+}
+
+/** Scope moves the range one step per installed copy, counted from the range before the first one. */
+function scopeUpdate(weapon, scopes) {
+  const update = {};
+  const current = weapon.system.attack?.range;
+  const before = weapon.getFlag(MODULE_ID, IKONIS_FLAGS.scopeRange) ?? current;
+  if (!before) return update;
+  if (scopes > 0) {
+    update["system.attack.range"] = shiftRange(before, scopes * AUGMENT_RULES.scope.rangeStep);
+    update[flagPath(IKONIS_FLAGS.scopeRange)] = before;
+  } else {
+    update["system.attack.range"] = before;
+    update[flagPath(IKONIS_FLAGS.scopeRange)] = _del;
+  }
+  return update;
 }
 
 async function chat(weapon, text) {
@@ -104,7 +124,7 @@ export function installProblem(weapon, item) {
   const key = augmentKeyOf(item);
   if (!key) return "MBF.Ikonis.NoAugment";
   const installed = installedKeys(weapon);
-  if (installed.includes(key)) return "MBF.Ikonis.AlreadyInstalled";
+  if (!canTakeAnother(weapon, key)) return maxCopies(key) > 1 ? "MBF.Ikonis.InstalledTwice" : "MBF.Ikonis.AlreadyInstalled";
   if (installed.length >= slotCount(weapon)) return "MBF.Ikonis.NoSlot";
   return null;
 }
@@ -113,16 +133,9 @@ export async function installAugment(weapon, item) {
   const problem = installProblem(weapon, item);
   if (problem) throw new Error(F(problem, { ikonis: ikonisName() }));
   const key = augmentKeyOf(item);
-  const id = featureId(key);
-  const update = { "system.itemFeatures": { [id]: { value: id } } };
-  if (AUGMENT_RULES[key]?.rangeStep) {
-    const range = weapon.system.attack?.range;
-    const next = shiftRange(range, AUGMENT_RULES[key].rangeStep);
-    if (range && next !== range) {
-      update["system.attack.range"] = next;
-      update[flagPath(IKONIS_FLAGS.scopeRange)] = range;
-    }
-  }
+  const id = nextFeatureId(key, Object.keys(weapon.system.itemFeatures ?? {}));
+  let update = { "system.itemFeatures": { [id]: { value: id } } };
+  if (AUGMENT_RULES[key]?.rangeStep) update = { ...update, ...scopeUpdate(weapon, (copiesOf(installedKeys(weapon))[key] ?? 0) + 1) };
   await weapon.update(update);
   await takeAugmentItem(item);
   await chat(weapon, F("MBF.Ikonis.InstalledChat", {
@@ -132,12 +145,11 @@ export async function installAugment(weapon, item) {
 
 export async function removeAugment(weapon, key, { silent = false } = {}) {
   if (!weapon.isOwner) throw new Error(L("MBF.Ikonis.NotYours"));
-  if (!installedKeys(weapon).includes(key)) return;
-  const update = { "system.itemFeatures": { [featureId(key)]: _del } };
-  const before = weapon.getFlag(MODULE_ID, IKONIS_FLAGS.scopeRange);
-  if (AUGMENT_RULES[key]?.rangeStep && before) {
-    update["system.attack.range"] = before;
-    update[flagPath(IKONIS_FLAGS.scopeRange)] = _del;
+  const id = removableFeatureId(key, Object.keys(weapon.system.itemFeatures ?? {}));
+  if (!id) return;
+  let update = { "system.itemFeatures": { [id]: _del } };
+  if (AUGMENT_RULES[key]?.rangeStep && weapon.getFlag(MODULE_ID, IKONIS_FLAGS.scopeRange)) {
+    update = { ...update, ...scopeUpdate(weapon, (copiesOf(installedKeys(weapon))[key] ?? 1) - 1) };
   }
   await weapon.update(update);
   const actor = ownerOf(weapon);

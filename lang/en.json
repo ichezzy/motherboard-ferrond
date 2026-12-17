@@ -200,10 +200,12 @@
       "NotSameOwner": "The augment must be in the inventory of the character who carries the weapon.",
       "NotYours": "You do not own this weapon.",
       "NoAugment": "That is not an augment.",
-      "AlreadyInstalled": "This augment is already installed – the same augment does not work twice.",
+      "AlreadyInstalled": "This augment is already installed – it does not work twice.",
       "NoSlot": "No free slot.",
       "DisableDhIkonis": "Motherboard: Ferrond now brings its own {ikonis}. Please disable the module dh-ikonis and reload; Ferrond then removes its leftovers.",
-      "CleanedUp": "dh-ikonis leftovers removed ({weapons} weapons, {features} homebrew features)."
+      "CleanedUp": "dh-ikonis leftovers removed ({weapons} weapons, {features} homebrew features).",
+      "InstalledTwice": "This augment is already installed twice.",
+      "TwiceTag": "up to 2×"
     },
     "Crafting": {
       "Title": "Workbench",

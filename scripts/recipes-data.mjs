@@ -1071,8 +1071,8 @@ export const RECIPES = [
     "key": "sear",
     "name": "Sear",
     "type": "augment",
-    "stage": "uncommon",
-    "tier": 1,
+    "stage": "rare",
+    "tier": 2,
     "parts": [
       {
         "key": "trigger",
@@ -1094,8 +1094,8 @@ export const RECIPES = [
     "workshop": "scraphead",
     "roll": {
       "trait": "finesse",
-      "dc": 12,
-      "countdown": 2
+      "dc": 15,
+      "countdown": 3
     },
     "effect": "<p>+2 damage</p>"
   },

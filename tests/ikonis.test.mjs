@@ -7,7 +7,7 @@ import { parseRecipeTable, parseParts, parseStage, parseRoll, slug, markdownToHt
 import { RECIPES } from "../scripts/recipes-data.mjs";
 import {
   AUGMENTS, AUGMENT_RULES, augmentItemId, featureId, keyOfFeature, slotsForTier, shiftRange,
-  presetUpdate, weaponFeatureFor
+  presetUpdate, weaponFeatureFor, TWICE, maxCopies, nextFeatureId, removableFeatureId, copiesOf
 } from "../scripts/ikonis-rules.mjs";
 import { SCRAP_ITEMS } from "../scripts/data.mjs";
 
@@ -124,4 +124,34 @@ test("Iconic Weapon presets of the Motherboard frame", () => {
   });
   assert.deepEqual(presetUpdate("", "finesse"), {});
   assert.equal(presetUpdate("melee", "nonsense")["system.attack.roll.trait"], undefined);
+});
+
+test("the eight augments with two boxes go in twice, as a second weapon feature; all others once", () => {
+  assert.deepEqual(TWICE, ["force", "guard", "converge", "scope", "fix", "scare", "sear", "bury"]);
+  for (const key of TWICE) assert.ok(AUGMENTS.some(a => a.key === key), key);
+  assert.equal(maxCopies("force"), 2);
+  assert.equal(maxCopies("deny"), 1);
+  assert.equal(featureId("force", 2), "ferrond-aug-force__2");
+  assert.equal(keyOfFeature("ferrond-aug-force__2"), "force");
+  assert.equal(keyOfFeature("ferrond-aug-force"), "force");
+  assert.equal(keyOfFeature("bonded"), null);
+  // install: first copy, then the second, then none
+  assert.equal(nextFeatureId("force", ["bonded"]), "ferrond-aug-force");
+  assert.equal(nextFeatureId("force", ["ferrond-aug-force"]), "ferrond-aug-force__2");
+  assert.equal(nextFeatureId("force", ["ferrond-aug-force", "ferrond-aug-force__2"]), null);
+  assert.equal(nextFeatureId("deny", ["ferrond-aug-deny"]), null);
+  // a second copy left alone is still Force; the free id is the first again
+  assert.equal(nextFeatureId("force", ["ferrond-aug-force__2"]), "ferrond-aug-force");
+  // remove: the second copy first
+  assert.equal(removableFeatureId("force", ["ferrond-aug-force", "ferrond-aug-force__2"]), "ferrond-aug-force__2");
+  assert.equal(removableFeatureId("force", ["ferrond-aug-force"]), "ferrond-aug-force");
+  assert.equal(removableFeatureId("force", []), null);
+  assert.deepEqual(copiesOf(["force", "scope", "force"]), { force: 2, scope: 1 });
+});
+
+test("Sear needs Tier 2, like on the Motherboard sheet (Precompile: Tier 2)", () => {
+  const sear = AUGMENTS.find(a => a.key === "sear");
+  assert.equal(sear.stage, "rare");
+  assert.equal(sear.tier, 2);
+  assert.deepEqual(sear.roll, { trait: "finesse", dc: 15, countdown: 3 });
 });
