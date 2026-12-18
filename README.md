@@ -42,6 +42,7 @@ The scene controls on the left get their own group **Ferrond** (gear):
 - **Crafting** (GM, wrench) – the crafting overview: every character's projects, design requests,
   blueprints and own recipes.
 - **Rustling (GM)** (wave) – the Rustling overview (see *Rustling Transformation*).
+- **Calendar** (GM) – Ferrond's calendar with all controls (see *Ferrond's calendar*).
 
 The group has no canvas layer of its own, so the token layer stays active while it is selected.
 
@@ -269,6 +270,41 @@ again for every Rustling.
 
 The GM can correct a stage or clear a point in the Rustling window; everything else follows play.
 
+### Ferrond's calendar
+
+8 days are a week, 8 weeks a month, 8 months the full year of 512 days. A real year has as many
+weeks as Lumenwerk announces and ends with the **Whiteout** on a Mendurance Day; then the next year
+starts with 1/1. Dates are written day/week/year: **3/27/489** is the third day of week 27 in 489.
+Day 4 is **Debyte Day** (the CDBF collects), day 8 **Mendurance Day** (Lumenwerk takes the grid down).
+489 has 67 weeks: its Whiteout falls on 8/67/489, three weeks beyond the eighth month.
+
+- **The clock** is Foundry's world time: a day is 86 400 seconds, world time 0 is 1/1/489. The module
+  keeps the length of every year since 489. Foundry's own calendar is set to Ferrond's, so other
+  modules that read `game.time` get the right year and day of the year – also in a year of 67 weeks.
+- **The date for everyone** sits bottom left, right above the player list: the date and month, the
+  next Debyte or Mendurance Day and the countdown to the Whiteout. On a Mendurance Day it shows that
+  the grid is down. The arrow folds it; a click on the date opens the calendar.
+- **The calendar** (everyone): the months of the running year on the left – weeks past 64 are a block
+  of their own, *Beyond the Eighth Month* – and a month as 8 weeks × 8 days. Today is highlighted,
+  the Whiteout has a sun. Click a day to see it and its events; **Next events** lists the next eight.
+  Earlier years cannot be looked at.
+- **Events:** the GM adds, changes and deletes events on any day: title, a short note, and whether
+  everyone sees it or only the GM. Players see the public events in the grid and the list.
+- **GM controls** in the calendar: next day, next week, one day back, make the chosen day today, set
+  a date, set the length of the running year, and **Lumenwerk's announcement**. Time never runs past
+  the Whiteout: *Next week* stops on it. Setting a date in an earlier year forgets the lengths of the
+  years after it.
+- **Cards** when time moves forward onto a day: Debyte Day for the GM only; Mendurance Day for
+  everyone (an open Scrap Shack closes or the GM is asked – setting); on the last Mendurance Day the
+  Whiteout card instead.
+- **Lumenwerk's announcement** opens for the GM on 1/1 of a new year: roll the length or type it,
+  change it if you like, then **Announce** – the year gets its length and a card tells everyone the
+  new calendar and its Whiteout. The roll follows the scheme the years 1 to 489 came from: a rounded
+  normal distribution, mean 59.5 and spread 5.0 weeks in 488, drifting by −0.03 and +0.025 per year
+  after that, kept between 50 and 72 weeks. The roll goes to the GM's chat only.
+- **Long rest:** the calendar moves to the next day automatically, after asking the GM, or not at all
+  (setting). A rest of the whole group counts once.
+
 ### Tech damage
 
 Ferrond knows only physical and tech damage. The module names Daggerheart's magic damage **Tech**
@@ -280,6 +316,10 @@ Ferrond knows only physical and tech damage. The module names Daggerheart's magi
 - **Edit loot table** – dice per player for every row and column.
 - **Tech instead of Magic damage** – on by default.
 - **Downtime move "Study a Blueprint"** – on by default; adds the move to both rest windows.
+- **Calendar after a long rest** – next day without asking, ask the GM (default), or nothing.
+- **Scrap Shack on Mendurance Day** – ask the GM (default), close it, or leave it open.
+- **Year length** – Lumenwerk's roll after 488: the change of mean and spread per year, the shortest
+  and the longest year.
 
 For macros: `game.modules.get("motherboard-ferrond").api` has `openScrapReward()`,
 `openShopManager()`, `openShopWindow()`,
@@ -291,6 +331,14 @@ For macros: `game.modules.get("motherboard-ferrond").api` has `openScrapReward()
 `openRustling(actor)`, `openRustlingOverview()`, `setRustling(actor, true)`, `markCorruption(actor)`,
 `advanceStage(actor)`, `maintenance(actor, by)`, `useOverdrive(actor)`, `startNewScene(actors)`,
 `rollFearDie(actor)` and `setFearDieDue(actor, true)`.
+
+Ferrond's calendar is `api.calendar`: `getDate()` (`{ day, week, year, month, beyond, named,
+whiteout, weeks, text }`), `format()`, `daysUntil("debyte" | "mendurance" | "whiteout" | "3/27/489")`,
+`advance(days)`, `setDate(day, week, year)`, `setYearLength(weeks)`, `rollYearLength(year)`,
+`knownYears()`, `getEvents({ date, from, to })`, `createEvent({ title, text, gmOnly, day, week, year,
+source, flags })`, `updateEvent(id, changes)`, `deleteEvent(id)`, `open()` and `openAnnouncement()`.
+Hooks: `motherboard-ferrond.newDay` (date, previous), `.debyteDay`, `.menduranceDay`, `.whiteout`,
+`.newYear` (only when time moves forward onto the day) and `.calendarEvents` (events).
 
 ## Install
 

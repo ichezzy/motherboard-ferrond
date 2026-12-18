@@ -181,3 +181,28 @@ test("year length: the roll is rounded and kept within the limits", async () => 
   // Early years barely move.
   assert.equal(rollWeeks(1, undefined, fixed(0.6, 0)).weeks, 65);
 });
+
+test("long rest: a rest of the group counts once, the next rest counts again", async () => {
+  const { restSignal, REST_GROUP_MS } = await import("../scripts/calendar-rules.mjs");
+  const sec = 1000;
+  const min = 60 * sec;
+  // Daggerheart's rest window: the players finish it one by one – one rest.
+  let r = restSignal(null, ["mara"], 0);
+  assert.equal(r.fresh, true);
+  r = restSignal(r.state, ["vanya"], 2 * min);
+  assert.equal(r.fresh, false);
+  r = restSignal(r.state, ["kael"], 3 * min);
+  assert.equal(r.fresh, false);
+  // Somebody who already rested rests again: a new rest (Quick Actions sends the whole party at once).
+  r = restSignal(r.state, ["mara", "vanya", "kael"], 4 * min);
+  assert.equal(r.fresh, true);
+  r = restSignal(r.state, ["mara", "vanya", "kael"], 4 * min + 38 * sec);
+  assert.equal(r.fresh, true);
+  // The same signal twice within a few seconds is still the same rest.
+  r = restSignal(r.state, ["mara"], 4 * min + 41 * sec);
+  assert.equal(r.fresh, false);
+  // After the group time anyone starts a new rest.
+  r = restSignal(r.state, ["nova"], 4 * min + 38 * sec + REST_GROUP_MS);
+  assert.equal(r.fresh, true);
+  assert.deepEqual(r.state.actors, ["nova"]);
+});

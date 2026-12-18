@@ -37,6 +37,13 @@
           "Name": "Year length: longest year",
           "Hint": "A roll never gives more weeks."
         }
+      },
+      "CalendarRest": {
+        "Name": "Calendar after a long rest",
+        "Hint": "What happens to Ferrond's date when the group takes a long rest. A rest of the whole group counts once.",
+        "auto": "Next day, without asking",
+        "ask": "Ask me",
+        "nothing": "Nothing"
       }
     },
     "Currency": {
@@ -856,6 +863,11 @@
         "Length": "{weeks} weeks ({days} days)",
         "BeyondWeeks": "{n} beyond the eighth month",
         "NoWeeks": "Roll or type the weeks."
+      },
+      "Rest": {
+        "Title": "Long rest",
+        "Ask": "{names} took a long rest. Move the calendar to the next day?",
+        "Moved": "Long rest: the calendar moves on to {date}."
       }
     }
   }

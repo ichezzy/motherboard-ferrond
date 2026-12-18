@@ -23,7 +23,8 @@ export const QUERY = {
   shopCommission: `${MODULE_ID}.shopCommission`,
   breakPart: `${MODULE_ID}.breakPart`,
   designRequest: `${MODULE_ID}.designRequest`,
-  violentOverride: `${MODULE_ID}.violentOverride`
+  violentOverride: `${MODULE_ID}.violentOverride`,
+  calendarRest: `${MODULE_ID}.calendarRest`
 };
 
 /* -------------------------------------------- */

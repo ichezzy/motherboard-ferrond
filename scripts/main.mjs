@@ -37,6 +37,7 @@ import { registerCalendarDisplay } from "./calendar-display.mjs";
 import { openCalendar, registerCalendarRefresh } from "./calendar-window.mjs";
 import { registerCalendarCards } from "./calendar-cards.mjs";
 import { openAnnouncement } from "./lumenwerk.mjs";
+import { registerCalendarRest } from "./calendar-rest.mjs";
 
 Hooks.once("init", () => {
   registerCurrencySetting();
@@ -63,6 +64,8 @@ Hooks.once("init", () => {
   registerStudyMoveSetting();
   // Ferrond's calendar: the known years (world setting) and Foundry's calendar set to Ferrond's.
   registerCalendar();
+  // After a long rest: the next day (automatically, after asking the GM, or not at all).
+  registerCalendarRest();
 
   // For macros: game.modules.get("motherboard-ferrond").api.openScrapReward() etc.
   game.modules.get(MODULE_ID).api = {

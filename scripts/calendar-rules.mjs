@@ -335,3 +335,27 @@ export function rollWeeks(year, scheme = ROLL_DEFAULTS, random = Math.random) {
   const raw = Math.round(value);
   return { year: int(year), mean, spread, z, value, raw, weeks: Math.min(s.max, Math.max(s.min, raw)), min: s.min, max: s.max };
 }
+
+/* -------------------------------------------- */
+/*  Long rest: one rest of the group            */
+/* -------------------------------------------- */
+
+/** Players finish a rest window one by one: their signals within this time are one rest of the group. */
+export const REST_GROUP_MS = 15 * 60000;
+/** The same signal twice within this time is still the same rest. */
+export const REST_ECHO_MS = 10000;
+
+/**
+ * Is this signal a new rest, or part of the rest that is going on? A new rest begins after
+ * REST_GROUP_MS, or as soon as somebody rests who already rested in the current one (they cannot
+ * rest twice in one rest). Returns { fresh, state } – keep state for the next signal.
+ */
+export function restSignal(state, actorIds, now) {
+  const ids = [...new Set(actorIds)];
+  const current = state ?? { started: -Infinity, last: -Infinity, actors: [] };
+  const age = now - current.started;
+  const again = ids.some(id => current.actors.includes(id));
+  const echo = now - current.last < REST_ECHO_MS;
+  if (age >= REST_GROUP_MS || (again && !echo)) return { fresh: true, state: { started: now, last: now, actors: ids } };
+  return { fresh: false, state: { ...current, last: now, actors: [...new Set([...current.actors, ...ids])] } };
+}
