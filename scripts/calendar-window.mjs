@@ -1,6 +1,7 @@
 /**
  * The calendar (for everyone): the months of the running year on the left, a month as 8 weeks × 8 days.
- * Today is highlighted, the Whiteout marked, all weeks past 64 are one block, the Overdraft.
+ * Today is highlighted, the Whiteout marked, all weeks past 64 are one block, the Overdraft. Above the
+ * months the whole year on one page: a cell per week, a click opens its month.
  * Earlier years cannot be looked at – each calendar only reaches the running year.
  * Click a day to see it and its events; the next events are listed below. Players see the public
  * events only. The GM also gets the controls: events (add, change, delete), a day on, a week on,
@@ -11,7 +12,7 @@ import {
   getDate, knownYears, advance, setDate, setYearLength, getEvents, createEvent, updateEvent, deleteEvent, CALENDAR_HOOK
 } from "./calendar.mjs";
 import {
-  DAYS_PER_WEEK, FULL_WEEKS, MAX_WEEKS, NAMED_DAYS, TITLE_MAX, TEXT_MAX, monthsOfYear, weeksOfMonth, monthOfWeek,
+  DAYS_PER_WEEK, FULL_WEEKS, MAX_WEEKS, NAMED_DAYS, TITLE_MAX, TEXT_MAX, REPEATS, monthsOfYear, weeksOfMonth, monthOfWeek, yearRows,
   isBeyond, formatDate, parseDate, eventsOn, upcomingEvents, daysBetween
 } from "./calendar-rules.mjs";
 import { durationText, monthLabel, namedLabel } from "./calendar-display.mjs";
@@ -32,6 +33,8 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     window: { title: "MBF.Calendar.Title", icon: "fa-solid fa-calendar-days", resizable: true },
     position: { width: 940, height: 720 },
     actions: {
+      mbfYear: CalendarWindow.#onYear,
+      mbfYearWeek: CalendarWindow.#onYearWeek,
       mbfMonth: CalendarWindow.#onMonth,
       mbfSelect: CalendarWindow.#onSelect,
       mbfAdvance: CalendarWindow.#onAdvance,
@@ -52,6 +55,8 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** The month on screen (1–8, 9 = the Overdraft); null follows today. */
   #month = null;
+  /** The whole year instead of a month? */
+  #yearView = false;
   /** The chosen day: { week, day } of the running year; null = today. */
   #selected = null;
   /** The year the window was drawn for (a new year resets month and choice). */
@@ -74,13 +79,15 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const isGM = game.user.isGM;
     const events = getEvents();
     const cellEvents = (day, week) => eventsOn(events, { day, week, year: today.year });
-    const eventView = ev => ({ id: ev.id, title: ev.title, text: ev.text, gmOnly: ev.gmOnly, date: ev.date });
+    const eventView = ev => ({
+      id: ev.id, title: ev.title, text: ev.text, gmOnly: ev.gmOnly, date: formatDate(ev), repeat: ev.repeat, repeatText: repeatText(ev)
+    });
 
     const nav = months.map(m => ({
       month: m,
       label: m > 8 ? L("MBF.Calendar.Beyond") : F("MBF.Calendar.MonthN", { n: m }),
       range: rangeText(weeksOfMonth(m, weeks)),
-      active: m === month,
+      active: !this.#yearView && m === month,
       current: m === today.month,
       beyond: m > 8
     }));
@@ -113,6 +120,38 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       })
     }));
 
+    // The whole year: a cell per week. What comes every week is left out, it would mark every cell.
+    const seldom = events.filter(ev => ev.repeat !== "week");
+    const yearView = !this.#yearView ? null : yearRows(weeks).map(row => ({
+      ...row,
+      label: row.month > 8 ? L("MBF.Calendar.Beyond") : F("MBF.Calendar.MonthN", { n: row.month }),
+      beyond: row.month > 8,
+      current: row.month === today.month,
+      weeks: row.weeks.map(({ week, exists }) => {
+        const evs = !exists ? [] : columns.flatMap(({ day }) => eventsOn(seldom, { day, week, year: today.year }).map(ev => ({ ev, day })));
+        const whiteout = week === today.weeks;
+        const titles = evs.map(({ ev, day }) => `${day}/${week}/${today.year} ${ev.title}`);
+        const notes = [
+          F("MBF.Calendar.WeekN", { n: week }),
+          !exists ? L("MBF.Calendar.NotThisYear") : "",
+          week === today.week ? L("MBF.Calendar.ThisWeek") : "",
+          whiteout ? L("MBF.Calendar.Whiteout") : ""
+        ].filter(Boolean).join(" · ");
+        return {
+          week, exists, whiteout, notes,
+          titles: titles.map(t => foundry.utils.escapeHTML(t)),   // a tooltip reads its text as HTML
+          cls: [
+            week === today.week ? "is-today" : week < today.week ? "is-past" : "",
+            whiteout ? "is-whiteout" : "",
+            sel.week === week ? "is-selected" : ""
+          ].filter(Boolean).join(" "),
+          marks: evs.slice(0, 4).map(({ ev }) => ({ gmOnly: ev.gmOnly })),
+          more: evs.length > 4 ? `+${evs.length - 4}` : "",
+          aria: [notes, ...titles].join(", ")
+        };
+      })
+    }));
+
     // The chosen day.
     const offset = (sel.week - today.week) * DAYS_PER_WEEK + (sel.day - today.day);
     const selName = sel.day === NAMED_DAYS.debyte ? "debyte" : sel.day === NAMED_DAYS.mendurance ? "mendurance" : null;
@@ -130,7 +169,7 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
 
     // The next events from today on (this year and later ones).
     const years = knownYears();
-    const upcoming = upcomingEvents(events, today, 8).map(ev => {
+    const upcoming = upcomingEvents(events, today, 8, years).map(ev => {
       const days = daysBetween(today, ev, years);
       return {
         ...eventView(ev),
@@ -150,6 +189,8 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       today: formatDate(today),
       sub: [monthLabel(today), whiteoutText].join(" · "),
       nav,
+      yearView,
+      yearTitle: F("MBF.Calendar.YearN", { year: today.year }),
       month,
       monthTitle: month > 8 ? L("MBF.Calendar.Beyond") : F("MBF.Calendar.MonthN", { n: month }),
       monthRange: F("MBF.Calendar.WeeksOf", { range: rangeText(weeksOfMonth(month, weeks)) }),
@@ -187,13 +228,34 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
+  static #onYear() {
+    this.#yearView = true;
+    this.render();
+  }
+
+  /** A week in the year: its month opens, with today or the first day of the week chosen. */
+  static #onYearWeek(event, target) {
+    const today = getDate();
+    const week = Number(target.dataset.week);
+    this.#show({ week, day: week === today.week ? today.day : 1 });
+  }
+
   static #onMonth(event, target) {
+    this.#yearView = false;
     this.#month = Number(target.dataset.month);
     this.render();
   }
 
   static #onSelect(event, target) {
-    this.#selected = { week: Number(target.dataset.week), day: Number(target.dataset.day) };
+    this.#show({ week: Number(target.dataset.week), day: Number(target.dataset.day) });
+  }
+
+  /** Choose a day and open its month (today's month keeps following today). */
+  #show({ week, day }) {
+    const month = monthOfWeek(week);
+    this.#yearView = false;
+    this.#month = month === getDate().month ? null : month;
+    this.#selected = { week, day };
     this.render();
   }
 
@@ -233,7 +295,7 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const yes = await foundry.applications.api.DialogV2.confirm({
       window: { title: L("MBF.Calendar.DeleteEvent"), icon: "fa-solid fa-trash" },
       classes: ["mbf-ui", "mb-gm"],
-      content: `<p class="mb-lead">${foundry.utils.escapeHTML(F("MBF.Calendar.DeleteAsk", { title: ev.title, date: ev.date }))}</p>`,
+      content: `<p class="mb-lead">${foundry.utils.escapeHTML(F(ev.repeat ? "MBF.Calendar.DeleteAskAll" : "MBF.Calendar.DeleteAsk", { title: ev.title, date: ev.date, repeat: repeatText(ev) }))}</p>`,
       rejectClose: false
     });
     if (yes) await run(() => deleteEvent(ev.id));
@@ -248,6 +310,13 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
 /** "1–8", or "65" for a single week. */
 const rangeText = weeks => (!weeks.length ? "" : weeks.length === 1 ? String(weeks[0]) : `${weeks[0]}–${weeks.at(-1)}`);
 
+/** "Every week", "Every month until 3/40/489" – "" for an event that comes once. */
+function repeatText(ev) {
+  if (!ev.repeat) return "";
+  const every = L(`MBF.Calendar.Repeat.${ev.repeat}`);
+  return ev.until ? F("MBF.Calendar.Repeat.Until", { every, date: formatDate(ev.until) }) : every;
+}
+
 /** GM: add (no id) or change an event. */
 async function eventDialog(ev) {
   const esc = v => foundry.utils.escapeHTML(String(v ?? ""));
@@ -255,6 +324,10 @@ async function eventDialog(ev) {
   const content = `<div class="mb-gm-main standard-form mbf-cal-event-form">
     <div class="form-group"><label>${esc(L("MBF.Calendar.EventTitle"))}</label><div class="form-fields"><input type="text" name="title" maxlength="${TITLE_MAX}" value="${esc(ev.title)}" required autofocus></div></div>
     <div class="form-group"><label>${esc(L("MBF.Calendar.EventDate"))}</label><div class="form-fields"><input type="text" name="date" value="${esc(date)}" placeholder="3/27/489"></div></div>
+    <div class="form-group"><label>${esc(L("MBF.Calendar.Repeat.Label"))}</label><div class="form-fields"><select name="repeat">
+      ${["", ...REPEATS].map(r => `<option value="${r}" ${(ev.repeat ?? "") === r ? "selected" : ""}>${esc(L(`MBF.Calendar.Repeat.${r || "once"}`))}</option>`).join("")}
+    </select></div></div>
+    <div class="form-group" data-mbf-until ${ev.repeat ? "" : "hidden"}><label>${esc(L("MBF.Calendar.Repeat.UntilLabel"))}</label><div class="form-fields"><input type="text" name="until" value="${ev.until ? esc(formatDate(ev.until)) : ""}" placeholder="${esc(L("MBF.Calendar.Repeat.NoEnd"))}"></div></div>
     <div class="form-group stacked"><label>${esc(L("MBF.Calendar.EventText"))}</label><textarea name="text" maxlength="${TEXT_MAX}" rows="3">${esc(ev.text)}</textarea></div>
     <div class="form-group"><label>${esc(L("MBF.Calendar.EventGmOnly"))}</label><div class="form-fields"><input type="checkbox" name="gmOnly" ${ev.gmOnly ? "checked" : ""}></div></div>
   </div>`;
@@ -263,6 +336,12 @@ async function eventDialog(ev) {
     classes: ["mbf-ui", "mb-gm", "mbf-calendar-dialog"],
     position: { width: 480 },
     content,
+    // The end only makes sense for an event that repeats.
+    render: (event, dialog) => {
+      const form = (dialog.element ?? dialog).querySelector(".mbf-cal-event-form");
+      const select = form?.querySelector("select[name='repeat']");
+      select?.addEventListener("change", () => { form.querySelector("[data-mbf-until]").hidden = !select.value; });
+    },
     ok: {
       label: L(ev.id ? "MBF.Calendar.Save" : "MBF.Calendar.AddEvent"),
       icon: "fa-solid fa-check",
@@ -272,7 +351,7 @@ async function eventDialog(ev) {
   });
   if (!data) return;
   const parsed = parseDate(data.date) ?? { day: NaN, week: NaN, year: NaN };
-  const changes = { title: data.title, text: data.text, gmOnly: !!data.gmOnly, ...parsed };
+  const changes = { title: data.title, text: data.text, gmOnly: !!data.gmOnly, repeat: data.repeat || null, until: String(data.until ?? "").trim() || null, ...parsed };
   await run(() => (ev.id ? updateEvent(ev.id, changes) : createEvent(changes)));
 }
 

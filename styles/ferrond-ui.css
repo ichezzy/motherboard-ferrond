@@ -498,6 +498,41 @@
 .mbf-ui.mbf-calendar .form-fields { display: flex; align-items: center; gap: var(--mb-space-8); }
 .mbf-ui.mbf-calendar input[name="mbfDate"] { max-width: 160px; }
 .mbf-ui.mbf-calendar input[name="mbfWeeks"] { max-width: 80px; }
+/* The whole year: a row per month, a cell per week */
+.mbf-ui .mbf-year-grid { display: grid; grid-template-columns: 92px repeat(8, minmax(0, 1fr)); gap: var(--mb-space-4); }
+.mbf-ui .mbf-year-month:not(#mb):not(#mb) {
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--mb-space-6) 0 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  text-align: left;
+  font: 700 13px var(--mb-font-head);
+  color: var(--mb-muted);
+  cursor: pointer;
+}
+.mbf-ui .mbf-year-month:not(#mb):not(#mb):hover { color: var(--mb-white); }
+.mbf-ui .mbf-year-month.is-current:not(#mb):not(#mb) { color: var(--mb-accent-soft); }
+.mbf-ui .mbf-year-month.is-beyond:not(#mb):not(#mb) { color: var(--mb-amber); }
+.mbf-ui .mbf-cal-day.mbf-year-week:not(#mb):not(#mb) { height: 46px; justify-content: space-between; }
+.mbf-ui .mbf-year-none {
+  display: flex;
+  align-items: flex-start;
+  height: 46px;
+  padding: var(--mb-space-4) var(--mb-space-6);
+  border: 1px dashed var(--mb-line);
+  border-radius: var(--mb-radius);
+  font: 700 14px var(--mb-font-head);
+  line-height: 1;
+  color: var(--mb-faint);
+  opacity: 0.45;
+}
+.mbf-ui .mbf-year-marks { display: flex; align-items: center; gap: 3px; min-height: 8px; }
+.mbf-ui .mbf-year-mark { width: 7px; height: 7px; border-radius: 50%; background: var(--mb-accent); }
+.mbf-ui .mbf-year-mark.is-secret { background: none; border: 1px solid var(--mb-text-2); }
+.mbf-ui .mbf-cal-day.is-today .mbf-year-mark:not(.is-secret) { background: var(--mb-white); }
 .mbf-ui .mbf-cal-day-top { display: flex; justify-content: space-between; align-items: center; }
 .mbf-ui .mbf-cal-ev {
   display: block;

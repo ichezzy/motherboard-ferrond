@@ -821,7 +821,8 @@
         "WeeksBeforeToday": "The year cannot end before today (week {week}).",
         "Days": "Give a number of days.",
         "NoTitle": "An event needs a title.",
-        "NoEvent": "That event does not exist (any more)."
+        "NoEvent": "That event does not exist (any more).",
+        "Until": "The last day lies before the first one."
       },
       "AddEvent": "Add event",
       "EditEvent": "Change event",
@@ -875,7 +876,22 @@
         "Title": "Long rest",
         "Ask": "{names} took a long rest. Move the calendar to the next day?",
         "Moved": "Long rest: the calendar moves on to {date}."
-      }
+      },
+      "DeleteAskAll": "Delete \"{title}\" ({repeat}, first on {date})? All its days go. To stop it instead, change it and set a last day.",
+      "Repeat": {
+        "Label": "Repeats",
+        "once": "Never",
+        "week": "Every week",
+        "month": "Every month",
+        "UntilLabel": "Last day",
+        "NoEnd": "no end",
+        "Until": "{every} until {date}"
+      },
+      "YearN": "Year {year}",
+      "WeekN": "Week {n}",
+      "ThisWeek": "this week",
+      "NotThisYear": "not in this year",
+      "HelpYear": "A row is a month, a cell a week. A click opens it. Dots are events (hollow: only you see them); what comes every week has no dot. Dashed weeks: the year ends before them."
     },
     "Expenses": {
       "Title": "Expenses",

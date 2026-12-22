@@ -25,6 +25,7 @@ import {
   START_YEARS, SECONDS_PER_DAY, DAYS_PER_WEEK, FULL_WEEKS, MONTHS, MIN_WEEKS, MAX_WEEKS, NAMED_DAYS, cleanYears,
   dateOfDay, dateOfTime, dayOfDate, dateProblem, parseDate, yearsForDate, setYearWeeks, yearStartDay,
   daysUntil as daysUntilRule, formatDate, cleanEvent, cleanEvents, visibleEvents, eventsOn, compareDates, daysBetween,
+  nextOccurrence, occurrencesBetween,
   ROLL_DEFAULTS, cleanScheme, rollWeeks
 } from "./calendar-rules.mjs";
 
@@ -235,18 +236,32 @@ function storedEvents() {
 
 /**
  * The events this user may see (the GM all, players only the public ones), in date order.
- *   getEvents()                      all
+ *   getEvents()                      all, a repeating event once with its first day
  *   getEvents({ date })              one day: { day, week, year } or "3/27/489"
  *   getEvents({ from, to })          a range (both days included; either may be left out)
+ * With a date or a range a repeating event is there for every day it falls on (without `to`: only for
+ * its next one). day, week, year and date are then that day, `first` is the first one.
  */
 export function getEvents({ date, from, to } = {}) {
-  let events = visibleEvents(storedEvents(), game.user.isGM);
-  const asDate = d => (typeof d === "string" ? parseDate(d) : d);
-  if (date) events = eventsOn(events, asDate(date));
-  if (from) events = events.filter(ev => compareDates(ev, asDate(from)) >= 0);
-  if (to) events = events.filter(ev => compareDates(ev, asDate(to)) <= 0);
-  return events.map(ev => ({ ...ev, date: formatDate(ev) }));
+  const events = visibleEvents(storedEvents(), game.user.isGM);
+  const on = (ev, day) => ({ ...ev, ...day, date: formatDate(day ?? ev), first: formatDate(ev) });
+  if (date) {
+    const day = asDate(date);
+    return day ? eventsOn(events, day).map(ev => on(ev, { day: day.day, week: day.week, year: day.year })) : [];
+  }
+  if (!from && !to) return events.map(ev => on(ev));
+  const years = knownYears();
+  return events
+    .flatMap(ev => {
+      const start = (from && asDate(from)) || ev;
+      if (to) return occurrencesBetween(ev, start, asDate(to) ?? start, years).map(day => on(ev, day));
+      const next = nextOccurrence(ev, start, years);
+      return next ? [on(ev, next)] : [];
+    })
+    .sort(compareDates);
 }
+
+const asDate = d => (typeof d === "string" ? parseDate(d) : d);
 
 /** Can an event sit on this date? Known years: a real day. Later years: any week up to 128. */
 function eventDateProblem(date) {
@@ -254,12 +269,23 @@ function eventDateProblem(date) {
   return problem === "MBF.Calendar.Error.UnknownYear" ? null : problem;
 }
 
+/** The last day of a repeating event (date or "3/40/489"); null when it has no end. */
+function eventUntil({ repeat, until }, first) {
+  if (!repeat || !until) return null;
+  const date = asDate(until);
+  const problem = date ? eventDateProblem(date) : "MBF.Calendar.Error.Invalid";
+  if (problem) throw new Error(L(problem));
+  if (compareDates(date, first) < 0) throw new Error(L("MBF.Calendar.Error.Until"));
+  return date;
+}
+
 async function saveEvents(events) {
   await game.settings.set(MODULE_ID, EVENTS_SETTING, { events });
 }
 
 /**
- * GM: a new event. { title, text, gmOnly, day, week, year, source, flags } – without a date it goes on today.
+ * GM: a new event. { title, text, gmOnly, day, week, year, repeat, until, source, flags } – without a
+ * date it goes on today. repeat: "week" or "month"; until: the last possible day (date or "3/40/489").
  * Returns the event (with its id).
  */
 export async function createEvent(data = {}) {
@@ -268,13 +294,13 @@ export async function createEvent(data = {}) {
   const date = { day: data.day ?? today.day, week: data.week ?? today.week, year: data.year ?? today.year };
   const problem = eventDateProblem(date);
   if (problem) throw new Error(L(problem));
-  const event = cleanEvent({ ...data, ...date, id: foundry.utils.randomID() });
+  const event = cleanEvent({ ...data, ...date, until: eventUntil(data, date), id: foundry.utils.randomID() });
   if (!event) throw new Error(L("MBF.Calendar.Error.NoTitle"));
   await saveEvents([...storedEvents(), event]);
   return event;
 }
 
-/** GM: change an event (any of title, text, gmOnly, day, week, year, flags). */
+/** GM: change an event (any of title, text, gmOnly, day, week, year, repeat, until, flags) – all its days. */
 export async function updateEvent(id, changes = {}) {
   requireGM();
   const events = storedEvents();
@@ -283,14 +309,14 @@ export async function updateEvent(id, changes = {}) {
   const merged = { ...events[index], ...changes, id };
   const problem = eventDateProblem(merged);
   if (problem) throw new Error(L(problem));
-  const event = cleanEvent(merged);
+  const event = cleanEvent({ ...merged, until: eventUntil(merged, merged) });
   if (!event) throw new Error(L("MBF.Calendar.Error.NoTitle"));
   events[index] = event;
   await saveEvents(events);
   return event;
 }
 
-/** GM: delete an event. */
+/** GM: delete an event (a repeating one with all its days). */
 export async function deleteEvent(id) {
   requireGM();
   const events = storedEvents();

@@ -208,37 +208,68 @@ export function monthsOfYear(weeks) {
   return out;
 }
 
+/**
+ * The year as a table: 8 rows (months) of 8 weeks, then the Overdraft in rows of 8.
+ * [{ month (9 = Overdraft), first (first row of its month), weeks: [{ week, exists }] }] – weeks of the
+ * 64 that this year does not reach are there with exists = false.
+ */
+export function yearRows(weeks) {
+  const rows = [];
+  for (let from = 1; from <= Math.max(FULL_WEEKS, weeks); from += WEEKS_PER_MONTH) {
+    const beyond = from > FULL_WEEKS;
+    const length = beyond ? Math.min(WEEKS_PER_MONTH, weeks - from + 1) : WEEKS_PER_MONTH;
+    rows.push({
+      month: monthOfWeek(from),
+      first: from <= FULL_WEEKS + 1,
+      weeks: Array.from({ length }, (_, n) => ({ week: from + n, exists: from + n <= weeks }))
+    });
+  }
+  return rows;
+}
+
 /* -------------------------------------------- */
 /*  Events                                      */
 /* -------------------------------------------- */
 
 /**
- * An event on a day: { id, day, week, year, title, text, gmOnly, source, flags }.
+ * An event on a day: { id, day, week, year, title, text, gmOnly, repeat, until, source, flags }.
+ * repeat: null (once), "week" (the same day every week) or "month" (the same day of the same week in
+ * every month, so every 8 weeks; the count starts again with each year, and the Overdraft goes on like
+ * a ninth month). day/week/year are then the first time; until is the last possible day (null = no end).
  * gmOnly hides it from the players (in the calendar; the world setting itself is readable by all).
  * source is the module that made it (e.g. "motherboard-quest-log"), flags its own data (e.g. a quest id).
  */
 export const TITLE_MAX = 80;
 export const TEXT_MAX = 500;
+export const REPEATS = ["week", "month"];
 
 /** Order of two dates: negative if a is earlier. */
 export const compareDates = (a, b) => a.year - b.year || a.week - b.week || a.day - b.day;
 export const sameDate = (a, b) => compareDates(a, b) === 0;
 
+/** Only day, week and year of a date, or null if it is not a possible one. */
+function plainDate(raw) {
+  const [day, week, year] = [int(raw?.day), int(raw?.week), int(raw?.year)];
+  if (![day, week, year].every(Number.isInteger)) return null;
+  return day < 1 || day > DAYS_PER_WEEK || week < 1 || week > MAX_WEEKS ? null : { day, week, year };
+}
+
 /** A clean event, or null if it has no title or no possible date. */
 export function cleanEvent(raw) {
   if (!raw || typeof raw !== "object") return null;
-  const day = int(raw.day);
-  const week = int(raw.week);
-  const year = int(raw.year);
+  const date = plainDate(raw);
   const title = String(raw.title ?? "").trim().slice(0, TITLE_MAX);
-  if (!title || ![day, week, year].every(Number.isInteger)) return null;
-  if (day < 1 || day > DAYS_PER_WEEK || week < 1 || week > MAX_WEEKS) return null;
+  if (!title || !date) return null;
+  const repeat = REPEATS.includes(raw.repeat) ? raw.repeat : null;
+  const until = repeat && raw.until ? plainDate(raw.until) : null;
   const id = String(raw.id ?? "").trim();
   if (!id) return null;
   return {
-    id, day, week, year, title,
+    id, ...date, title,
     text: String(raw.text ?? "").trim().slice(0, TEXT_MAX),
     gmOnly: raw.gmOnly === true,
+    repeat,
+    until: until && compareDates(until, date) >= 0 ? until : null,
     source: raw.source ? String(raw.source) : null,
     flags: raw.flags && typeof raw.flags === "object" ? JSON.parse(JSON.stringify(raw.flags)) : {}
   };
@@ -261,12 +292,59 @@ export function cleanEvents(raw) {
 /** What a user may see: the GM everything, players only the public events. */
 export const visibleEvents = (events, isGM) => cleanEvents(events).filter(ev => isGM || !ev.gmOnly);
 
-/** The events of one day. */
-export const eventsOn = (events, date) => events.filter(ev => sameDate(ev, date));
+/** Does an event fall on this date? (A repeating one also on its later days.) */
+export function occursOn(ev, date) {
+  if (!ev.repeat) return sameDate(ev, date);
+  if (ev.day !== date.day || compareDates(date, ev) < 0) return false;
+  if (ev.until && compareDates(date, ev.until) > 0) return false;
+  return ev.repeat === "week" || (date.week - ev.week) % WEEKS_PER_MONTH === 0;
+}
 
-/** The next events from a date on (that day included). */
-export function upcomingEvents(events, from, limit = 8) {
-  return events.filter(ev => compareDates(ev, from) >= 0).slice(0, limit);
+/** The events of one day. */
+export const eventsOn = (events, date) => events.filter(ev => occursOn(ev, date));
+
+/**
+ * The first day from `from` on (that day included) on which an event falls: { day, week, year } or null.
+ * years: the known years; a year whose length is not known counts as 64 weeks.
+ */
+export function nextOccurrence(ev, from, years = []) {
+  const first = { day: ev.day, week: ev.week, year: ev.year };
+  if (!ev.repeat) return compareDates(first, from) >= 0 ? first : null;
+  const at = compareDates(from, first) > 0 ? from : first;
+  const step = ev.repeat === "week" ? 1 : WEEKS_PER_MONTH;
+  let week = ev.day >= at.day ? at.week : at.week + 1;
+  // A short year may not have the week at all: then the next one that has it.
+  for (let year = at.year; year < at.year + 50; year++) {
+    week += (((ev.week - week) % step) + step) % step;
+    const length = years.find(y => y.year === year)?.weeks ?? Math.max(FULL_WEEKS, year === at.year ? at.week : 0);
+    if (week <= length) {
+      const date = { day: ev.day, week, year };
+      return ev.until && compareDates(date, ev.until) > 0 ? null : date;
+    }
+    week = 1;
+  }
+  return null;
+}
+
+/** All days from `from` to `to` (both included) on which an event falls, 1000 at most. */
+export function occurrencesBetween(ev, from, to, years = []) {
+  const out = [];
+  let next = nextOccurrence(ev, from, years);
+  while (next && compareDates(next, to) <= 0 && out.length < 1000) {
+    out.push(next);
+    next = ev.repeat ? nextOccurrence(ev, { ...next, day: next.day + 1 }, years) : null;
+  }
+  return out;
+}
+
+/** The next events from a date on (that day included), each once with its next day, in date order. */
+export function upcomingEvents(events, from, limit = 8, years = []) {
+  return events
+    .map(ev => ({ ev, next: nextOccurrence(ev, from, years) }))
+    .filter(x => x.next)
+    .sort((a, b) => compareDates(a.next, b.next))
+    .slice(0, limit)
+    .map(({ ev, next }) => ({ ...ev, ...next }));
 }
 
 /** Days from one date to another (null if either cannot be placed with the known years). */

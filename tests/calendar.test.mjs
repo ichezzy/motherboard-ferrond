@@ -217,3 +217,55 @@ test("long rest: a rest of the group counts once, the next rest counts again", a
   assert.equal(r.fresh, true);
   assert.deepEqual(r.state.actors, ["nova"]);
 });
+
+test("calendar events: every week, every month, until", async () => {
+  const { cleanEvent, occursOn, nextOccurrence, occurrencesBetween, upcomingEvents, formatDate } = await import("../scripts/calendar-rules.mjs");
+  const years = [{ year: 489, weeks: 67 }, { year: 490, weeks: 59 }, { year: 491, weeks: null }];
+  const make = (date, more) => { const [day, week, year] = date.split("/").map(Number); return cleanEvent({ id: date, title: "T", day, week, year, ...more }); };
+  const on = (ev, date) => { const [day, week, year] = date.split("/").map(Number); return occursOn(ev, { day, week, year }); };
+  const next = (ev, date) => { const [day, week, year] = date.split("/").map(Number); const d = nextOccurrence(ev, { day, week, year }, years); return d && formatDate(d); };
+
+  const weekly = make("3/27/489", { repeat: "week" });
+  assert.ok(on(weekly, "3/27/489") && on(weekly, "3/28/489") && on(weekly, "3/1/490"));
+  assert.ok(!on(weekly, "3/26/489") && !on(weekly, "4/28/489"));
+  assert.equal(next(weekly, "1/1/489"), "3/27/489");
+  assert.equal(next(weekly, "3/30/489"), "3/30/489");
+  assert.equal(next(weekly, "4/30/489"), "3/31/489");
+  assert.equal(next(weekly, "4/67/489"), "3/1/490");
+
+  // Week 27 is the third week of its month: 3, 11, 19 … 59, 67 – and again in the next year.
+  const monthly = make("3/27/489", { repeat: "month" });
+  assert.ok(on(monthly, "3/35/489") && on(monthly, "3/67/489") && on(monthly, "3/3/490"));
+  assert.ok(!on(monthly, "3/28/489") && !on(monthly, "3/19/489"));
+  assert.equal(next(monthly, "4/27/489"), "3/35/489");
+  assert.equal(next(monthly, "4/67/489"), "3/3/490");
+  // The eighth week of a month: 490 ends in week 59, so after week 56 comes week 8 of 491.
+  assert.equal(next(make("1/8/490", { repeat: "month" }), "2/56/490"), "1/8/491");
+
+  const ends = make("3/27/489", { repeat: "week", until: { day: 2, week: 30, year: 489 } });
+  assert.ok(on(ends, "3/29/489") && !on(ends, "3/30/489"));
+  assert.equal(next(ends, "4/29/489"), null);
+  // An end before the start, or without a repeat, is dropped; an unknown repeat is once.
+  assert.equal(make("3/27/489", { repeat: "week", until: { day: 1, week: 1, year: 489 } }).until, null);
+  assert.equal(make("3/27/489", { until: { day: 1, week: 40, year: 489 } }).until, null);
+  assert.equal(make("3/27/489", { repeat: "hour" }).repeat, null);
+
+  const range = occurrencesBetween(weekly, { day: 1, week: 66, year: 489 }, { day: 3, week: 2, year: 490 }, years).map(formatDate);
+  assert.deepEqual(range, ["3/66/489", "3/67/489", "3/1/490", "3/2/490"]);
+  // The list has every event once, with its next day, in date order.
+  const list = upcomingEvents([monthly, weekly, make("5/28/489")], { day: 4, week: 28, year: 489 }, 8, years);
+  assert.deepEqual(list.map(formatDate), ["5/28/489", "3/29/489", "3/35/489"]);
+});
+
+test("calendar: the year as a table of weeks", async () => {
+  const { yearRows } = await import("../scripts/calendar-rules.mjs");
+  const long = yearRows(67);
+  assert.equal(long.length, 9);
+  assert.deepEqual(long[8].weeks.map(w => w.week), [65, 66, 67]);
+  assert.equal(long[8].month, 9);
+  const short = yearRows(59);
+  assert.equal(short.length, 8);
+  assert.deepEqual(short[7].weeks.filter(w => !w.exists).map(w => w.week), [60, 61, 62, 63, 64]);
+  // More than eight Overdraft weeks: two rows, named once.
+  assert.deepEqual(yearRows(75).slice(8).map(r => [r.month, r.first, r.weeks.length]), [[9, true, 8], [9, false, 3]]);
+});

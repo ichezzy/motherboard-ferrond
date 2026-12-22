@@ -289,8 +289,14 @@ falls on 8/67/489, the third week of the Overdraft.
   *Overdraft*, all of them in one block – and a month as 8 weeks × 8 days. Today is highlighted,
   the Whiteout has a sun. Click a day to see it and its events; **Next events** lists the next eight.
   Earlier years cannot be looked at.
+- **The year** (above the months): all weeks on one page, a row per month and the Overdraft below. This
+  week is highlighted, the Whiteout has a sun, dots are events. Weeks a short year does not reach are
+  dashed. A click on a week opens its month.
 - **Events:** the GM adds, changes and deletes events on any day: title, a short note, and whether
-  everyone sees it or only the GM. Players see the public events in the grid and the list.
+  everyone sees it or only the GM. Players see the public events in the grid and the list. An event can
+  **repeat** every week or every month (the same day of the same week, so every 8 weeks; the count
+  starts again with each year), without end or up to a last day. A repeating event is one event:
+  changing or deleting it changes all its days. *Next events* lists it once, with its next day.
 - **GM controls** in the calendar: next day, next week, one day back, make the chosen day today, set
   a date, set the length of the running year, and **Lumenwerk's announcement**. Time never runs past
   the Whiteout: *Next week* stops on it. Setting a date in an earlier year forgets the lengths of the
@@ -363,7 +369,10 @@ Ferrond's calendar is `api.calendar`: `getDate()` (`{ day, week, year, month, be
 whiteout, weeks, text }`), `format()`, `daysUntil("debyte" | "mendurance" | "whiteout" | "3/27/489")`,
 `advance(days)`, `setDate(day, week, year)`, `setYearLength(weeks)`, `rollYearLength(year)`,
 `knownYears()`, `getEvents({ date, from, to })`, `createEvent({ title, text, gmOnly, day, week, year,
-source, flags })`, `updateEvent(id, changes)`, `deleteEvent(id)`, `open()` and `openAnnouncement()`.
+repeat, until, source, flags })` (`repeat`: `"week"` or `"month"`, `until`: the last possible day),
+`updateEvent(id, changes)`, `deleteEvent(id)`, `open()` and `openAnnouncement()`.
+With a `date` or a range `getEvents` gives a repeating event for every day it falls on, `first` is its
+first day.
 Hooks: `motherboard-ferrond.newDay` (date, previous), `.debyteDay`, `.menduranceDay`, `.whiteout`,
 `.newYear` (only when time moves forward onto the day) and `.calendarEvents` (events).
 

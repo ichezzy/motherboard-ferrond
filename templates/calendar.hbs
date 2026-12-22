@@ -9,6 +9,9 @@
 
   <div class="mb-body">
     <nav class="mb-rail" aria-label="{{localize 'MBF.Calendar.Months'}}">
+      <button type="button" class="mb-rail-btn {{#if yearView}}is-active{{/if}}" data-action="mbfYear"{{#if yearView}} aria-current="page"{{/if}}>
+        <i class="fa-solid fa-table-cells"></i><span>{{yearTitle}}</span>
+      </button>
       {{#each nav}}
       <button type="button" class="mb-rail-btn {{#if active}}is-active{{/if}}{{#if beyond}} mbf-cal-beyond{{/if}}" data-action="mbfMonth" data-month="{{month}}"{{#if active}} aria-current="page"{{/if}}>
         <i class="fa-solid {{#if beyond}}fa-forward{{else}}fa-calendar{{/if}}"></i><span>{{label}}</span>{{#if current}}<span class="mb-badge is-accent">{{localize "MBF.Calendar.Now"}}</span>{{else}}<span class="mb-count">{{range}}</span>{{/if}}
@@ -17,6 +20,34 @@
     </nav>
 
     <main class="mb-main">
+      {{#if yearView}}
+      <section>
+        <div class="mb-section-head">
+          <span class="mb-pill">{{yearTitle}}</span>
+          <span class="mb-caps">{{yearInfo}}</span>
+          <span class="mb-help" data-tooltip="{{localize 'MBF.Calendar.HelpYear'}}" aria-label="{{localize 'MBF.Calendar.HelpYear'}}">?</span>
+        </div>
+        <div class="mbf-year-grid">
+          {{#each yearView}}
+          {{#if first}}
+          <button type="button" class="mbf-year-month{{#if beyond}} is-beyond{{/if}}{{#if current}} is-current{{/if}}" data-action="mbfMonth" data-month="{{month}}">{{label}}</button>
+          {{else}}
+          <span></span>
+          {{/if}}
+          {{#each weeks}}
+          {{#if exists}}
+          <button type="button" class="mbf-cal-day mbf-year-week {{cls}}" data-action="mbfYearWeek" data-week="{{week}}" aria-label="{{aria}}" data-tooltip="{{notes}}{{#each titles}}<br>{{this}}{{/each}}">
+            <span class="mbf-cal-day-top"><span class="mbf-cal-num">{{week}}</span>{{#if whiteout}}<i class="fa-solid fa-sun mbf-cal-mark"></i>{{/if}}</span>
+            <span class="mbf-year-marks">{{#each marks}}<span class="mbf-year-mark{{#if gmOnly}} is-secret{{/if}}"></span>{{/each}}{{#if more}}<span class="mbf-cal-more">{{more}}</span>{{/if}}</span>
+          </button>
+          {{else}}
+          <div class="mbf-year-none" data-tooltip="{{notes}}" aria-label="{{notes}}">{{week}}</div>
+          {{/if}}
+          {{/each}}
+          {{/each}}
+        </div>
+      </section>
+      {{else}}
       <section>
         <div class="mb-section-head">
           <span class="mb-pill">{{monthTitle}}</span>
@@ -33,13 +64,14 @@
           {{#each days}}
           <button type="button" class="mbf-cal-day {{cls}}" data-action="mbfSelect" data-week="{{week}}" data-day="{{day}}" aria-label="{{label}}">
             <span class="mbf-cal-day-top"><span class="mbf-cal-num">{{day}}</span>{{#if whiteout}}<i class="fa-solid fa-sun mbf-cal-mark"></i>{{/if}}</span>
-            {{#each events}}<span class="mbf-cal-ev{{#if gmOnly}} is-secret{{/if}}">{{#if gmOnly}}<i class="fa-solid fa-eye-slash"></i> {{/if}}{{title}}</span>{{/each}}
+            {{#each events}}<span class="mbf-cal-ev{{#if gmOnly}} is-secret{{/if}}">{{#if gmOnly}}<i class="fa-solid fa-eye-slash"></i> {{/if}}{{#if repeat}}<i class="fa-solid fa-repeat"></i> {{/if}}{{title}}</span>{{/each}}
             {{#if more}}<span class="mbf-cal-more">{{more}}</span>{{/if}}
           </button>
           {{/each}}
           {{/each}}
         </div>
       </section>
+      {{/if}}
 
       <section class="mbf-cal-chosen">
         <div class="mb-section-head">
@@ -59,7 +91,7 @@
           {{#each chosen.events}}
           <div class="mbf-cal-event{{#if gmOnly}} is-secret{{/if}}">
             <div class="mbf-cal-event-main">
-              <strong>{{title}}</strong>{{#if gmOnly}} <span class="mb-chip">{{localize "MBF.Calendar.OnlyGM"}}</span>{{/if}}
+              <strong>{{title}}</strong>{{#if gmOnly}} <span class="mb-chip">{{localize "MBF.Calendar.OnlyGM"}}</span>{{/if}}{{#if repeat}} <span class="mb-chip"><i class="fa-solid fa-repeat"></i> {{repeatText}}</span>{{/if}}
               {{#if text}}<p class="mbf-cal-event-text">{{text}}</p>{{/if}}
             </div>
             {{#if @root.isGM}}
@@ -85,11 +117,11 @@
           {{#each upcoming}}
           {{#if thisYear}}
           <button type="button" class="mbf-cal-list-row{{#if gmOnly}} is-secret{{/if}}" data-action="mbfSelect" data-week="{{week}}" data-day="{{day}}">
-            <span class="mbf-cal-list-date">{{date}}</span><span class="mbf-cal-list-title">{{#if gmOnly}}<i class="fa-solid fa-eye-slash"></i> {{/if}}{{title}}</span><span class="mbf-cal-list-when">{{when}}</span>
+            <span class="mbf-cal-list-date">{{date}}</span><span class="mbf-cal-list-title">{{#if gmOnly}}<i class="fa-solid fa-eye-slash"></i> {{/if}}{{#if repeat}}<i class="fa-solid fa-repeat" data-tooltip="{{repeatText}}"></i> {{/if}}{{title}}</span><span class="mbf-cal-list-when">{{when}}</span>
           </button>
           {{else}}
           <div class="mbf-cal-list-row{{#if gmOnly}} is-secret{{/if}}">
-            <span class="mbf-cal-list-date">{{date}}</span><span class="mbf-cal-list-title">{{#if gmOnly}}<i class="fa-solid fa-eye-slash"></i> {{/if}}{{title}}</span><span class="mbf-cal-list-when">{{when}}</span>
+            <span class="mbf-cal-list-date">{{date}}</span><span class="mbf-cal-list-title">{{#if gmOnly}}<i class="fa-solid fa-eye-slash"></i> {{/if}}{{#if repeat}}<i class="fa-solid fa-repeat" data-tooltip="{{repeatText}}"></i> {{/if}}{{title}}</span><span class="mbf-cal-list-when">{{when}}</span>
           </div>
           {{/if}}
           {{/each}}
