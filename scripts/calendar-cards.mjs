@@ -1,6 +1,7 @@
 /**
  * What happens when a day begins (only the active GM's client acts, so nothing comes twice):
- *   Debyte Day      a card for the GM only: the CDBF collects
+ *   Debyte Day      a card for the GM only: the CDBF collects – unless expenses are collected,
+ *                   then their card comes instead (expenses.mjs)
  *   Mendurance Day  a card for everyone: Lumenwerk takes the grid down; if the Scrap Shack is open,
  *                   it closes or the GM is asked (setting)
  *   Whiteout        on the last Mendurance Day: its own card for everyone instead
@@ -11,6 +12,7 @@ import { MODULE_ID } from "./data.mjs";
 import { CALENDAR_HOOKS, SHOP_MENDURANCE_SETTING, getDate } from "./calendar.mjs";
 import { shopState, closeShop } from "./shop.mjs";
 import { esc } from "./gm.mjs";
+import { expensesDue } from "./expenses.mjs";
 
 const L = key => game.i18n.localize(key);
 const F = (key, data) => game.i18n.format(key, data);
@@ -34,7 +36,7 @@ async function post({ alias, whisper, ...card }) {
 }
 
 async function onDebyte(date) {
-  if (!game.user.isActiveGM) return;
+  if (!game.user.isActiveGM || expensesDue()) return;
   await post({
     alias: L("MBF.Calendar.CDBF"), whisper: gmIds(), kind: "debyte", icon: "fa-coins",
     head: L("MBF.Calendar.Card.DebyteHead"), date: date.text, lines: [esc(L("MBF.Calendar.Card.DebyteText"))]

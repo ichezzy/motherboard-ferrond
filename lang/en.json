@@ -44,6 +44,13 @@
         "auto": "Next day, without asking",
         "ask": "Ask me",
         "nothing": "Nothing"
+      },
+      "Expenses": {
+        "Name": "Expenses on Debyte Day",
+        "Hint": "Every Debyte Day the CDBF collects a week of each character's lifestyle from their money. Lifestyles and prices: Calendar → Expenses.",
+        "auto": "Collect automatically",
+        "ask": "Ask me first",
+        "off": "Off"
       }
     },
     "Currency": {
@@ -868,6 +875,61 @@
         "Title": "Long rest",
         "Ask": "{names} took a long rest. Move the calendar to the next day?",
         "Moved": "Long rest: the calendar moves on to {date}."
+      }
+    },
+    "Expenses": {
+      "Title": "Expenses",
+      "Characters": "Characters",
+      "Lifestyle": "Lifestyle",
+      "PerWeek": "Per week",
+      "Money": "Money",
+      "Debt": "Debt",
+      "Prices": "Prices per week",
+      "LivesLike": "Lives like",
+      "Tier": {
+        "none": "None",
+        "low": "Low",
+        "standard": "Standard",
+        "medium": "Medium",
+        "high": "High",
+        "luxurious": "Luxurious",
+        "custom": "Custom"
+      },
+      "Where": {
+        "low": "A bunk in Rostgrund, presslings",
+        "standard": "A room in Rostgrund",
+        "medium": "A flat in Nodport",
+        "high": "A flat with a workshop in Nodport",
+        "luxurious": "A flat in Cachemont"
+      },
+      "HelpCharacters": "Every Debyte Day the CDBF collects a week of the lifestyle from the character's money. What they cannot pay becomes debt and is collected first next time. Custom: type the character's own amount.",
+      "HelpPrices": "What a week costs for each lifestyle.",
+      "HelpYours": "On every Debyte Day the CDBF collects this from your money. Debt is collected first.",
+      "Yours": "Your expenses",
+      "TierOf": "Lifestyle of {actor}",
+      "PerWeekOf": "{amount} a week",
+      "Total": "{amount} a week in all",
+      "NextIn": "Next Debyte Day in {when}",
+      "NextToday": "Debyte Day is today",
+      "OffHint": "Expenses are off – nothing is collected on Debyte Day (Game Settings).",
+      "NoCharacters": "No player characters yet.",
+      "CollectNow": "Collect now",
+      "CollectNowHint": "Collect one week from everyone now – you see the list first.",
+      "ClearDebt": "Clear the debt of {actor}",
+      "ClearDebtAsk": "Clear the debt of {actor} ({amount})?",
+      "AskTitle": "Debyte Day — expenses",
+      "AskOne": "The CDBF collects this week's expenses:",
+      "AskMany": "The CDBF collects {weeks} weeks of expenses at once:",
+      "Short": "{amount} short",
+      "Collect": "Collect",
+      "Skip": "Skip",
+      "Skipped": "Expenses not collected.",
+      "Nothing": "Nobody has expenses or debt.",
+      "Card": {
+        "Paid": "{actor} paid {paid}.",
+        "PaidOwes": "{actor} paid {paid} and owes {debt}.",
+        "Nothing": "{actor} could not pay and owes {debt}.",
+        "Weeks": "{weeks} Debyte Days at once."
       }
     }
   }

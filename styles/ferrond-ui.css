@@ -591,3 +591,14 @@
 .mbf-ui.mbf-lumenwerk input[name="weeks"] { max-width: 90px; }
 .mbf-ui .mbf-lw-preview { margin: 0; font: 700 15px var(--mb-font-head); letter-spacing: 0.4px; color: var(--mb-accent-soft); }
 .mbf-ui .mbf-lw-actions { display: flex; justify-content: flex-end; }
+
+/* ============================================================
+   Expenses: lifestyle per character, prices per week
+   ============================================================ */
+.mbf-ui .mb-section-head .mbf-exp-collect { order: 3; flex: none; margin-left: auto; }
+.mbf-ui.mbf-expenses .mb-main { display: flex; flex-direction: column; gap: var(--mb-space-18); }
+.mbf-ui.mbf-expenses select { min-width: 140px; }
+.mbf-ui .mbf-exp-money { display: flex; align-items: center; gap: var(--mb-space-10); }
+.mbf-ui .mbf-exp-money label { display: inline-flex; align-items: center; gap: var(--mb-space-4); margin: 0; }
+.mbf-ui .mbf-exp-money input[type="number"] { width: 64px; flex: none; text-align: right; }
+.mbf-ui.mbf-expenses-ask .mb-table { margin-top: var(--mb-space-8); }

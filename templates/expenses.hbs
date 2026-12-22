@@ -1,0 +1,92 @@
+<div class="mb-app">
+  <header class="mb-head is-compact">
+    <div>
+      <h2 class="mb-title">{{localize "MBF.Expenses.Title"}}</h2>
+      <div class="mb-sub">{{sub}}</div>
+    </div>
+    <div class="mb-head-side"><span class="mb-brand">MOTHERBOARD</span></div>
+  </header>
+
+  <div class="mb-body">
+    <main class="mb-main">
+      <section>
+        <div class="mb-section-head">
+          <span class="mb-pill">{{localize "MBF.Expenses.Characters"}}</span>
+          <span class="mb-help" data-tooltip="{{localize 'MBF.Expenses.HelpCharacters'}}" aria-label="{{localize 'MBF.Expenses.HelpCharacters'}}">?</span>
+          {{#if total}}<span class="mb-caps">{{total}}</span>{{/if}}
+          {{#if hasRows}}<button type="button" class="mb-btn is-small is-ghost mbf-exp-collect" data-action="mbfCollect" data-tooltip="{{localize 'MBF.Expenses.CollectNowHint'}}"><i class="fa-solid fa-coins"></i> {{localize "MBF.Expenses.CollectNow"}}</button>{{/if}}
+        </div>
+        {{#if off}}<p class="mb-hint">{{localize "MBF.Expenses.OffHint"}}</p>{{/if}}
+        {{#if hasRows}}
+        <table class="mb-table">
+          <thead>
+            <tr>
+              <th>{{localize "MBF.UI.Character"}}</th>
+              <th>{{localize "MBF.Expenses.Lifestyle"}}</th>
+              <th>{{localize "MBF.Expenses.PerWeek"}}</th>
+              <th>{{localize "MBF.Expenses.Money"}}</th>
+              <th>{{localize "MBF.Expenses.Debt"}}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each rows}}
+            <tr>
+              <td><strong>{{name}}</strong></td>
+              <td>
+                <select data-mbf-tier="{{id}}" aria-label="{{tierAria}}">
+                  {{#each choices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+                </select>
+              </td>
+              <td>
+                {{#if isCustom}}
+                <div class="mbf-exp-money" data-mbf-custom="{{id}}">
+                  {{#each customInputs}}<label><input type="number" min="0" step="1" value="{{value}}" data-mbf-coin="{{d}}" aria-label="{{label}}"><span class="mb-caps">{{label}}</span></label>{{/each}}
+                </div>
+                {{else}}<span>{{weeklyText}}</span>{{/if}}
+              </td>
+              <td><span class="mb-hint">{{wallet}}</span></td>
+              <td>
+                {{#if debt}}
+                <span class="mb-chip is-warn">{{debtText}}<button type="button" data-action="mbfClearDebt" data-actor="{{id}}" data-tooltip="{{clearLabel}}" aria-label="{{clearLabel}}"><i class="fa-solid fa-xmark"></i></button></span>
+                {{else}}<span class="mb-hint">–</span>{{/if}}
+              </td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+        {{else}}
+        <p class="mb-hint">{{localize "MBF.Expenses.NoCharacters"}}</p>
+        {{/if}}
+      </section>
+
+      <section>
+        <div class="mb-section-head">
+          <span class="mb-pill">{{localize "MBF.Expenses.Prices"}}</span>
+          <span class="mb-help" data-tooltip="{{localize 'MBF.Expenses.HelpPrices'}}" aria-label="{{localize 'MBF.Expenses.HelpPrices'}}">?</span>
+        </div>
+        <table class="mb-table">
+          <thead>
+            <tr>
+              <th>{{localize "MBF.Expenses.Lifestyle"}}</th>
+              <th>{{localize "MBF.Expenses.LivesLike"}}</th>
+              <th>{{localize "MBF.Expenses.PerWeek"}}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each prices}}
+            <tr>
+              <td><strong>{{label}}</strong></td>
+              <td><span class="mb-hint">{{where}}</span></td>
+              <td>
+                <div class="mbf-exp-money" data-mbf-price="{{tier}}">
+                  {{#each inputs}}<label><input type="number" min="0" step="1" value="{{value}}" data-mbf-coin="{{d}}" aria-label="{{../label}} – {{label}}"><span class="mb-caps">{{label}}</span></label>{{/each}}
+                </div>
+              </td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+</div>

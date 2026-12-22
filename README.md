@@ -295,7 +295,7 @@ falls on 8/67/489, the third week of the Overdraft.
   a date, set the length of the running year, and **Lumenwerk's announcement**. Time never runs past
   the Whiteout: *Next week* stops on it. Setting a date in an earlier year forgets the lengths of the
   years after it.
-- **Cards** when time moves forward onto a day: Debyte Day for the GM only; Mendurance Day for
+- **Cards** when time moves forward onto a day: Debyte Day for the GM only (or the expenses card); Mendurance Day for
   everyone (an open Scrap Shack closes or the GM is asked – setting); on the last Mendurance Day the
   Whiteout card instead.
 - **Lumenwerk's announcement** opens for the GM on 1/1 of a new year: roll the length or type it,
@@ -305,6 +305,24 @@ falls on 8/67/489, the third week of the Overdraft.
   after that, kept between 50 and 72 weeks. The roll goes to the GM's chat only.
 - **Long rest:** the calendar moves to the next day automatically, after asking the GM, or not at all
   (setting). A rest of the whole group counts once.
+
+### Expenses
+
+Every player character has a **lifestyle**: Low, Standard, Medium, High, Luxurious, a custom amount,
+or none (the start). On every **Debyte Day** the CDBF collects a week of it from the character's Bits,
+Bytes and Chunks – breaking larger money and giving change. What they cannot pay becomes **debt**
+and is collected first on the next Debyte Day.
+
+- **The Expenses window** (GM, from the calendar's controls): each character's lifestyle, what a week
+  costs, their money and debt (a debt can be cleared); the prices per week below. **Collect now**
+  collects one week at once, after showing the list.
+- **Prices per week** (changeable): Low 1 Chunk (a bunk in Rostgrund), Standard 2 (a room there),
+  Medium 4 (a flat in Nodport), High 8 (a flat with a workshop in Nodport), Luxurious 32 (a flat in
+  Cachemont).
+- **Every Debyte Day counts once.** When time jumps over several, they are collected together;
+  stepping back and forward again collects nothing twice.
+- **The card** goes to the GM and the owners of the characters: who paid what, who owes what. It
+  replaces the plain Debyte card. Players see their lifestyle and debt in the calendar.
 
 ### Tech damage
 
@@ -319,6 +337,7 @@ Ferrond knows only physical and tech damage. The module names Daggerheart's magi
 - **Downtime move "Study a Blueprint"** – on by default; adds the move to both rest windows.
 - **Calendar after a long rest** – next day without asking, ask the GM (default), or nothing.
 - **Scrap Shack on Mendurance Day** – ask the GM (default), close it, or leave it open.
+- **Expenses on Debyte Day** – collect automatically (default), ask the GM first, or off.
 - **Year length** – Lumenwerk's roll after 488: the change of mean and spread per year, the shortest
   and the longest year.
 
@@ -340,6 +359,10 @@ whiteout, weeks, text }`), `format()`, `daysUntil("debyte" | "mendurance" | "whi
 source, flags })`, `updateEvent(id, changes)`, `deleteEvent(id)`, `open()` and `openAnnouncement()`.
 Hooks: `motherboard-ferrond.newDay` (date, previous), `.debyteDay`, `.menduranceDay`, `.whiteout`,
 `.newYear` (only when time moves forward onto the day) and `.calendarEvents` (events).
+
+Expenses are `api.expenses` (amounts in Bits): `get(actor)` (`{ tier, custom, debt }`),
+`set(actor, { tier, custom, debt })`, `prices()`, `setPrices({ low, standard, … })`,
+`collect({ weeks, ask })` and `open()`.
 
 ## Install
 

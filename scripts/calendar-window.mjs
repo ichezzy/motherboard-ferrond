@@ -17,6 +17,8 @@ import {
 import { durationText, monthLabel, namedLabel } from "./calendar-display.mjs";
 import { run } from "./rustling-window.mjs";
 import { openAnnouncement } from "./lumenwerk.mjs";
+import { EXPENSES_HOOK, expenseView } from "./expenses.mjs";
+import { openExpenses } from "./expenses-window.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = key => game.i18n.localize(key);
@@ -39,7 +41,8 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       mbfAddEvent: CalendarWindow.#onAddEvent,
       mbfEditEvent: CalendarWindow.#onEditEvent,
       mbfDeleteEvent: CalendarWindow.#onDeleteEvent,
-      mbfAnnounce: () => openAnnouncement()
+      mbfAnnounce: () => openAnnouncement(),
+      mbfExpenses: () => openExpenses()
     }
   };
 
@@ -161,6 +164,11 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
         : F("MBF.Calendar.YearInfo", { year: today.year, weeks: today.weeks, days: today.weeks * DAYS_PER_WEEK }),
       upcoming,
       hasUpcoming: upcoming.length > 0,
+      // Players see the lifestyle and debt of their own characters (the GM has the Expenses window).
+      expenses: isGM ? [] : game.actors
+        .filter(a => a.type === "character" && a.isOwner)
+        .map(expenseView)
+        .filter(e => e.tier !== "none" || e.debt > 0),
       maxWeeks: MAX_WEEKS,
       minWeeks: today.week
     };
@@ -280,4 +288,5 @@ export function registerCalendarRefresh() {
     if (app?.rendered) app.render();
   }, 50);
   Hooks.on(CALENDAR_HOOK, refresh);
+  Hooks.on(EXPENSES_HOOK, refresh);
 }

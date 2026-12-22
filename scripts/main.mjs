@@ -32,12 +32,14 @@ import {
 } from "./rustling.mjs";
 import { openRustling, registerRustlingRefresh } from "./rustling-window.mjs";
 import { openRustlingOverview, registerRustlingOverviewRefresh } from "./rustling-overview.mjs";
-import { registerCalendar, registerCalendarClock, calendarApi } from "./calendar.mjs";
+import { registerCalendar, registerCalendarClock, calendarApi, CALENDAR_HOOK } from "./calendar.mjs";
 import { registerCalendarDisplay } from "./calendar-display.mjs";
 import { openCalendar, registerCalendarRefresh } from "./calendar-window.mjs";
 import { registerCalendarCards } from "./calendar-cards.mjs";
 import { openAnnouncement } from "./lumenwerk.mjs";
 import { registerCalendarRest } from "./calendar-rest.mjs";
+import { registerExpenses, registerExpensesClock, expenseOf, setExpense, setPrices, prices, collectExpenses } from "./expenses.mjs";
+import { openExpenses, registerExpensesRefresh } from "./expenses-window.mjs";
 
 Hooks.once("init", () => {
   registerCurrencySetting();
@@ -66,6 +68,8 @@ Hooks.once("init", () => {
   registerCalendar();
   // After a long rest: the next day (automatically, after asking the GM, or not at all).
   registerCalendarRest();
+  // Expenses: every character's lifestyle, collected on Debyte Day.
+  registerExpenses();
 
   // For macros: game.modules.get("motherboard-ferrond").api.openScrapReward() etc.
   game.modules.get(MODULE_ID).api = {
@@ -78,7 +82,9 @@ Hooks.once("init", () => {
     useOverdrive, startNewScene, rollFearDie, setFearDieDue,
     openCalendar,
     // Ferrond's date: api.calendar.getDate() → { day, week, year, month, beyond, named, whiteout, text, … }
-    calendar: { ...calendarApi, open: openCalendar, openAnnouncement }
+    calendar: { ...calendarApi, open: openCalendar, openAnnouncement },
+    // Expenses: amounts in Bits. get(actor) → { tier, custom, debt }; set(actor, { tier, custom, debt }).
+    expenses: { get: expenseOf, set: setExpense, prices, setPrices, collect: collectExpenses, open: openExpenses }
   };
 });
 
@@ -105,6 +111,9 @@ Hooks.once("ready", async () => {
   registerCalendarDisplay();
   // Debyte Day, Mendurance Day, Whiteout: chat cards; 1/1 of a new year: Lumenwerk's announcement.
   registerCalendarCards();
+  // Debyte Day: the CDBF collects every character's expenses.
+  registerExpensesClock();
+  registerExpensesRefresh(CALENDAR_HOOK);
   // The end of a combat is a new scene for the Rustlings in it (Overdrive is ready again).
   registerSceneReset();
   // The long rest of "Daggerheart: Quick Actions" (its own downtime window).

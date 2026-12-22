@@ -99,11 +99,30 @@
         {{/if}}
       </section>
 
+      {{#if expenses.length}}
+      <section class="mbf-cal-expenses">
+        <div class="mb-section-head">
+          <span class="mb-pill">{{localize "MBF.Expenses.Yours"}}</span>
+          <span class="mb-help" data-tooltip="{{localize 'MBF.Expenses.HelpYours'}}" aria-label="{{localize 'MBF.Expenses.HelpYours'}}">?</span>
+        </div>
+        <div class="mbf-cal-list">
+          {{#each expenses}}
+          <div class="mbf-cal-list-row">
+            <span class="mbf-cal-list-date">{{name}}</span><span class="mbf-cal-list-title">{{tierLabel}} · {{weeklyText}}</span><span class="mbf-cal-list-when">{{#if debt}}<span class="mb-chip is-warn">{{localize "MBF.Expenses.Debt"}} {{debtText}}</span>{{/if}}</span>
+          </div>
+          {{/each}}
+        </div>
+      </section>
+      {{/if}}
+
       {{#if isGM}}
       <section class="mbf-cal-controls">
         <div class="mb-section-head">
           <span class="mb-pill">{{localize "MBF.Calendar.Controls"}}</span>
           <span class="mb-help" data-tooltip="{{localize 'MBF.Calendar.HelpControls'}}" aria-label="{{localize 'MBF.Calendar.HelpControls'}}">?</span>
+          <div class="mbf-cal-head-end">
+            <button type="button" class="mb-btn is-small is-ghost" data-action="mbfExpenses"><i class="fa-solid fa-wallet"></i> {{localize "MBF.Expenses.Title"}}</button>
+          </div>
         </div>
         <div class="mbf-cal-row">
           <button type="button" class="mb-btn" data-action="mbfAdvance" data-days="1"><i class="fa-solid fa-forward-step"></i> {{localize "MBF.Calendar.NextDay"}}</button>
