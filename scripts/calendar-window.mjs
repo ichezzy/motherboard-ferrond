@@ -1,7 +1,7 @@
 /**
  * The calendar (for everyone): the months of the running year on the left, a month as 8 weeks × 8 days.
- * Today is highlighted, the Whiteout marked, the weeks past 64 are a block of their own beyond the
- * eighth month. Earlier years cannot be looked at – each calendar only reaches the running year.
+ * Today is highlighted, the Whiteout marked, all weeks past 64 are one block, the Overdraft.
+ * Earlier years cannot be looked at – each calendar only reaches the running year.
  * Click a day to see it and its events; the next events are listed below. Players see the public
  * events only. The GM also gets the controls: events (add, change, delete), a day on, a week on,
  * make the chosen day today, set a date, set the length of the running year.
@@ -47,7 +47,7 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     body: { template: `modules/${MODULE_ID}/templates/calendar.hbs`, scrollable: [".mb-main"] }
   };
 
-  /** The month on screen (1–8, 9 = beyond the eighth month); null follows today. */
+  /** The month on screen (1–8, 9 = the Overdraft); null follows today. */
   #month = null;
   /** The chosen day: { week, day } of the running year; null = today. */
   #selected = null;

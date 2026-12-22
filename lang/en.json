@@ -768,7 +768,7 @@
       "Month7": "Month 7",
       "Month8": "Month 8",
       "MonthN": "Month {n}",
-      "Beyond": "Beyond the Eighth Month",
+      "Beyond": "Overdraft",
       "Months": "Months of the running year",
       "Week": "Week",
       "WeeksOf": "Weeks {range}",
@@ -791,7 +791,7 @@
       "Expand": "Show more",
       "Collapse": "Show less",
       "HelpGrid": "A month is 8 weeks of 8 days. Day 4 is Debyte Day, day 8 Mendurance Day. Click a day to see it.",
-      "HelpBeyond": "The weeks past 64. The Law of Eight does not know them, but this year has them.",
+      "HelpBeyond": "The Overdraft: every week past 64, however many. The Law of Eight does not know them, but this year has them.",
       "MakeToday": "Make this today",
       "Controls": "Controls",
       "HelpControls": "A day or a week on, or set a date as day/week/year. Time never runs past the Whiteout: it stops there, the new year starts with the next step. Going back to an earlier year forgets the lengths of the years after it.",
@@ -861,7 +861,7 @@
         "Roll": "Roll",
         "Apply": "Announce",
         "Length": "{weeks} weeks ({days} days)",
-        "BeyondWeeks": "{n} beyond the eighth month",
+        "BeyondWeeks": "{n} in the Overdraft",
         "NoWeeks": "Roll or type the weeks."
       },
       "Rest": {

@@ -276,7 +276,8 @@ The GM can correct a stage or clear a point in the Rustling window; everything e
 weeks as Lumenwerk announces and ends with the **Whiteout** on a Mendurance Day; then the next year
 starts with 1/1. Dates are written day/week/year: **3/27/489** is the third day of week 27 in 489.
 Day 4 is **Debyte Day** (the CDBF collects), day 8 **Mendurance Day** (Lumenwerk takes the grid down).
-489 has 67 weeks: its Whiteout falls on 8/67/489, three weeks beyond the eighth month.
+Every week past 64 is the **Overdraft** – however many there are. 489 has 67 weeks: its Whiteout
+falls on 8/67/489, the third week of the Overdraft.
 
 - **The clock** is Foundry's world time: a day is 86 400 seconds, world time 0 is 1/1/489. The module
   keeps the length of every year since 489. Foundry's own calendar is set to Ferrond's, so other
@@ -284,8 +285,8 @@ Day 4 is **Debyte Day** (the CDBF collects), day 8 **Mendurance Day** (Lumenwerk
 - **The date for everyone** sits bottom left, right above the player list: the date and month, the
   next Debyte or Mendurance Day and the countdown to the Whiteout. On a Mendurance Day it shows that
   the grid is down. The arrow folds it; a click on the date opens the calendar.
-- **The calendar** (everyone): the months of the running year on the left – weeks past 64 are a block
-  of their own, *Beyond the Eighth Month* – and a month as 8 weeks × 8 days. Today is highlighted,
+- **The calendar** (everyone): the months of the running year on the left – weeks past 64 are the
+  *Overdraft*, all of them in one block – and a month as 8 weeks × 8 days. Today is highlighted,
   the Whiteout has a sun. Click a day to see it and its events; **Next events** lists the next eight.
   Earlier years cannot be looked at.
 - **Events:** the GM adds, changes and deletes events on any day: title, a short note, and whether

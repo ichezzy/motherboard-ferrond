@@ -3,8 +3,8 @@
  *
  * 8 days are a week, 8 weeks a month, 8 months the full year (512 days) – like Bits, Bytes and Chunks.
  * The real year ends with the Whiteout on a Mendurance Day, after whole weeks, so a year has as many
- * weeks as Lumenwerk announces: sometimes fewer than 64, sometimes more. Weeks past 64 lie beyond the
- * eighth month. A date is written day/week/year: 3/27/489.
+ * weeks as Lumenwerk announces: sometimes fewer than 64, sometimes more. All weeks past 64 are the
+ * Overdraft. A date is written day/week/year: 3/27/489.
  *
  * Time is Foundry's world time: day 0 (world time 0) is 1/1 of the first year in the list. The list
  * holds every year whose length is known: [{ year: 489, weeks: 67 }]. After the last Whiteout the next
@@ -72,8 +72,8 @@ export function yearStartDay(year, years) {
   return pendingStart + (year - last.year - 1) * FULL_DAYS;
 }
 
-/** Month of a week: weeks 1–8 are month 1 … weeks 57–64 month 8; later weeks lie beyond the eighth month. */
-export const monthOfWeek = week => Math.ceil(week / WEEKS_PER_MONTH);
+/** Month of a week: weeks 1–8 are month 1 … weeks 57–64 month 8; every later week, however many, is month 9 – the Overdraft. */
+export const monthOfWeek = week => Math.min(Math.ceil(week / WEEKS_PER_MONTH), MONTHS + 1);
 export const isBeyond = week => week > FULL_WEEKS;
 
 /**
@@ -191,7 +191,7 @@ export function nextNamedDay(date) {
 /** A number of days as weeks and days: 325 → { weeks: 40, days: 5 }. */
 export const splitDays = n => ({ weeks: Math.floor(n / DAYS_PER_WEEK), days: n % DAYS_PER_WEEK });
 
-/** The weeks a month shows in a year of `weeks` weeks (month 9 = the weeks beyond the eighth month). */
+/** The weeks a month shows in a year of `weeks` weeks (month 9 = the Overdraft: all weeks past 64). */
 export function weeksOfMonth(month, weeks) {
   const from = (month - 1) * WEEKS_PER_MONTH + 1;
   const to = month > MONTHS ? weeks : Math.min(month * WEEKS_PER_MONTH, weeks);
@@ -200,7 +200,7 @@ export function weeksOfMonth(month, weeks) {
   return out;
 }
 
-/** The months a year has: 1 … 8, the block beyond the eighth month only if the year runs past 64 weeks. */
+/** The months a year has: 1 … 8, the Overdraft only if the year runs past 64 weeks. */
 export function monthsOfYear(weeks) {
   const count = Math.min(MONTHS, monthOfWeek(weeks));
   const out = Array.from({ length: count }, (_, n) => n + 1);

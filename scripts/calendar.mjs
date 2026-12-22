@@ -8,7 +8,7 @@
  *   components.year      years since 489 (Foundry counts from 0)
  *   components.day       day of the year (0-based)
  *   components.dayOfWeek 0–7 (3 = Debyte Day, 7 = Mendurance Day)
- *   components.month     0–7, 8 = beyond the eighth month
+ *   components.month     0–7, 8 = the Overdraft (weeks 65 and later)
  * The simpler way to read the date is the API: game.modules.get("motherboard-ferrond").api.calendar.
  *
  * Hooks (Hooks.callAll on every client; dates as from api.calendar.getDate()):
@@ -87,7 +87,7 @@ function timeOfDay(time = game.time.worldTime) {
 const dayName = n =>
   n === NAMED_DAYS.debyte ? "MBF.Calendar.Debyte" : n === NAMED_DAYS.mendurance ? "MBF.Calendar.Mendurance" : `MBF.Calendar.Day${n}`;
 
-/** Foundry's calendar config: 8 weekdays, 8 months of 64 days and the block beyond the eighth month. */
+/** Foundry's calendar config: 8 weekdays, 8 months of 64 days and the Overdraft. */
 export const FERROND_CALENDAR_CONFIG = {
   name: "Ferrond",
   description: "The calendar of Ferrond: 8 days a week, 8 weeks a month, a year of whole weeks that ends with the Whiteout.",

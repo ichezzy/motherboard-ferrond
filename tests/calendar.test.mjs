@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   FULL_DAYS, SECONDS_PER_DAY, START_YEARS, cleanYears, yearStartDay, dateOfDay, dateOfTime, formatDate,
   parseDate, dateProblem, dayOfDate, yearsForDate, setYearWeeks, daysUntil, nextNamedDay, splitDays,
-  weeksOfMonth, monthsOfYear
+  weeksOfMonth, monthsOfYear, monthOfWeek
 } from "../scripts/calendar-rules.mjs";
 
 const Y = START_YEARS;
@@ -90,7 +90,18 @@ test("calendar: countdowns", () => {
   assert.deepEqual(splitDays(325), { weeks: 40, days: 5 });
 });
 
-test("calendar: months and the block beyond the eighth month", () => {
+test("calendar: months and the Overdraft", () => {
+  // Every week past 64 is month 9, the Overdraft – also more than eight of them.
+  assert.equal(monthOfWeek(64), 8);
+  assert.equal(monthOfWeek(65), 9);
+  assert.equal(monthOfWeek(73), 9);
+  assert.equal(monthOfWeek(128), 9);
+  assert.deepEqual(weeksOfMonth(9, 80), Array.from({ length: 16 }, (_, n) => 65 + n));
+  assert.deepEqual(monthsOfYear(80), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  const late = dateOfDay(76 * 8, [{ year: 489, weeks: 80 }]);
+  assert.equal(late.week, 77);
+  assert.equal(late.month, 9);
+  assert.ok(late.beyond);
   assert.deepEqual(monthsOfYear(67), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
   assert.deepEqual(monthsOfYear(64), [1, 2, 3, 4, 5, 6, 7, 8]);
   assert.deepEqual(monthsOfYear(60), [1, 2, 3, 4, 5, 6, 7, 8]);
