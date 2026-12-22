@@ -164,11 +164,12 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
         : F("MBF.Calendar.YearInfo", { year: today.year, weeks: today.weeks, days: today.weeks * DAYS_PER_WEEK }),
       upcoming,
       hasUpcoming: upcoming.length > 0,
-      // Players see the lifestyle and debt of their own characters (the GM has the Expenses window).
+      // Players see the lifestyle, charges and debt of their own characters (the GM has the Expenses window).
       expenses: isGM ? [] : game.actors
         .filter(a => a.type === "character" && a.isOwner)
         .map(expenseView)
-        .filter(e => e.tier !== "none" || e.debt > 0),
+        .filter(e => e.tier !== "none" || e.charges.length > 0 || e.debt > 0)
+        .map(e => ({ ...e, hasLifestyle: e.tier !== "none" })),
       maxWeeks: MAX_WEEKS,
       minWeeks: today.week
     };

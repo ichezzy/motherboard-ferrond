@@ -1,13 +1,15 @@
 /**
  * The GM's Expenses window (from the calendar): every player character with their lifestyle, what a
- * week costs, their money and their debt; the prices per week below. Changes save at once.
+ * week costs, their money and their debt, below them their other charges (rates, licences …); the
+ * prices per week at the end. Changes save at once.
  * "Collect now" collects one week from everyone (after a question).
  */
 import { MODULE_ID, CURRENCY } from "./data.mjs";
 import { DENOMINATIONS, formatCost, cleanWallet } from "./money.mjs";
-import { CHOICES, TIERS, bitsToCost, costToBits } from "./expense-rules.mjs";
+import { CHOICES, TIERS, REASON_MAX, PAYMENTS_MAX, bitsToCost, costToBits } from "./expense-rules.mjs";
 import {
-  EXPENSES_HOOK, expensesMode, prices, expenseOf, expenseView, setExpense, setPrices, collectExpenses, money
+  EXPENSES_HOOK, expensesMode, prices, expenseOf, expenseView, setExpense, setPrices, collectExpenses, money,
+  addCharge, updateCharge, removeCharge
 } from "./expenses.mjs";
 import { daysUntil } from "./calendar.mjs";
 import { durationText } from "./calendar-display.mjs";
@@ -32,10 +34,13 @@ export class ExpensesWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     id: APP_ID,
     classes: ["mbf-expenses", "mbf-ui", "mb-gm"],
     window: { title: "MBF.Expenses.Title", icon: "fa-solid fa-wallet", resizable: true },
-    position: { width: 980, height: 640 },
+    position: { width: 1100, height: 680 },
     actions: {
       mbfCollect: ExpensesWindow.#onCollect,
-      mbfClearDebt: ExpensesWindow.#onClearDebt
+      mbfClearDebt: ExpensesWindow.#onClearDebt,
+      mbfAddCharge: ExpensesWindow.#onAddCharge,
+      mbfEditCharge: ExpensesWindow.#onEditCharge,
+      mbfRemoveCharge: ExpensesWindow.#onRemoveCharge
     }
   };
 
@@ -54,10 +59,12 @@ export class ExpensesWindow extends HandlebarsApplicationMixin(ApplicationV2) {
         customInputs: moneyInputs(view.custom),
         wallet: formatCost(cleanWallet(actor.system.gold)),
         tierAria: F("MBF.Expenses.TierOf", { actor: actor.name }),
-        clearLabel: F("MBF.Expenses.ClearDebt", { actor: actor.name })
+        clearLabel: F("MBF.Expenses.ClearDebt", { actor: actor.name }),
+        addLabel: F("MBF.Expenses.AddChargeTo", { actor: actor.name }),
+        hasCharges: view.charges.length > 0
       };
     });
-    const total = rows.reduce((sum, r) => sum + r.weekly, 0);
+    const total = rows.reduce((sum, r) => sum + r.total, 0);
     const next = daysUntil("debyte");
     const mode = expensesMode();
     return {
@@ -107,6 +114,30 @@ export class ExpensesWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     await run(() => collectExpenses({ weeks: 1, ask: true }));
   }
 
+  static async #onAddCharge(event, target) {
+    const actor = game.actors.get(target.dataset.actor);
+    if (actor) await chargeDialog(actor);
+  }
+
+  static async #onEditCharge(event, target) {
+    const actor = game.actors.get(target.dataset.actor);
+    const charge = actor && expenseOf(actor).charges.find(c => c.id === target.dataset.id);
+    if (charge) await chargeDialog(actor, charge);
+  }
+
+  static async #onRemoveCharge(event, target) {
+    const actor = game.actors.get(target.dataset.actor);
+    const charge = actor && expenseOf(actor).charges.find(c => c.id === target.dataset.id);
+    if (!charge) return;
+    const yes = await foundry.applications.api.DialogV2.confirm({
+      window: { title: L("MBF.Expenses.Title"), icon: "fa-solid fa-wallet" },
+      classes: ["mbf-ui", "mb-gm"],
+      content: `<p class="mb-lead">${esc(F("MBF.Expenses.RemoveChargeAsk", { actor: actor.name, reason: charge.reason }))}</p>`,
+      rejectClose: false
+    });
+    if (yes) await run(() => removeCharge(actor, charge.id));
+  }
+
   static async #onClearDebt(event, target) {
     const actor = game.actors.get(target.dataset.actor);
     if (!actor) return;
@@ -119,6 +150,32 @@ export class ExpensesWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     });
     if (yes) await run(() => setExpense(actor, { debt: 0 }));
   }
+}
+
+/** Add or change a recurring charge: reason, amount a week, number of payments (empty = until removed). */
+async function chargeDialog(actor, charge = null) {
+  const coins = moneyInputs(charge?.amount ?? 0)
+    .map(i => `<label><input type="number" name="${i.d}" min="0" step="1" value="${i.value}"><span class="mb-caps">${esc(i.label)}</span></label>`).join("");
+  const content = `<div class="mb-gm-main standard-form mbf-exp-charge-form">
+    <div class="form-group"><label>${esc(L("MBF.Expenses.Reason"))}</label><div class="form-fields"><input type="text" name="reason" maxlength="${REASON_MAX}" value="${esc(charge?.reason ?? "")}" placeholder="${esc(L("MBF.Expenses.ReasonHint"))}" required autofocus></div></div>
+    <div class="form-group"><label>${esc(L("MBF.Expenses.PerWeek"))}</label><div class="form-fields mbf-exp-money">${coins}</div></div>
+    <div class="form-group"><label>${esc(L("MBF.Expenses.Payments"))}</label><div class="form-fields"><input type="number" name="left" min="1" max="${PAYMENTS_MAX}" step="1" value="${charge?.left ?? ""}" placeholder="${esc(L("MBF.Expenses.UntilRemoved"))}"></div></div>
+  </div>`;
+  const data = await foundry.applications.api.DialogV2.prompt({
+    window: { title: F(charge ? "MBF.Expenses.EditChargeOf" : "MBF.Expenses.AddChargeTo", { actor: actor.name }), icon: "fa-solid fa-file-invoice-dollar" },
+    classes: ["mbf-ui", "mb-gm", "mbf-expenses-dialog"],
+    position: { width: 520 },
+    content,
+    ok: {
+      label: L(charge ? "MBF.Calendar.Save" : "MBF.Expenses.AddCharge"),
+      icon: "fa-solid fa-check",
+      callback: (event, button) => new foundry.applications.ux.FormDataExtended(button.form).object
+    },
+    rejectClose: false
+  });
+  if (!data) return;
+  const changes = { reason: data.reason, amount: costToBits(data), left: data.left };
+  await run(() => (charge ? updateCharge(actor, charge.id, changes) : addCharge(actor, changes)));
 }
 
 /** GM: open the Expenses window. */

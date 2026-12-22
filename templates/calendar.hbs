@@ -107,8 +107,8 @@
         </div>
         <div class="mbf-cal-list">
           {{#each expenses}}
-          <div class="mbf-cal-list-row">
-            <span class="mbf-cal-list-date">{{name}}</span><span class="mbf-cal-list-title">{{tierLabel}} · {{weeklyText}}</span><span class="mbf-cal-list-when">{{#if debt}}<span class="mb-chip is-warn">{{localize "MBF.Expenses.Debt"}} {{debtText}}</span>{{/if}}</span>
+          <div class="mbf-cal-list-row mbf-cal-expense">
+            <span class="mbf-cal-list-date">{{name}}</span><span class="mbf-cal-list-title">{{#if hasLifestyle}}<span>{{tierLabel}} · {{weeklyText}}</span>{{/if}}{{#each charges}}<span>{{reason}} · {{amountText}}{{#if leftText}} <em>{{leftText}}</em>{{/if}}</span>{{/each}}</span><span class="mbf-cal-list-when">{{#if debt}}<span class="mb-chip is-warn">{{localize "MBF.Expenses.Debt"}} {{debtText}}</span>{{/if}}</span>
           </div>
           {{/each}}
         </div>

@@ -38,7 +38,7 @@ import { openCalendar, registerCalendarRefresh } from "./calendar-window.mjs";
 import { registerCalendarCards } from "./calendar-cards.mjs";
 import { openAnnouncement } from "./lumenwerk.mjs";
 import { registerCalendarRest } from "./calendar-rest.mjs";
-import { registerExpenses, registerExpensesClock, expenseOf, setExpense, setPrices, prices, collectExpenses } from "./expenses.mjs";
+import { registerExpenses, registerExpensesClock, expenseOf, setExpense, setPrices, prices, collectExpenses, addCharge, updateCharge, removeCharge } from "./expenses.mjs";
 import { openExpenses, registerExpensesRefresh } from "./expenses-window.mjs";
 
 Hooks.once("init", () => {
@@ -83,8 +83,9 @@ Hooks.once("init", () => {
     openCalendar,
     // Ferrond's date: api.calendar.getDate() → { day, week, year, month, beyond, named, whiteout, text, … }
     calendar: { ...calendarApi, open: openCalendar, openAnnouncement },
-    // Expenses: amounts in Bits. get(actor) → { tier, custom, debt }; set(actor, { tier, custom, debt }).
-    expenses: { get: expenseOf, set: setExpense, prices, setPrices, collect: collectExpenses, open: openExpenses }
+    // Expenses: amounts in Bits. get(actor) → { tier, custom, debt, charges }; set(actor, { tier, custom, debt });
+    // addCharge(actor, { reason, amount, left }) – left = number of payments, empty = until removed.
+    expenses: { get: expenseOf, set: setExpense, prices, setPrices, addCharge, updateCharge, removeCharge, collect: collectExpenses, open: openExpenses }
   };
 });
 

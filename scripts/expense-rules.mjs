@@ -1,6 +1,7 @@
 /**
  * Expenses as plain functions: every character's lifestyle costs money each week, and the CDBF
- * collects it on Debyte Day. What a character cannot pay stays as debt and is collected first next time.
+ * collects it on Debyte Day, together with their other charges (rates, licences …: a reason and an
+ * amount a week). What a character cannot pay stays as debt and is collected first next time.
  * Amounts are whole Bits (8 Bits = 1 Byte, 8 Bytes = 1 Chunk). No Foundry globals in here
  * (tested in tests/expenses.test.mjs).
  */
@@ -28,13 +29,35 @@ export function cleanPrices(prices) {
   return Object.fromEntries(TIERS.map(t => [t, prices?.[t] == null ? DEFAULT_PRICES[t] : bits(prices[t])]));
 }
 
-/** A character's expenses flag: { tier, custom (Bits a week), debt (Bits) }. */
-export function cleanExpense(flag) {
-  const tier = CHOICES.includes(flag?.tier) ? flag.tier : "none";
-  return { tier, custom: bits(flag?.custom), debt: bits(flag?.debt) };
+/** Longest reason, most charges per character, most payments of one charge. */
+export const REASON_MAX = 60;
+export const CHARGES_MAX = 20;
+export const PAYMENTS_MAX = 999;
+
+/**
+ * One recurring charge: { id, reason, amount (Bits a week), left (payments still to come, null =
+ * until it is removed) }. Null when it has no reason, no amount or no payments left.
+ */
+export function cleanCharge(charge) {
+  const reason = String(charge?.reason ?? "").trim().slice(0, REASON_MAX);
+  const amount = bits(charge?.amount);
+  const left = charge?.left === null || charge?.left === undefined || charge.left === ""
+    ? null : Math.min(PAYMENTS_MAX, Math.max(0, Math.trunc(Number(charge.left) || 0)));
+  if (!reason || !amount || left === 0) return null;
+  return { id: String(charge?.id ?? ""), reason, amount, left };
 }
 
-/** What a week costs this character, in Bits. */
+/** A character's expenses flag: { tier, custom (Bits a week), debt (Bits), charges }. */
+export function cleanExpense(flag) {
+  const tier = CHOICES.includes(flag?.tier) ? flag.tier : "none";
+  const charges = (Array.isArray(flag?.charges) ? flag.charges : []).map(cleanCharge).filter(Boolean).slice(0, CHARGES_MAX);
+  return { tier, custom: bits(flag?.custom), debt: bits(flag?.debt), charges };
+}
+
+/** The other charges of one week, in Bits. */
+export const chargesPerWeek = expense => bits(cleanExpense(expense).charges.reduce((sum, c) => sum + c.amount, 0));
+
+/** What a week of the lifestyle costs this character, in Bits. */
 export function weeklyCost(expense, prices) {
   const e = cleanExpense(expense);
   if (e.tier === "none") return 0;
@@ -82,13 +105,28 @@ export function collect(wallet, due) {
 }
 
 /**
- * One character on Debyte Day: the old debt comes first, then `weeks` weeks of the lifestyle.
- * Returns { due, paid, debt, wallet, weekly } – or null when nothing is due.
+ * One character on Debyte Day: the old debt, `weeks` weeks of the lifestyle and of every charge.
+ * A charge with a number of payments counts them down and ends after the last one – also when the
+ * character cannot pay (then the amount is part of the debt).
+ * Returns null when nothing is due, otherwise
+ *   { due, paid, debt, wallet,
+ *     oldDebt, lifestyle       parts of `due`, in Bits
+ *     billed                   the other parts: [{ reason, amount, last }]
+ *     charges }                the charges that stay
  */
 export function chargeCharacter({ wallet, expense, prices, weeks = 1 }) {
   const e = cleanExpense(expense);
-  const weekly = weeklyCost(e, prices);
-  const due = bits(e.debt + weekly * Math.max(0, Math.trunc(weeks)));
+  const count = Math.max(0, Math.trunc(weeks));
+  const lifestyle = bits(weeklyCost(e, prices) * count);
+  const billed = [];
+  const charges = [];
+  for (const c of e.charges) {
+    const times = c.left === null ? count : Math.min(count, c.left);
+    const left = c.left === null ? null : c.left - times;
+    if (times) billed.push({ reason: c.reason, amount: bits(c.amount * times), last: left === 0 });
+    if (left !== 0) charges.push({ ...c, left });
+  }
+  const due = bits(e.debt + lifestyle + billed.reduce((sum, b) => sum + b.amount, 0));
   if (!due) return null;
-  return { due, weekly, ...collect(wallet, due) };
+  return { due, oldDebt: e.debt, lifestyle, billed, charges, ...collect(wallet, due) };
 }

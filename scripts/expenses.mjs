@@ -1,20 +1,24 @@
 /**
  * Expenses: every player character has a lifestyle (Low … Luxurious, a custom amount, or none).
- * On every Debyte Day the CDBF collects a week of it from the character's money (Bits, Bytes,
- * Chunks on the sheet); what they cannot pay stays as debt and is collected first next time.
+ * On top of it the GM can add recurring charges (a rate, a licence …: reason, amount a week, and a
+ * number of payments or until removed). On every Debyte Day the CDBF collects a week of all that from
+ * the character's money (Bits, Bytes, Chunks on the sheet); what they cannot pay stays as debt and is
+ * collected first next time.
  *
  * World setting "Expenses on Debyte Day": collect automatically, ask the GM first, or off.
  * Only the active GM collects. Every Debyte Day counts once – also when time jumps over several
  * (they are collected together), and not again when the GM steps back and forward.
  *
- * Data: actor flag `expenses` = { tier, custom (Bits a week), debt (Bits) };
+ * Data: actor flag `expenses` = { tier, custom (Bits a week), debt (Bits), charges: [{ id, reason,
+ * amount (Bits a week), left (payments, null = until removed) }] };
  * world setting `expensePrices` = Bits a week per tier.
  */
 import { MODULE_ID } from "./data.mjs";
 import { CALENDAR_HOOKS, getDate } from "./calendar.mjs";
 import { formatCost, cleanWallet } from "./money.mjs";
 import {
-  CHOICES, DEFAULT_PRICES, cleanPrices, cleanExpense, weeklyCost, bitsToCost, debyteDaysBetween, chargeCharacter
+  CHOICES, DEFAULT_PRICES, CHARGES_MAX, cleanPrices, cleanExpense, cleanCharge, weeklyCost, chargesPerWeek, bitsToCost,
+  debyteDaysBetween, chargeCharacter
 } from "./expense-rules.mjs";
 import { overviewCharacters } from "./crafting-overview.mjs";
 import { cardHtml } from "./calendar-cards.mjs";
@@ -72,23 +76,67 @@ export const expensesMode = () => game.settings.get(MODULE_ID, EXPENSES_MODE_SET
 export const prices = () => cleanPrices(game.settings.get(MODULE_ID, EXPENSES_PRICES_SETTING));
 export const expenseOf = actor => cleanExpense(actor?.getFlag(MODULE_ID, FLAG));
 
-/** What the calendar shows about a character: lifestyle, cost per week, debt. */
+const perWeek = n => F("MBF.Expenses.PerWeekOf", { amount: money(n) });
+
+/** "6 payments left", "Last payment" or "" (runs until it is removed). */
+export function leftText(left) {
+  if (left === null) return "";
+  return left === 1 ? L("MBF.Expenses.LastPayment") : F("MBF.Expenses.PaymentsLeft", { n: left });
+}
+
+/** What the windows show about a character: lifestyle, other charges, cost per week, debt. */
 export function expenseView(actor) {
   const e = expenseOf(actor);
   const weekly = weeklyCost(e, prices());
+  const total = weekly + chargesPerWeek(e);
   return {
     id: actor.id, name: actor.name, tier: e.tier, tierLabel: tierLabel(e.tier),
-    weekly, weeklyText: weekly ? F("MBF.Expenses.PerWeekOf", { amount: money(weekly) }) : "–",
+    weekly, weeklyText: weekly ? perWeek(weekly) : "–",
+    charges: e.charges.map(c => ({ ...c, amountText: perWeek(c.amount), leftText: leftText(c.left) })),
+    total, totalText: total ? perWeek(total) : "–",
     debt: e.debt, debtText: e.debt ? money(e.debt) : "", custom: e.custom
   };
 }
 
-/** GM: change a character's lifestyle ({ tier, custom }) or debt ({ debt }), in Bits. */
+/** GM: change a character's lifestyle ({ tier, custom }), debt ({ debt }) or charges, amounts in Bits. */
 export async function setExpense(actor, changes) {
   if (!game.user.isGM) throw new Error(L("MBF.GM.OnlyGM"));
   const next = cleanExpense({ ...expenseOf(actor), ...changes });
   await actor.setFlag(MODULE_ID, FLAG, next);
   return next;
+}
+
+/** A charge as typed, checked: reason, amount and payments (empty = until removed). */
+function checkedCharge(data) {
+  if (!String(data.reason ?? "").trim()) throw new Error(L("MBF.Expenses.Error.Reason"));
+  if (!(Number(data.amount) >= 1)) throw new Error(L("MBF.Expenses.Error.Amount"));
+  const open = data.left === null || data.left === undefined || data.left === "";
+  if (!open && !(Number(data.left) >= 1)) throw new Error(L("MBF.Expenses.Error.Payments"));
+  return cleanCharge(data);
+}
+
+/** GM: a new recurring charge { reason, amount (Bits a week), left (payments; empty = until removed) }. */
+export async function addCharge(actor, data) {
+  const { charges } = expenseOf(actor);
+  if (charges.length >= CHARGES_MAX) throw new Error(F("MBF.Expenses.Error.TooMany", { max: CHARGES_MAX }));
+  const charge = checkedCharge({ ...data, id: foundry.utils.randomID() });
+  await setExpense(actor, { charges: [...charges, charge] });
+  return charge;
+}
+
+/** GM: change a charge. */
+export async function updateCharge(actor, id, changes) {
+  const { charges } = expenseOf(actor);
+  const old = charges.find(c => c.id === id);
+  if (!old) throw new Error(L("MBF.Expenses.Error.Gone"));
+  const charge = checkedCharge({ ...old, ...changes, id });
+  await setExpense(actor, { charges: charges.map(c => (c.id === id ? charge : c)) });
+  return charge;
+}
+
+/** GM: remove a charge. */
+export async function removeCharge(actor, id) {
+  await setExpense(actor, { charges: expenseOf(actor).charges.filter(c => c.id !== id) });
 }
 
 /** GM: new prices (Bits a week per tier; missing tiers stay). */
@@ -103,7 +151,7 @@ export function expensesDue() {
   const p = prices();
   return overviewCharacters().some(actor => {
     const e = expenseOf(actor);
-    return e.debt > 0 || weeklyCost(e, p) > 0;
+    return e.debt > 0 || e.charges.length > 0 || weeklyCost(e, p) > 0;
   });
 }
 
@@ -119,8 +167,19 @@ function bill(weeks) {
   }).filter(Boolean);
 }
 
+/** What a sum is made of: "Lifestyle 2 Chunks + Sanfid rate 4 Bytes" – "" when it is the lifestyle alone. */
+function partsText(r) {
+  if (!r.billed.length && !(r.oldDebt && r.lifestyle)) return r.oldDebt ? L("MBF.Expenses.OldDebt") : "";
+  return [
+    ...(r.oldDebt ? [`${L("MBF.Expenses.OldDebt")} ${money(r.oldDebt)}`] : []),
+    ...(r.lifestyle ? [`${L("MBF.Expenses.Lifestyle")} ${money(r.lifestyle)}`] : []),
+    ...r.billed.map(b => `${b.reason} ${money(b.amount)}${b.last ? ` (${L("MBF.Expenses.LastPayment")})` : ""}`)
+  ].join(" + ");
+}
+const partsHtml = r => (partsText(r) ? `<span class="mbf-exp-parts">${esc(partsText(r))}</span>` : "");
+
 async function askToCollect(rows, weeks) {
-  const lines = rows.map(r => `<tr><td><strong>${esc(r.actor.name)}</strong></td><td>${esc(money(r.due))}</td>`
+  const lines = rows.map(r => `<tr><td><strong>${esc(r.actor.name)}</strong></td><td>${esc(money(r.due))}${partsHtml(r)}</td>`
     + `<td>${r.debt ? `<span class="mb-chip is-warn">${esc(F("MBF.Expenses.Short", { amount: money(r.debt) }))}</span>` : ""}</td></tr>`).join("");
   return foundry.applications.api.DialogV2.confirm({
     window: { title: L("MBF.Expenses.AskTitle"), icon: "fa-solid fa-coins" },
@@ -134,7 +193,7 @@ async function askToCollect(rows, weeks) {
 }
 
 /**
- * GM: collect `weeks` weeks of expenses now (debts first). ask: show the list and wait for a yes.
+ * GM: collect `weeks` weeks of expenses and charges now (debts first). ask: show the list and wait for a yes.
  * Posts the Debyte card (to the GM and the owners of the characters). Returns the rows collected.
  */
 export async function collectExpenses({ weeks = 1, date = getDate(), ask = false } = {}) {
@@ -155,7 +214,7 @@ export async function collectExpenses({ weeks = 1, date = getDate(), ask = false
       "system.gold.coins": wallet.coins,
       "system.gold.handfuls": wallet.handfuls,
       "system.gold.bags": wallet.bags,
-      [`flags.${MODULE_ID}.${FLAG}`]: { ...expenseOf(r.actor), debt: r.debt }
+      [`flags.${MODULE_ID}.${FLAG}`]: { ...expenseOf(r.actor), debt: r.debt, charges: r.charges }
     });
   }
   if (rows.length) await postExpensesCard(rows, weeks, date);
@@ -174,7 +233,7 @@ async function postExpensesCard(rows, weeks, date) {
   for (const r of rows) {
     for (const u of game.users) if (!u.isGM && r.actor.testUserPermission(u, "OWNER")) owners.add(u.id);
   }
-  const lines = rows.map(cardLine);
+  const lines = rows.map(r => cardLine(r) + partsHtml(r));
   if (weeks > 1) lines.unshift(esc(F("MBF.Expenses.Card.Weeks", { weeks })));
   await ChatMessage.create({
     speaker: { alias: L("MBF.Calendar.CDBF") },

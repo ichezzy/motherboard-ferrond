@@ -313,16 +313,23 @@ or none (the start). On every **Debyte Day** the CDBF collects a week of it from
 Bytes and Chunks – breaking larger money and giving change. What they cannot pay becomes **debt**
 and is collected first on the next Debyte Day.
 
+On top of the lifestyle a character can have **other charges** – a rate at Sanfid, a licence, protection
+money: a reason, an amount a week, and either a number of payments or no end. They are collected on the
+same Debyte Day. A charge with a number of payments counts them down and ends after the last one; a
+payment the character cannot make becomes part of the debt.
+
 - **The Expenses window** (GM, from the calendar's controls): each character's lifestyle, what a week
-  costs, their money and debt (a debt can be cleared); the prices per week below. **Collect now**
+  costs, their money and debt (a debt can be cleared), and their charges: **+** adds one, the pen changes
+  it, the bin removes it. The prices per week are below. **Collect now**
   collects one week at once, after showing the list.
 - **Prices per week** (changeable): Low 1 Chunk (a bunk in Rostgrund), Standard 2 (a room there),
   Medium 4 (a flat in Nodport), High 8 (a flat with a workshop in Nodport), Luxurious 32 (a flat in
   Cachemont).
 - **Every Debyte Day counts once.** When time jumps over several, they are collected together;
   stepping back and forward again collects nothing twice.
-- **The card** goes to the GM and the owners of the characters: who paid what, who owes what. It
-  replaces the plain Debyte card. Players see their lifestyle and debt in the calendar.
+- **The card** goes to the GM and the owners of the characters: who paid what and for what, who
+  owes what. It replaces the plain Debyte card. Players see their lifestyle, charges and debt in the
+  calendar.
 
 ### Tech damage
 
@@ -360,8 +367,9 @@ source, flags })`, `updateEvent(id, changes)`, `deleteEvent(id)`, `open()` and `
 Hooks: `motherboard-ferrond.newDay` (date, previous), `.debyteDay`, `.menduranceDay`, `.whiteout`,
 `.newYear` (only when time moves forward onto the day) and `.calendarEvents` (events).
 
-Expenses are `api.expenses` (amounts in Bits): `get(actor)` (`{ tier, custom, debt }`),
-`set(actor, { tier, custom, debt })`, `prices()`, `setPrices({ low, standard, … })`,
+Expenses are `api.expenses` (amounts in Bits): `get(actor)` (`{ tier, custom, debt, charges }`),
+`set(actor, { tier, custom, debt })`, `addCharge(actor, { reason, amount, left })`,
+`updateCharge(actor, id, changes)`, `removeCharge(actor, id)`, `prices()`, `setPrices({ low, standard, … })`,
 `collect({ weeks, ask })` and `open()`.
 
 ## Install

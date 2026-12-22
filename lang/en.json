@@ -902,7 +902,7 @@
         "high": "A flat with a workshop in Nodport",
         "luxurious": "A flat in Cachemont"
       },
-      "HelpCharacters": "Every Debyte Day the CDBF collects a week of the lifestyle from the character's money. What they cannot pay becomes debt and is collected first next time. Custom: type the character's own amount.",
+      "HelpCharacters": "Every Debyte Day the CDBF collects a week of the lifestyle and of every other charge from the character's money. What they cannot pay becomes debt and is collected first next time.",
       "HelpPrices": "What a week costs for each lifestyle.",
       "HelpYours": "On every Debyte Day the CDBF collects this from your money. Debt is collected first.",
       "Yours": "Your expenses",
@@ -930,6 +930,28 @@
         "PaidOwes": "{actor} paid {paid} and owes {debt}.",
         "Nothing": "{actor} could not pay and owes {debt}.",
         "Weeks": "{weeks} Debyte Days at once."
+      },
+      "Charges": "Charge",
+      "InAll": "In all",
+      "OldDebt": "Old debt",
+      "LastPayment": "last payment",
+      "PaymentsLeft": "{n} payments left",
+      "AddCharge": "Add charge",
+      "AddChargeTo": "Add a charge to {actor}",
+      "EditCharge": "Change charge",
+      "EditChargeOf": "Change a charge of {actor}",
+      "RemoveCharge": "Remove charge",
+      "RemoveChargeAsk": "Remove \"{reason}\" from {actor}?",
+      "Reason": "Reason",
+      "ReasonHint": "Sanfid rate",
+      "Payments": "Payments",
+      "UntilRemoved": "until removed",
+      "Error": {
+        "Reason": "Give the charge a reason.",
+        "Amount": "The charge needs an amount.",
+        "Payments": "Type at least 1 payment, or leave the field empty.",
+        "TooMany": "A character can have {max} charges at most.",
+        "Gone": "This charge no longer exists."
       }
     }
   }

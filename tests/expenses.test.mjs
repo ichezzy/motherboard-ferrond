@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   DEFAULT_PRICES, cleanPrices, cleanExpense, weeklyCost, bitsToCost, costToBits,
-  debyteDaysBetween, collect, chargeCharacter
+  debyteDaysBetween, collect, chargeCharacter, cleanCharge, chargesPerWeek
 } from "../scripts/expense-rules.mjs";
 import { toBits } from "../scripts/money.mjs";
 
@@ -11,7 +11,7 @@ test("expenses: prices and lifestyles", () => {
   assert.equal(cleanPrices({ low: "100", high: -5 }).low, 100);
   assert.equal(cleanPrices({ high: -5 }).high, 0);
   assert.equal(cleanPrices({ medium: null }).medium, DEFAULT_PRICES.medium);
-  assert.deepEqual(cleanExpense(undefined), { tier: "none", custom: 0, debt: 0 });
+  assert.deepEqual(cleanExpense(undefined), { tier: "none", custom: 0, debt: 0, charges: [] });
   assert.equal(cleanExpense({ tier: "royal" }).tier, "none");
   assert.equal(weeklyCost({ tier: "standard" }), 128);
   assert.equal(weeklyCost({ tier: "standard" }, { standard: 100 }), 100);
@@ -68,4 +68,38 @@ test("expenses: a character's Debyte Day – debt first, then the weeks", () => 
   assert.equal(paysBack.due, 40);
   assert.equal(paysBack.debt, 0);
   assert.equal(toBits(paysBack.wallet), 24);
+});
+
+test("expenses: a charge needs a reason and an amount", () => {
+  assert.deepEqual(cleanCharge({ id: "a", reason: " Sanfid rate ", amount: "32", left: "6" }),
+    { id: "a", reason: "Sanfid rate", amount: 32, left: 6 });
+  for (const left of [null, undefined, ""]) assert.equal(cleanCharge({ reason: "Licence", amount: 8, left }).left, null);
+  assert.equal(cleanCharge({ reason: "", amount: 8 }), null);
+  assert.equal(cleanCharge({ reason: "Rate", amount: 0 }), null);
+  assert.equal(cleanCharge({ reason: "Rate", amount: 8, left: 0 }), null);
+  const e = { tier: "low", charges: [{ id: "a", reason: "Rate", amount: 32 }, { reason: "", amount: 5 }, { id: "b", reason: "Licence", amount: 8 }] };
+  assert.equal(cleanExpense(e).charges.length, 2);
+  assert.equal(chargesPerWeek(e), 40);
+  assert.equal(weeklyCost(e), 64);
+});
+
+test("expenses: charges run with the lifestyle and end after their last payment", () => {
+  const expense = {
+    tier: "low", debt: 10,
+    charges: [{ id: "a", reason: "Sanfid rate", amount: 32, left: 2 }, { id: "b", reason: "Licence", amount: 8 }]
+  };
+  const one = chargeCharacter({ wallet: { bags: 5 }, expense });
+  assert.equal(one.due, 10 + 64 + 32 + 8);
+  assert.equal(one.oldDebt, 10);
+  assert.equal(one.lifestyle, 64);
+  assert.deepEqual(one.billed, [{ reason: "Sanfid rate", amount: 32, last: false }, { reason: "Licence", amount: 8, last: false }]);
+  assert.deepEqual(one.charges.map(c => c.left), [1, null]);
+  // Three Debyte Days at once: only the two payments that are left, then the rate is gone.
+  const three = chargeCharacter({ wallet: {}, expense, weeks: 3 });
+  assert.equal(three.due, 10 + 3 * 64 + 2 * 32 + 3 * 8);
+  assert.equal(three.debt, three.due);
+  assert.equal(three.billed[0].last, true);
+  assert.deepEqual(three.charges.map(c => c.id), ["b"]);
+  // No lifestyle, only a charge.
+  assert.equal(chargeCharacter({ wallet: { bags: 1 }, expense: { charges: [{ reason: "Licence", amount: 8 }] } }).paid, 8);
 });

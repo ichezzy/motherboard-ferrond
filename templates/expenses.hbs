@@ -26,6 +26,7 @@
               <th>{{localize "MBF.Expenses.PerWeek"}}</th>
               <th>{{localize "MBF.Expenses.Money"}}</th>
               <th>{{localize "MBF.Expenses.Debt"}}</th>
+              <th class="is-center">{{localize "MBF.Expenses.Charges"}}</th>
             </tr>
           </thead>
           <tbody>
@@ -40,17 +41,41 @@
               <td>
                 {{#if isCustom}}
                 <div class="mbf-exp-money" data-mbf-custom="{{id}}">
-                  {{#each customInputs}}<label><input type="number" min="0" step="1" value="{{value}}" data-mbf-coin="{{d}}" aria-label="{{label}}"><span class="mb-caps">{{label}}</span></label>{{/each}}
+                  {{#each customInputs}}<label><input type="number" name="custom-{{../id}}-{{d}}" min="0" step="1" value="{{value}}" data-mbf-coin="{{d}}" aria-label="{{label}}"><span class="mb-caps">{{label}}</span></label>{{/each}}
                 </div>
                 {{else}}<span>{{weeklyText}}</span>{{/if}}
+                {{#if hasCharges}}<span class="mbf-exp-parts">{{localize "MBF.Expenses.InAll"}} {{totalText}}</span>{{/if}}
               </td>
-              <td><span class="mb-hint">{{wallet}}</span></td>
+              <td class="mbf-exp-wallet">{{wallet}}</td>
               <td>
                 {{#if debt}}
                 <span class="mb-chip is-warn">{{debtText}}<button type="button" data-action="mbfClearDebt" data-actor="{{id}}" data-tooltip="{{clearLabel}}" aria-label="{{clearLabel}}"><i class="fa-solid fa-xmark"></i></button></span>
                 {{else}}<span class="mb-hint">–</span>{{/if}}
               </td>
+              <td class="is-center">
+                <button type="button" class="mb-icon-btn" data-action="mbfAddCharge" data-actor="{{id}}" data-tooltip="{{addLabel}}" aria-label="{{addLabel}}"><i class="fa-solid fa-plus"></i></button>
+              </td>
             </tr>
+            {{#if hasCharges}}
+            <tr class="mbf-exp-charges">
+              <td colspan="6">
+                <div class="mbf-exp-charge-list">
+                  {{#each charges}}
+                  <div class="mbf-exp-charge">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    <strong>{{reason}}</strong>
+                    <span>{{amountText}}</span>
+                    <span class="mb-hint">{{leftText}}</span>
+                    <span class="mbf-row-actions">
+                      <button type="button" class="mb-icon-btn" data-action="mbfEditCharge" data-actor="{{../id}}" data-id="{{id}}" data-tooltip="{{localize 'MBF.Expenses.EditCharge'}}" aria-label="{{localize 'MBF.Expenses.EditCharge'}}"><i class="fa-solid fa-pen"></i></button>
+                      <button type="button" class="mb-icon-btn" data-action="mbfRemoveCharge" data-actor="{{../id}}" data-id="{{id}}" data-tooltip="{{localize 'MBF.Expenses.RemoveCharge'}}" aria-label="{{localize 'MBF.Expenses.RemoveCharge'}}"><i class="fa-solid fa-trash"></i></button>
+                    </span>
+                  </div>
+                  {{/each}}
+                </div>
+              </td>
+            </tr>
+            {{/if}}
             {{/each}}
           </tbody>
         </table>
@@ -79,7 +104,7 @@
               <td><span class="mb-hint">{{where}}</span></td>
               <td>
                 <div class="mbf-exp-money" data-mbf-price="{{tier}}">
-                  {{#each inputs}}<label><input type="number" min="0" step="1" value="{{value}}" data-mbf-coin="{{d}}" aria-label="{{../label}} – {{label}}"><span class="mb-caps">{{label}}</span></label>{{/each}}
+                  {{#each inputs}}<label><input type="number" name="price-{{../tier}}-{{d}}" min="0" step="1" value="{{value}}" data-mbf-coin="{{d}}" aria-label="{{../label}} – {{label}}"><span class="mb-caps">{{label}}</span></label>{{/each}}
                 </div>
               </td>
             </tr>

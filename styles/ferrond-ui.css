@@ -600,5 +600,31 @@
 .mbf-ui.mbf-expenses select { min-width: 140px; }
 .mbf-ui .mbf-exp-money { display: flex; align-items: center; gap: var(--mb-space-10); }
 .mbf-ui .mbf-exp-money label { display: inline-flex; align-items: center; gap: var(--mb-space-4); margin: 0; }
-.mbf-ui .mbf-exp-money input[type="number"] { width: 64px; flex: none; text-align: right; }
+.mbf-ui .mbf-exp-money input[type="number"] { width: 56px; flex: none; text-align: right; }
+.mbf-ui.mbf-expenses .mb-table .mbf-exp-money { gap: var(--mb-space-8); }
+.mbf-ui.mbf-expenses .mb-table .mbf-exp-money .mb-caps { letter-spacing: 0.5px; }
+.mbf-ui.mbf-expenses .mbf-exp-wallet,
+.mbf-ui.mbf-expenses .mb-table .mb-chip { white-space: nowrap; }
 .mbf-ui.mbf-expenses-ask .mb-table { margin-top: var(--mb-space-8); }
+/* What a sum is made of, on its own line below it (window, question, chat card) */
+.mbf-ui .mbf-exp-parts { display: block; margin-top: 2px; font-size: 12px; color: var(--mb-muted); }
+/* The recurring charges of a character: a row of their own below theirs */
+.mbf-ui.mbf-expenses .mb-table tr:has(+ .mbf-exp-charges) td { border-bottom: none; }
+.mbf-ui.mbf-expenses .mb-table .mbf-exp-charges td { padding-top: 0; }
+.mbf-ui .mbf-exp-charge-list { display: flex; flex-direction: column; gap: var(--mb-space-4); }
+.mbf-ui .mbf-exp-charge {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1.4fr) minmax(0, 1fr) 130px auto;
+  align-items: center;
+  gap: var(--mb-space-10);
+  min-height: 36px;
+  padding: var(--mb-space-4) var(--mb-space-10);
+  background: var(--mb-card);
+  border: 1px solid var(--mb-line);
+  border-radius: var(--mb-radius);
+}
+.mbf-ui .mbf-exp-charge > i { color: var(--mb-amber); }
+.mbf-ui .mbf-exp-charge strong { overflow-wrap: anywhere; }
+/* Players, in the calendar: one line per charge */
+.mbf-ui .mbf-cal-expense .mbf-cal-list-title { display: flex; flex-direction: column; gap: 2px; white-space: normal; }
+.mbf-ui .mbf-cal-expense em { font-style: normal; font-weight: 400; color: var(--mb-muted); }
