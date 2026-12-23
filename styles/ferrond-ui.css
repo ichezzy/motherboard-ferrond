@@ -424,6 +424,7 @@
 .mbf-ui.mbf-calendar .mb-main { display: flex; flex-direction: column; gap: var(--mb-space-18); }
 .mbf-ui.mbf-calendar .mb-section-head { margin: 0 0 var(--mb-space-10); }
 .mbf-ui.mbf-calendar .mbf-cal-beyond i { color: var(--mb-amber); }
+.mbf-ui.mbf-calendar .mb-rail-btn.mbf-cal-beyond:not(#mb):not(#mb) { letter-spacing: 0; gap: var(--mb-space-6); }
 .mbf-ui .mbf-cal-grid {
   display: grid;
   grid-template-columns: 44px repeat(8, minmax(0, 1fr));
@@ -435,12 +436,12 @@
   flex-direction: column;
   justify-content: flex-end;
   min-height: 34px;
-  padding: 0 var(--mb-space-6) var(--mb-space-4);
+  padding: 0 0 var(--mb-space-4) 2px;
   border-bottom: 2px solid var(--mb-line);
   font: 700 13px var(--mb-font-head);
   color: var(--mb-muted);
 }
-.mbf-ui .mbf-cal-col-name { font: 700 11px var(--mb-font-head); letter-spacing: 0.8px; text-transform: uppercase; line-height: 1.1; }
+.mbf-ui .mbf-cal-col-name { font: 700 10px var(--mb-font-head); letter-spacing: 0; text-transform: uppercase; line-height: 1.1; }
 .mbf-ui .mbf-cal-col.is-debyte { border-bottom-color: var(--mb-amber); color: var(--mb-amber); }
 .mbf-ui .mbf-cal-col.is-mendurance { border-bottom-color: var(--mb-teal-light); color: var(--mb-teal-light); }
 .mbf-ui .mbf-cal-week {
@@ -546,7 +547,7 @@
   text-overflow: ellipsis;
 }
 .mbf-ui .mbf-cal-ev.is-secret { background: transparent; border: 1px dashed var(--mb-line-3); color: var(--mb-text-2); }
-.mbf-ui .mbf-cal-ev i { font-size: 8px; }
+.mbf-ui .mbf-cal-ev i:not(#mb) { font-size: 8px; }
 .mbf-ui .mbf-cal-more { font: 600 10px var(--mb-font-body); color: var(--mb-muted); }
 .mbf-ui .mbf-cal-day.is-today .mbf-cal-ev { background: color-mix(in srgb, var(--mb-white) 22%, transparent); }
 .mbf-ui .mbf-cal-head-end { margin-left: auto; display: flex; gap: var(--mb-space-6); }
@@ -589,9 +590,12 @@
 .mbf-ui .mbf-cal-list-row.is-secret:not(#mb):not(#mb) { border-style: dashed; }
 .mbf-ui .mbf-cal-list-date { font: 700 14px var(--mb-font-head); color: var(--mb-accent-soft); }
 .mbf-ui .mbf-cal-list-title { font-weight: 600; color: var(--mb-white); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mbf-ui .mbf-cal-list-title i { font-size: 10px; color: var(--mb-muted); }
+.mbf-ui .mbf-cal-list-title i:not(#mb) { font-size: 10px; color: var(--mb-muted); }
 .mbf-ui .mbf-cal-list-when { font: 400 12px var(--mb-font-mono); color: var(--mb-muted); }
 .mbf-ui.mbf-calendar-dialog textarea { min-height: 72px; }
+
+/* Text areas keep the kit's colours next to Carolingian UI (the kit guards buttons and form rows, not these) */
+.mbf-ui.mb-gm textarea:not(#mb):not(#mb) { background: var(--mb-card); color: var(--mb-text); }
 
 /* ---------- Calendar: chat cards (bring their own ground, like a panel) ---------- */
 .mbf-ui.mbf-cal-card {

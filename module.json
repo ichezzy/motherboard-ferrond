@@ -77,9 +77,18 @@
     }
   ],
   "styles": [
-    "styles/ferrond.css",
-    "styles/motherboard-ui.css",
-    "styles/ferrond-ui.css"
+    {
+      "src": "styles/ferrond.css",
+      "layer": null
+    },
+    {
+      "src": "styles/motherboard-ui.css",
+      "layer": null
+    },
+    {
+      "src": "styles/ferrond-ui.css",
+      "layer": null
+    }
   ],
   "languages": [
     {
