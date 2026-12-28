@@ -1,15 +1,17 @@
 /**
- * The Rustling window: one per character, the printed Rustling sheet in the Motherboard look
- * (accent Blaurausch blue). Opened from the "Rustling" button in the inventory bar, or by the GM
- * from the Rustling overview.
+ * The Rustling window: one per character (accent Blaurausch blue). Opened from the "Rustling" button in
+ * the inventory bar, or by the GM from the Rustling overview.
  *
- *   Blue Static – the three stages, the five Corruption Point boxes, Advance at 5, Blaze of Glory.
- *   Overdrive   – "Used this scene" and the three boosts.
- *   Corruption  – the four rules; Roll Fear Die after a long rest; Maintenance with the Backsplicer stamps.
+ *   Left   – a failing screen with the character's portrait. The ten boxes beside it are the Corruption
+ *            Points of Stage 1 and 2; every point costs a slice of the picture (rustling-screen.mjs).
+ *   Right  – the stage, one key with the next step (Advance, Fear Die, Cyware Roll, Overdrive), and
+ *            the boosts and rules to look up.
+ *   Bottom – Maintenance with the Backsplicer stickers.
  * The GM also sees the netshadow switch (never shown to players).
  */
 import { MODULE_ID } from "./data.mjs";
-import { BOOSTS, LAST_STAGE, canAdvance, canOverdrive, pointBoxes } from "./rustling-rules.mjs";
+import { BOOSTS, LAST_STAGE, MAX_POINTS, RUSTLING_STAGES, boostsAt, canAdvance, canOverdrive } from "./rustling-rules.mjs";
+import { TOTAL_POINTS, screenBands, screenCells, screenPosition } from "./rustling-screen.mjs";
 import {
   rustlingState, inShadow, markCorruption, clearCorruption, advanceStage, setStage, setOverdriveUsed,
   maintenance, setShadow, useOverdrive, cancelOverdrive, fearDieDue, rollFearDie, RUSTLING_HOOK
@@ -19,18 +21,19 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = key => game.i18n.localize(key);
 const F = (key, data) => game.i18n.format(key, data);
 const RULES = ["blueStatic", "violent", "longRest", "maintenance"];
-const MIN_STAMPS = 3;
+const STAMPS = 3;
 
 export class RustlingWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     classes: ["mbf-rustling", "mbf-ui"],
     window: { title: "MBF.Rustling.Title", icon: "fa-solid fa-wave-square", resizable: true },
-    position: { width: 900, height: 840 },
+    position: { width: 900, height: 802 },
     // Every action starts with "mbf": Foundry handles "close" and "tab" itself.
     actions: {
       mbfBox: RustlingWindow.#onBox,
       mbfAdvance: RustlingWindow.#onAdvance,
       mbfStage: RustlingWindow.#onStage,
+      mbfInfo: RustlingWindow.#onInfo,
       mbfUsed: RustlingWindow.#onUsed,
       mbfOverdrive: RustlingWindow.#onOverdrive,
       mbfCancel: RustlingWindow.#onCancel,
@@ -41,7 +44,7 @@ export class RustlingWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   };
 
   static PARTS = {
-    body: { template: `modules/${MODULE_ID}/templates/rustling.hbs`, scrollable: [".mb-main"] }
+    body: { template: `modules/${MODULE_ID}/templates/rustling.hbs`, scrollable: [".mb-main", ".mbf-rs-screen"] }
   };
 
   constructor(actor, options = {}) {
@@ -53,8 +56,24 @@ export class RustlingWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     return F("MBF.Rustling.WindowTitle", { actor: this.actor.name });
   }
 
+  /** What the lookup shows: a boost or "rules". */
+  #info = BOOSTS[0];
+  /** Where the picture stood at the last render: a new point tears its slice once. */
+  #position = null;
+
   async _prepareContext() {
-    return rustlingContext(this.actor);
+    const position = screenPosition(rustlingState(this.actor));
+    const fresh = this.#position !== null && position > this.#position;
+    this.#position = position;
+    return rustlingContext(this.actor, { info: this.#info, fresh });
+  }
+
+  /** A portrait that doesn't load leaves the screen dark (no broken-image icons). */
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    for (const img of this.element.querySelectorAll(".mbf-rs-band img")) {
+      img.addEventListener("error", () => { img.hidden = true; }, { once: true });
+    }
   }
 
   /* ---------- Actions (this = the window) ---------- */
@@ -72,6 +91,11 @@ export class RustlingWindow extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onStage(event, target) {
     await run(() => setStage(this.actor, target.dataset.stage));
+  }
+
+  static async #onInfo(event, target) {
+    this.#info = target.dataset.key;
+    await this.render();
   }
 
   static async #onUsed(event, target) {
@@ -101,66 +125,106 @@ export class RustlingWindow extends HandlebarsApplicationMixin(ApplicationV2) {
 }
 
 /** Everything the template needs (exported for the template test's sample data shape). */
-export function rustlingContext(actor) {
+export function rustlingContext(actor, { info = BOOSTS[0], fresh = false } = {}) {
   const s = rustlingState(actor);
   const isGM = game.user.isGM;
   const canEdit = Boolean(actor.isOwner);
   const isLast = s.stage >= LAST_STAGE;
+  // After a long rest: the Fear Die waits (never in the netshadow, never at Stage 3).
+  const restDue = fearDieDue(actor);
+  const main = isLast ? null : nextStep(s, { canEdit, restDue });
+  const waiting = main?.step === "advance" || main?.step === "fearDie";
 
-  const stages = [1, 2, 3].map(n => ({
+  const stages = [3, 2, 1].map(n => ({
     n,
-    label: F("MBF.Rustling.Stage", { n }),
-    big: L(`MBF.Rustling.StageBig.${n}`),
-    small: L(`MBF.Rustling.StageSmall.${n}`),
+    label: n === LAST_STAGE ? L("MBF.Rustling.StageLast") : F("MBF.Rustling.Stage", { n }),
     current: s.stage === n,
-    reached: s.stage >= n,
+    past: s.stage > n,
     // The GM can set a stage by hand (a correction).
     canSet: isGM && s.stage !== n
   }));
 
-  const boxes = pointBoxes(s).map(b => {
-    const canMark = b.next && canEdit;
-    const canClear = b.last && isGM;
+  const cells = screenCells(s).map(c => {
+    const canMark = c.next && canEdit;
+    const canClear = c.last && isGM;
     return {
-      ...b,
+      ...c,
       canClick: canMark || canClear,
       tooltip: canMark ? L("MBF.Rustling.MarkPoint") : canClear ? L("MBF.Rustling.ClearPoint") : ""
     };
   });
 
-  const stamps = s.maintenance.map(m => ({ by: m.by, date: m.date, empty: false }));
-  while (stamps.length < MIN_STAMPS) stamps.push({ by: "", date: "", empty: true });
+  const boosts = BOOSTS.map(key => ({ key, name: L(`MBF.Rustling.Boost.${key}.name`) }));
+  // At Stage 3 there is no Overdrive left: only the rules.
+  const open = isLast ? "rules" : info;
+  const count = boostsAt(s.stage);
+
+  const entries = s.maintenance;
+  const stamps = entries.slice(-STAMPS).map(m => ({ by: m.by, date: m.date, empty: false }));
+  while (stamps.length < STAMPS) stamps.push({ empty: true });
+  const old = entries.slice(0, -STAMPS);
 
   return {
     actorName: actor.name,
     isGM,
     canEdit,
     shadow: inShadow(actor),
-    stage: s.stage,
     stageLabel: F("MBF.Rustling.Stage", { n: s.stage }),
-    points: s.points,
-    pointsText: F("MBF.Rustling.PointsOf", { points: s.points }),
+    screenLabel: `${F("MBF.Rustling.Stage", { n: s.stage })} · ${F("MBF.Rustling.PointsOf", { points: s.points })}`,
+    distance: distance(s),
+    portrait: actor.img,
+    bands: screenBands(s, { fresh }),
+    level: (screenPosition(s) * 100) / TOTAL_POINTS,
     stages,
-    boxes,
-    canAdvance: canAdvance(s) && canEdit,
-    nextStage: s.stage + 1,
-    advanceLabel: F("MBF.Rustling.AdvanceTo", { n: s.stage + 1 }),
+    cells,
     isLast,
-    blaze: L("MBF.Rustling.Blaze"),
+    main,
     overdriveUsed: s.overdriveUsed,
-    armed: s.cywareArmed,
-    canOverdrive: canEdit && canOverdrive(s),
-    boosts: BOOSTS.map(key => ({ key, name: L(`MBF.Rustling.Boost.${key}.name`), text: L(`MBF.Rustling.Boost.${key}.text`) })),
-    rules: RULES.map(key => ({
-      key, name: L(`MBF.Rustling.Rule.${key}.name`), text: L(`MBF.Rustling.Rule.${key}.text`),
-      isMaintenance: key === "maintenance",
-      isLongRest: key === "longRest"
-    })),
-    // After a long rest: the Fear Die waits (never in the netshadow, never at Stage 3).
-    restDue: fearDieDue(actor),
+    // While another step comes first, Overdrive keeps a small button beside it.
+    alsoOverdrive: waiting && canEdit && canOverdrive(s),
+    alsoArmed: waiting && s.cywareArmed,
+    infoHead: isLast ? L("MBF.Rustling.Rules") : F(count === 1 ? "MBF.Rustling.BoostOne" : "MBF.Rustling.BoostMany", { n: count }),
+    keys: isLast ? [] : [...boosts, { key: "rules", name: L("MBF.Rustling.Rules") }].map(k => ({ ...k, on: k.key === open })),
+    lines: open === "rules"
+      ? RULES.map(key => ({ head: L(`MBF.Rustling.Rule.${key}.name`), text: L(`MBF.Rustling.Rule.${key}.text`) }))
+      : [{ head: L(`MBF.Rustling.Boost.${open}.brief`), text: L(`MBF.Rustling.Boost.${open}.text`) }],
     stamps,
+    older: old.length ? { count: old.length, text: old.map(m => `${m.by} · ${m.date}`).join(", ") } : null,
     canMaintain: isGM && s.points > 0
   };
+}
+
+/** The one next step, most urgent first. Without an action it only says how things stand. */
+function nextStep(s, { canEdit, restDue }) {
+  const act = action => (canEdit ? action : null);
+  if (canAdvance(s)) return {
+    step: "advance", action: act("mbfAdvance"), icon: "fa-angles-up",
+    label: F("MBF.Rustling.AdvanceTo", { n: s.stage + 1 }), note: L("MBF.Rustling.AdvanceHint")
+  };
+  if (restDue) return {
+    step: "fearDie", action: act("mbfFearDie"), icon: "fa-dice-d12", on: true,
+    label: L("MBF.Rustling.RollFearDie"), note: F("MBF.Rustling.RestHint", { upTo: RUSTLING_STAGES[s.stage].restUpTo })
+  };
+  if (s.cywareArmed) return {
+    step: "armed", action: null, icon: "fa-bolt", on: true, canCancel: canEdit,
+    label: L("MBF.Rustling.Armed"), note: L("MBF.Rustling.ArmedHint")
+  };
+  if (s.overdriveUsed) return {
+    step: "used", action: null, icon: "fa-bolt",
+    label: L("MBF.Rustling.OverdriveSpent"), note: L("MBF.Rustling.SpentHint")
+  };
+  return {
+    step: "overdrive", action: act("mbfOverdrive"), icon: "fa-bolt", on: true,
+    label: L("MBF.Rustling.OverdriveBtn"), note: L("MBF.Rustling.OverdriveHint")
+  };
+}
+
+/** The line under the stage: how far it is to the next one. */
+function distance(s) {
+  if (s.stage >= LAST_STAGE) return L("MBF.Rustling.DistanceLast");
+  const left = MAX_POINTS - s.points;
+  if (left <= 0) return L("MBF.Rustling.DistanceFull");
+  return F(left === 1 ? "MBF.Rustling.DistanceOne" : "MBF.Rustling.DistanceMany", { left, n: s.stage + 1 });
 }
 
 /** GM: Maintenance – who removed the point (a Backsplicer by name, or just "Backsplicer"). */

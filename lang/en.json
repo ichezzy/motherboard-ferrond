@@ -499,40 +499,43 @@
       "PointsOf": "{points}/5",
       "BlueStatic": "Blue Static",
       "HelpBlueStatic": "At 5 points, finish the action and boosts, then advance one stage and clear all boxes. Stages never decrease.",
-      "StageBig": {
-        "1": "1 Boost",
-        "2": "2 Boosts",
-        "3": "Last Action"
-      },
-      "StageSmall": {
-        "1": "Rest 1–3",
-        "2": "Rest 1–6",
-        "3": "Auto Crit"
-      },
+      "StageLast": "Stage 3 · Last action",
+      "DistanceOne": "1 Corruption Point from Stage {n}",
+      "DistanceMany": "{left} Corruption Points from Stage {n}",
+      "DistanceFull": "All five Corruption Points marked.",
+      "DistanceLast": "The last action.",
+      "NoSignal": "No signal",
       "SetStage": "GM: set this stage (a correction – stages never decrease in play)",
-      "Corruption": "Corruption",
-      "Points": "Points",
-      "FiveAdvance": "5 = Advance",
       "MarkPoint": "Mark a Corruption Point",
       "ClearPoint": "GM: clear this point (a correction)",
       "AdvanceHint": "Finish the action and its boosts first.",
       "AdvanceTo": "Advance to Stage {n}",
       "BlazeTitle": "Blaze of Glory",
-      "Blaze": "<strong>Stage 3:</strong> You must make a <strong>Blaze of Glory</strong> death move: one final action that <strong>automatically critically succeeds</strong> (with GM approval). Then Cyware takes over permanently; you are no longer playable.",
+      "BlazeAct": "You must make this death move: one final action that <strong>automatically critically succeeds</strong> (with GM approval).",
+      "BlazeEnd": "Then Cyware takes over permanently; you are no longer playable.",
       "Overdrive": "Overdrive",
       "HelpOverdrive": "Once per scene, before an action roll, describe Cyware pushing an existing capability beyond its limits. This is a Cyware Roll. On a success, apply 1 boost at Stage 1 or 2 at Stage 2. Apply the same boost twice or combine two different boosts.",
-      "UsedThisScene": "Used this scene",
+      "OverdriveUsedScene": "Overdrive used this scene",
+      "OverdriveSpent": "Overdrive used",
+      "SpentHint": "Ready again in the next scene.",
+      "BoostOne": "1 boost on a success",
+      "BoostMany": "{n} boosts on a success",
+      "Rules": "Rules",
+      "RestHint": "After the long rest: 1–{upTo} marks a Corruption Point.",
       "Boost": {
         "power": {
           "name": "Power",
+          "brief": "More damage, healing or potency",
           "text": "If the action deals damage, add one damage die of a type it uses. If it clears HP or Stress, one chosen creature clears 1 additional HP or Stress. Otherwise, significantly increase its potency."
         },
         "reach": {
           "name": "Reach",
+          "brief": "One range farther",
           "text": "Increase the action's range or area of effect to the next range, as the fiction allows."
         },
         "speed": {
           "name": "Speed",
+          "brief": "Done in much less time",
           "text": "Complete the action in significantly less time. If it ticks down a Progress Countdown, tick it down one additional time."
         }
       },
@@ -557,6 +560,7 @@
       "Stamp": "Backsplicer · Date",
       "Backsplicer": "Backsplicer",
       "MaintenanceBtn": "Maintenance",
+      "MaintenanceShort": "A Backsplicer removes 1 point.",
       "MaintenanceTitle": "Maintenance",
       "MaintenanceLead": "A Backsplicer removes 1 Corruption Point from {actor}. Name them for the stamp, or leave it empty.",
       "MaintenanceOk": "Remove 1 point",

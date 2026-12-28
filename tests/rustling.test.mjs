@@ -4,6 +4,7 @@ import {
   cleanRustling, canMark, canAdvance, markPoint, advance, maintain, restMarks, boostsAt, pointBoxes, MAX_POINTS,
   canOverdrive, armOverdrive, disarmOverdrive, newScene, cywareOutcome, canRestRoll, setRestDue, restOutcome
 } from "../scripts/rustling-rules.mjs";
+import { BANDS, screenBands, screenCells, screenPosition } from "../scripts/rustling-screen.mjs";
 
 test("a stored state is cleaned; nobody is a Rustling until switched on", () => {
   assert.deepEqual(cleanRustling(undefined), { active: false, stage: 1, points: 0, overdriveUsed: false, cywareArmed: false, restRollDue: false, maintenance: [] });
@@ -150,4 +151,37 @@ test("with all five boxes full the Fear Die marks nothing more – the character
   assert.equal(out.blocked, true);
   assert.equal(out.state.points, 5);
   assert.equal(out.state.restRollDue, false);
+});
+
+test("the screen loses four bands per Corruption Point, from the bottom up", () => {
+  const lost = raw => screenBands(cleanRustling(raw)).map((b, i) => (b.lost ? i : -1)).filter(i => i >= 0);
+  assert.deepEqual(lost({ stage: 1, points: 0 }), []);
+  assert.deepEqual(lost({ stage: 1, points: 1 }), [36, 37, 38, 39]);
+  assert.equal(lost({ stage: 1, points: 5 }).length, 20);
+  // advancing clears the boxes but not the damage
+  assert.equal(lost({ stage: 2, points: 0 }).length, 20);
+  assert.equal(lost({ stage: 2, points: 5 }).length, BANDS);
+  assert.equal(lost({ stage: 3 }).length, BANDS);
+  assert.equal(screenPosition(cleanRustling({ stage: 2, points: 3 })), 8);
+});
+
+test("only the newest slice tears, and the picture is the same on every render", () => {
+  const s = cleanRustling({ stage: 2, points: 1 });
+  assert.deepEqual(screenBands(s, { fresh: true }).map((b, i) => (b.fresh ? i : -1)).filter(i => i >= 0), [16, 17, 18, 19]);
+  assert.equal(screenBands(s).some(b => b.fresh), false);
+  assert.deepEqual(screenBands(s), screenBands(s));
+  // a fresh loss is torn, never gone
+  assert.equal(screenBands(s).slice(16, 20).some(b => b.gone), false);
+});
+
+test("the ten boxes: only the current stage's can be used", () => {
+  const cells = screenCells(cleanRustling({ stage: 2, points: 2 }));
+  assert.equal(cells.length, 10);
+  assert.deepEqual([cells[0].stage, cells[0].n, cells[9].stage, cells[9].n], [2, 5, 1, 1]);
+  assert.equal(cells.filter(c => c.filled).length, 7);
+  assert.deepEqual(cells.filter(c => c.next).map(c => [c.stage, c.n]), [[2, 3]]);
+  assert.deepEqual(cells.filter(c => c.last).map(c => [c.stage, c.n]), [[2, 2]]);
+  assert.equal(screenCells(cleanRustling({ stage: 1, points: 5 })).some(c => c.next), false);
+  const last = screenCells(cleanRustling({ stage: 3 }));
+  assert.equal(last.every(c => c.filled && c.past && !c.next && !c.last), true);
 });

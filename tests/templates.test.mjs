@@ -9,6 +9,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Handlebars from "handlebars";
+import { cleanRustling } from "../scripts/rustling-rules.mjs";
+import { screenBands, screenCells } from "../scripts/rustling-screen.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TEMPLATES = path.join(ROOT, "templates");
@@ -148,24 +150,32 @@ test("the recipe editor renders one root element for a request and a new recipe"
 
 test("the Rustling window renders one root element at every stage, for players and the GM", () => {
   const template = H.compile(fs.readFileSync(path.join(TEMPLATES, "rustling.hbs"), "utf8"));
-  const boxes = [1, 2, 3, 4, 5].map(n => ({ n, filled: n <= 2, next: n === 3, last: n === 2, canClick: n === 3, tooltip: "Mark" }));
+  const s = cleanRustling({ active: true, stage: 1, points: 2 });
   const sheet = {
-    actorName: "Mara", isGM: false, canEdit: true, shadow: false, stageLabel: "Stage 1", pointsText: "2/5",
-    stages: [1, 2, 3].map(n => ({ n, label: `Stage ${n}`, big: "1 Boost", small: "Rest 1–3", current: n === 1, reached: n === 1, canSet: false })),
-    boxes, canAdvance: false, advanceLabel: "Advance to Stage 2", isLast: false, blaze: "<strong>Stage 3</strong>",
-    overdriveUsed: false,
-    boosts: ["power", "reach", "speed"].map(key => ({ key, name: key, text: "x" })),
-    rules: ["blueStatic", "violent", "longRest", "maintenance"].map(key => ({ key, name: key, text: "<strong>x</strong>", isMaintenance: key === "maintenance", isLongRest: key === "longRest" })),
-    stamps: [{ by: "Cell", date: "15.12.2026", empty: false }, { empty: true }, { empty: true }],
-    canMaintain: true
+    actorName: "Mara", isGM: false, canEdit: true, shadow: false, stageLabel: "Stage 1", screenLabel: "Stage 1 · 2/5",
+    distance: "3 Corruption Points from Stage 2", portrait: "mara.webp", level: 20,
+    stages: [3, 2, 1].map(n => ({ n, label: `Stage ${n}`, current: n === 1, past: false, canSet: false })),
+    cells: screenCells(s).map(c => ({ ...c, canClick: c.next, tooltip: "Mark" })), bands: screenBands(s),
+    isLast: false, main: { action: "mbfOverdrive", icon: "fa-bolt", label: "Overdrive", note: "x" }, overdriveUsed: false,
+    infoHead: "1 boost on a success", keys: ["power", "rules"].map(key => ({ key, name: key, on: key === "power" })),
+    lines: [{ head: "x", text: "<strong>x</strong>" }],
+    stamps: [{ by: "Cell", date: "15.12.2026", empty: false }, { empty: true }, { empty: true }], older: null, canMaintain: true
   };
   assert.equal(rootCount(template(sheet)), 1);
-  assert.equal(rootCount(template({ ...sheet, isGM: true, shadow: true, canAdvance: true, overdriveUsed: true })), 1);
-  assert.equal(rootCount(template({ ...sheet, isLast: true, canEdit: false, stages: sheet.stages.map(st => ({ ...st, canSet: true })) })), 1);
-  assert.equal(rootCount(template({ ...sheet, canOverdrive: true })), 1);
-  assert.equal(rootCount(template({ ...sheet, armed: true, overdriveUsed: true })), 1);
-  assert.equal(rootCount(template({ ...sheet, restDue: true })), 1);
-  assert.equal(rootCount(template({ ...sheet, restDue: true, canEdit: false })), 1);
+  assert.match(template(sheet), /data-action="mbfBox" data-n="3"/);
+  assert.equal((template(sheet).match(/is-key/g) ?? []).length, 1);
+  assert.equal(rootCount(template({ ...sheet, isGM: true, shadow: true, stages: sheet.stages.map(st => ({ ...st, canSet: st.n !== 1 })) })), 1);
+  // nothing to press: the key's place shows how things stand
+  const armed = template({ ...sheet, main: { action: null, on: true, canCancel: true, icon: "fa-bolt", label: "Cyware Roll next", note: "x" }, overdriveUsed: true });
+  assert.equal(rootCount(armed), 1);
+  assert.doesNotMatch(armed, /is-key/);
+  assert.match(armed, /data-action="mbfCancel"/);
+  // another step comes first
+  assert.equal(rootCount(template({ ...sheet, main: { action: "mbfFearDie", icon: "fa-dice-d12", label: "Roll Fear Die", note: "x" }, alsoOverdrive: true })), 1);
+  assert.equal(rootCount(template({ ...sheet, canEdit: false, alsoArmed: true, older: { count: 2, text: "Cell" } })), 1);
+  const last = template({ ...sheet, isLast: true, main: null, keys: [], bands: screenBands(cleanRustling({ stage: 3 })) });
+  assert.equal(rootCount(last), 1);
+  assert.doesNotMatch(last, /is-key|mbfOverdrive/);
 });
 
 test("the Rustling overview renders one root element with and without characters", () => {
