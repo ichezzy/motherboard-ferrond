@@ -25,6 +25,57 @@
   text-transform: uppercase;
 }
 .mbf-ui .mbf-new-ticket:not(#mb):not(#mb) i { font-size: 24px; margin: 0; color: var(--mb-accent); }
+.mbf-ui .mbf-new-ticket.is-slim:not(#mb):not(#mb) { flex-direction: row; min-height: 56px; font-size: 13px; }
+.mbf-ui .mbf-new-ticket.is-slim:not(#mb):not(#mb) i { font-size: 16px; }
+
+/* Two columns, one in a narrow window */
+.mbf-ui.mbf-workbench .mb-grid-2 { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(300px, calc(50% - var(--mb-space-16)))), 1fr)); }
+
+/* ---------- Workbench: one work order on the bench, the others as slips beside it ---------- */
+.mbf-ui .mbf-bench { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--mb-space-16); }
+.mbf-ui .mbf-bench-main { flex: 3 1 400px; min-width: 0; }
+.mbf-ui .mbf-bench-side { flex: 2 1 270px; min-width: 0; }
+.mbf-ui .mbf-bench-main h3 { font-size: 28px; overflow-wrap: anywhere; }
+.mbf-ui .mbf-bench-main .mb-ticket-top .mb-hint { white-space: nowrap; }
+.mbf-ui .mbf-bench-main .mb-progress img { width: 92px; height: 92px; }
+.mbf-ui .mbf-bench-main .mb-boxes { flex-wrap: wrap; gap: var(--mb-space-8); }
+.mbf-ui .mbf-bench-main .mb-box { width: 36px; height: 36px; font-size: 23px; }
+.mbf-ui .mbf-bench-parts { margin-top: var(--mb-space-10); }
+.mbf-ui .mbf-bench-roll { flex: 1; }
+.mbf-ui .mbf-bench-next { margin-top: var(--mb-space-8); }
+.mbf-ui .mbf-slip:not(#mb):not(#mb) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mb-space-8) var(--mb-space-12);
+  width: 100%;
+  height: auto;
+  min-height: 60px;
+  margin: 0;
+  padding: var(--mb-space-8) var(--mb-space-12);
+  border: none;
+  border-left: 3px dashed var(--mb-perforation);
+  border-radius: var(--mb-radius-ticket);
+  background: var(--mb-paper-2);
+  color: var(--mb-ink);
+  text-align: left;
+}
+.mbf-ui button.mbf-slip:not(#mb):not(#mb) { flex-wrap: nowrap; }
+.mbf-ui button.mbf-slip:not(#mb):not(#mb):hover { background: var(--mb-paper); }
+.mbf-ui button.mbf-slip:not(#mb):not(#mb) > i { margin: 0; color: var(--mb-ink-faint); }
+.mbf-ui .mbf-slip img { width: 42px; height: 42px; border: none; object-fit: contain; flex: none; }
+.mbf-ui .mbf-slip .mbf-slip-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mbf-ui .mbf-slip strong { font: 700 16px var(--mb-font-head); letter-spacing: 0.5px; color: var(--mb-ink); overflow-wrap: anywhere; }
+.mbf-ui .mbf-slip small { font: 400 13px var(--mb-font-body); color: var(--mb-ink-soft); }
+.mbf-ui .mbf-slip .mb-boxes { margin: 0; gap: var(--mb-space-4); }
+.mbf-ui .mbf-slip .mb-box { width: 16px; height: 16px; border-width: 1.5px; font-size: 11px; }
+.mbf-ui .mbf-slip .mbf-slip-actions { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--mb-space-8); }
+.mbf-ui .mbf-slip .mb-btn.is-ghost:not(#mb):not(#mb) { border-color: var(--mb-ink-line); color: var(--mb-ink); }
+.mbf-ui .mbf-slip .mb-btn.is-ghost:not(#mb):not(#mb):hover { background: var(--mb-paper); }
+.mbf-ui .mbf-study-next { margin-top: var(--mb-space-16); flex-wrap: wrap; }
+.mbf-ui .mbf-study-next > i { color: var(--mb-accent); font-size: 18px; }
+/* The piece that was just built, in the list it is installed from */
+.mbf-ui .mb-card.mbf-fresh { border-color: var(--mb-accent); box-shadow: inset 4px 0 0 var(--mb-accent); }
 
 /* Your pieces (Take Apart): bigger part chips */
 .mbf-ui .mbf-pouch { display: flex; flex-wrap: wrap; gap: var(--mb-space-8); }

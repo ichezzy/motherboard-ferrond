@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanNext, newestLines, nextId, openProjects } from "../scripts/next-step-rules.mjs";
+import { cleanNext, newestLines, nextId, openProjects, splitBench } from "../scripts/next-step-rules.mjs";
 
 const craft = (...actors) => ({ kind: "project", actors });
 const install = (key, actor) => ({ kind: "install", actors: [actor], key });
@@ -38,6 +38,25 @@ test("a ready roll can go to every open project, nearly finished ones first", ()
   });
   assert.deepEqual(list.map(p => p.id), ["d", "c", "a"]);
   assert.deepEqual(openProjects(undefined), []);
+});
+
+test("one project lies on the bench: the chosen one, else the nearest to done", () => {
+  const projects = {
+    a: { key: "x", progress: 3, start: 3, nr: 2 },
+    b: { key: "y", progress: 0, start: 1, nr: 1, done: true },
+    c: { key: "z", progress: 1, start: 3, nr: 4 },
+    d: { key: "w", progress: 0, start: 2, nr: 5, done: true }
+  };
+  const ids = list => list.map(p => p.id);
+  let s = splitBench(projects);
+  assert.equal(s.bench.id, "c");
+  assert.deepEqual([ids(s.waiting), ids(s.finished)], [["a"], ["d", "b"]]);
+  s = splitBench(projects, "a");
+  assert.equal(s.bench.id, "a");
+  assert.deepEqual(ids(s.waiting), ["c"]);
+  // the chosen one got finished: the next one moves up
+  assert.equal(splitBench(projects, "b").bench.id, "c");
+  assert.deepEqual(splitBench(undefined), { bench: null, waiting: [], finished: [] });
 });
 
 test("a line for two moves keeps both, a later line takes over only its own", () => {

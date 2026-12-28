@@ -23,6 +23,7 @@ import { isIkonis, slotCount, installedKeys, installAugment, removeAugment, canT
 import { armorPart } from "./armor-part-rules.mjs";
 import { installedPart, availableParts, installArmorPart, removeArmorPart } from "./armor-parts.mjs";
 import { ask } from "./dialogs.mjs";
+import { splitBench } from "./next-step-rules.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = key => game.i18n.localize(key);
@@ -45,6 +46,7 @@ const stageLabel = r => STAGES[r.stage].label;
 /** "Device · Common"; a consumable is just "Consumable" (its stage has the same name). */
 export const subLabel = r => [...new Set([typeLabel(r), stageLabel(r)])].join(" · ");
 const pad = n => String(n).padStart(3, "0");
+const freshFirst = (a, b) => Number(b.fresh) - Number(a.fresh);
 const tagsOf = item => {
   try {
     return (item.system._getTags?.() ?? []).filter(t => typeof t === "string" && t.trim()).join(" · ");
@@ -67,6 +69,8 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
       mbfRoll: Workbench.#onRoll,
       mbfCancel: Workbench.#onCancel,
       mbfClear: Workbench.#onClear,
+      mbfBench: Workbench.#onBench,
+      mbfToInstall: Workbench.#onToInstall,
       mbfCount: Workbench.#onCount,
       mbfBuild: Workbench.#onBuild,
       mbfInstall: Workbench.#onInstall,
@@ -94,14 +98,21 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
   #filter = "all";
   #selected = null;
   #counts = {};
+  /** The project on the bench (its id), once the player picked one. */
+  #bench = null;
+  /** The finished piece to install (its key): first in its list, marked, scrolled into view once. */
+  #fresh = null;
+  #showFresh = false;
 
   get title() {
     return F("MBF.Crafting.WindowTitle", { actor: this.actor.name });
   }
 
-  /** Open on an area (used by the inventory bar and the item-sheet tabs). */
-  show(view) {
+  /** Open on an area (used by the inventory bar, the item-sheet tabs and the chat). fresh: a piece to install. */
+  show(view, fresh = null) {
     if (VIEWS.some(v => v.id === view)) this.#view = view;
+    this.#fresh = fresh;
+    this.#showFresh = Boolean(fresh);
     return this.render({ force: true });
   }
 
@@ -138,24 +149,26 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
     const readyCount = buildable.filter(b => b.st.ready).length;
 
     /* ---------- Overview ---------- */
-    const projects = Object.entries(state.projects)
-      .map(([id, p]) => {
-        const r = recipe(p.key);
-        const last = p.last?.outcome ? `${L(`MBF.Crafting.Outcome.${p.last.outcome}`)} · ${p.last.step}` : "";
-        const good = ["critical", "hope", "fear"].includes(p.last?.outcome);
-        return {
-          id, sortNr: Number(p.nr) || 0, nr: pad(Number(p.nr) || 0),
-          name: r?.name ?? p.key, img: productIcon(p.key),
-          type: r ? typeLabel(r) : "", stage: r ? stageLabel(r) : "", dc: p.dc,
-          boxes: countdownBoxes(p),
-          progressText: p.done ? L("MBF.UI.FinishedText") : F("MBF.UI.Ticked", { done: p.start - p.progress, start: p.start }),
-          parts: partsText(p.parts ?? []),
-          last, hasLast: Boolean(last), lastCls: good ? "is-ready" : "is-warn",
-          done: Boolean(p.done),
-          canRoll: canEdit && state.rollReady && !p.done
-        };
-      })
-      .sort((a, b) => a.sortNr - b.sortNr);
+    const { bench, waiting, finished } = splitBench(state.projects, this.#bench);
+    const ticket = p => {
+      const r = recipe(p.key);
+      const good = ["critical", "hope", "fear"].includes(p.last?.outcome);
+      return {
+        id: p.id, nr: pad(Number(p.nr) || 0), name: r?.name ?? p.key, img: productIcon(p.key),
+        type: r ? typeLabel(r) : "", stage: r ? stageLabel(r) : "", dc: p.dc,
+        boxes: countdownBoxes(p),
+        progressText: F("MBF.UI.Ticked", { done: p.start - p.progress, start: p.start }),
+        parts: partsText(p.parts ?? []),
+        last: p.last?.outcome ? `${L(`MBF.Crafting.Outcome.${p.last.outcome}`)} · ${p.last.step}` : "", lastCls: good ? "is-ready" : "is-warn",
+        canRoll: canEdit && state.rollReady && Boolean(r)
+      };
+    };
+    const benchTicket = bench ? ticket(bench) : null;
+    const rollNow = Boolean(benchTicket?.canRoll);
+    const finishedList = finished.map(p => {
+      const has = actor.items.some(i => craftedKeyOf(i) === p.key || augmentKeyOf(i) === p.key);
+      return { ...ticket(p), key: p.key, note: has ? L("MBF.UI.InInventory") : "", view: canEdit ? installView(actor, p.key) : null, minor: rollNow };
+    });
 
     const readyList = buildable.filter(b => b.st.ready).slice(0, 4)
       .map(({ r }) => ({ key: r.key, name: r.name, stage: stageLabel(r), img: productIcon(r.key) }));
@@ -213,11 +226,11 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
         .filter(w => installedKeys(w).length < slotCount(w) && canTakeAnother(w, key))
         .map(w => ({ weaponId: w.id, label: ikonisWeapons.length > 1 ? F("MBF.UI.InstallIn", { weapon: w.name }) : L("MBF.UI.Install") }));
       return {
-        id: item.id, name: augment(key)?.name ?? item.name, img: item.img, qty: item.system.quantity ?? 1,
+        id: item.id, fresh: key === this.#fresh, name: augment(key)?.name ?? item.name, img: item.img, qty: item.system.quantity ?? 1,
         multi: (item.system.quantity ?? 1) > 1, stage: augment(key) ? stageLabel(augment(key)) : "", twice: maxCopies(key) > 1,
         effect: augment(key)?.effect ?? "", targets, hasTargets: targets.length > 0 && canEdit
       };
-    });
+    }).sort(freshFirst);
 
     /* ---------- Armor ---------- */
     const armors = actor.items.filter(i => i.type === "armor")
@@ -234,8 +247,9 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
     const invParts = partItems.map(item => {
       const targets = armors.filter(a => !installedPart(a))
         .map(a => ({ armorId: a.id, label: armors.length > 1 ? F("MBF.UI.BuildInto", { armor: a.name }) : L("MBF.UI.BuildIn") }));
-      return { id: item.id, name: item.name, img: item.img, effect: recipe(craftedKeyOf(item))?.effect ?? "", targets, hasTargets: targets.length > 0 && canEdit };
-    });
+      const key = craftedKeyOf(item);
+      return { id: item.id, fresh: key === this.#fresh, name: item.name, img: item.img, effect: recipe(key)?.effect ?? "", targets, hasTargets: targets.length > 0 && canEdit };
+    }).sort(freshFirst);
 
     /* ---------- Take apart ---------- */
     const pieces = actor.items.filter(i => disassemblyKey(i)).map(item => {
@@ -270,7 +284,13 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
         };
       });
 
-    const badge = { overview: projects.length, build: readyCount, design: designs.filter(d => !d.waiting).length, takeApart: pieces.length };
+    // A study roll that is ready says where it can go.
+    const studyNext = [
+      ...(designs.some(d => d.canDesign) ? [{ view: "design", icon: "fa-lightbulb", label: L("MBF.UI.StudyDesign") }] : []),
+      ...(pieces.some(p => p.canStudy) ? [{ view: "takeApart", icon: "fa-scroll", label: L("MBF.Next.StudyPiece") }] : [])
+    ].map(s => ({ ...s, minor: rollNow }));
+
+    const badge = { overview: Object.keys(state.projects).length, build: readyCount, design: designs.filter(d => !d.waiting).length, takeApart: pieces.length };
     return {
       actorName: actor.name, tier, isGM, canEdit,
       rollReady: state.rollReady, studyReady: state.studyReady,
@@ -278,7 +298,8 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
       isOverview: this.#view === "overview", isBuild: this.#view === "build", isConsumables: this.#view === "consumables",
       isDesign: this.#view === "design", designs,
       isIkonis: this.#view === "ikonis", isArmor: this.#view === "armor", isTakeApart: this.#view === "takeApart",
-      projects, readyList, blueprints: blueprintList, pouch,
+      bench: benchTicket, waiting: waiting.map(ticket), finished: finishedList, hasSide: Boolean(bench && canEdit) || waiting.length > 0 || finished.length > 0,
+      studyNext, readyList, blueprints: blueprintList, pouch,
       filters, buildList: shown.map(({ r, st }) => ({
         key: r.key, name: r.name, img: productIcon(r.key), type: typeLabel(r), stage: stageLabel(r), sub: subLabel(r),
         chip: st.chip, chipCls: st.cls, active: r.key === this.#selected
@@ -297,13 +318,29 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
     for (const input of this.element.querySelectorAll("input[data-mbf-dc]")) {
       input.addEventListener("change", event => run(() => setProjectDC(this.actor, input.dataset.mbfDc, event.target.value)));
     }
+    if (this.#showFresh) {
+      this.#showFresh = false;
+      this.element.querySelector(".mbf-fresh")?.scrollIntoView({ block: "center" });
+    }
   }
 
   /* ---------- Actions (this = the workbench) ---------- */
 
   static #onView(event, target) {
     this.#view = target.dataset.view;
+    this.#fresh = null;
     this.render();
+  }
+
+  /** Put another project on the bench. */
+  static #onBench(event, target) {
+    this.#bench = target.dataset.id;
+    this.render();
+  }
+
+  /** From the finished piece to the slot it goes into. */
+  static #onToInstall(event, target) {
+    this.show(target.dataset.view, target.dataset.key);
   }
 
   static #onFilter(event, target) {
@@ -326,7 +363,8 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
       yes: L("MBF.Crafting.StartYes"), yesIcon: "fa-hammer"
     });
     if (!yes) return;
-    if (await run(() => startProject(this.actor, r.key))) {
+    // The new work order goes onto the bench.
+    if (await run(async () => { this.#bench = await startProject(this.actor, r.key); })) {
       this.#view = "overview";
       this.render();
     }
@@ -459,11 +497,25 @@ async function run(fn) {
   }
 }
 
-/** Open a character's workbench, optionally on an area ("ikonis", "armor", …). */
-export function openWorkbench(actor, view) {
+/** Where a piece in the inventory can go in right now: "ikonis", "armor" or null. */
+export function installView(actor, key) {
+  const type = recipe(key)?.type;
+  if (type === "augment") {
+    return actor.items.some(i => augmentKeyOf(i) === key)
+      && actor.items.some(w => w.type === "weapon" && isIkonis(w) && installedKeys(w).length < slotCount(w) && canTakeAnother(w, key)) ? "ikonis" : null;
+  }
+  if (type === "armorPart") {
+    return actor.items.some(i => i.type === "loot" && craftedKeyOf(i) === key)
+      && actor.items.some(a => a.type === "armor" && !installedPart(a)) ? "armor" : null;
+  }
+  return null;
+}
+
+/** Open a character's workbench, optionally on an area ("ikonis", "armor", …) and with a piece to install. */
+export function openWorkbench(actor, view, fresh) {
   if (!actor || actor.type !== "character") return;
   const app = foundry.applications.instances.get(`mbf-workbench-${actor.id}`) ?? new Workbench(actor);
-  return app.show(view);
+  return app.show(view, fresh);
 }
 
 /** Re-render open workbenches when their character, its items or its flags change. */

@@ -130,8 +130,11 @@ Every character has a **workbench** – one window for everything a character bu
 **Workbench** bar at the top of the inventory opens it (Daggerheart's sheet and Sleek UI); the Ikonis
 and Armor Part tabs on the item sheets link to it too. The left rail has seven areas:
 
-- **Overview** – the projects on the bench as workshop tickets (number, countdown boxes, last roll,
-  a *Done* stamp when finished), what you can build right now, your blueprints and your scrap.
+- **Overview** – one project lies on the bench as a workshop ticket (number, countdown boxes, last
+  roll) with the one button for its Finesse roll. The other projects lie beside it as slips – click
+  one to put it on the bench. Finished pieces carry a *Done* stamp and, where they fit, **Install**
+  leads straight to the free slot. Below: what a ready study roll can go into, what you can build
+  right now, your blueprints and your scrap.
 - **Build** – the recipes you know, filtered by *Ready* or *Missing parts*, and a work order with the
   materials (have / missing) and **Start project**.
 - **Consumables** – lay out parts for several pieces and build them in one roll.

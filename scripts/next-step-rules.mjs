@@ -33,6 +33,20 @@ export function newestLines(lines) {
   return newest;
 }
 
+/**
+ * The workbench's bench: one project to work on – the chosen one, else the nearest to done. The
+ * other open ones wait, finished ones lie beside it (newest first).
+ */
+export function splitBench(projects, chosen) {
+  const open = openProjects(projects);
+  const bench = open.find(p => p.id === chosen) ?? open[0] ?? null;
+  const finished = Object.entries(projects ?? {})
+    .filter(([, p]) => p?.done)
+    .map(([id, p]) => ({ id, ...p }))
+    .sort((a, b) => (b.nr ?? 0) - (a.nr ?? 0));
+  return { bench, waiting: open.filter(p => p !== bench), finished };
+}
+
 /** The projects a ready roll can go to: open ones, nearly finished first. */
 export function openProjects(projects) {
   return Object.entries(projects ?? {})

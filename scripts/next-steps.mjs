@@ -11,13 +11,10 @@ import { canAdvance } from "./rustling-rules.mjs";
 import { rustlingState, isRustling, fearDieDue, rollFearDie, advanceStage, RUSTLING_HOOK } from "./rustling.mjs";
 import { craftingState, rollProject, designRecipe, disassemblyKey } from "./crafting.mjs";
 import { recipe, canStudy } from "./crafting-rules.mjs";
-import { blueprintKeys, craftedKeyOf } from "./crafted-items.mjs";
+import { blueprintKeys } from "./crafted-items.mjs";
 import { customEntries, customKey, designDC } from "./custom-store.mjs";
 import { CUSTOM_HOOK } from "./custom-crafting.mjs";
-import { augmentKeyOf } from "./augments.mjs";
-import { isIkonis, slotCount, installedKeys, canTakeAnother } from "./ikonis.mjs";
-import { installedPart } from "./armor-parts.mjs";
-import { openWorkbench } from "./workbench.mjs";
+import { openWorkbench, installView } from "./workbench.mjs";
 import { run } from "./rustling-window.mjs";
 import { cleanNext, nextId, newestLines, openProjects } from "./next-step-rules.mjs";
 
@@ -74,19 +71,8 @@ const STEPS = {
   },
 
   install(actor, key) {
-    const r = recipe(key);
-    const step = view => [{ icon: "fa-wrench", label: L("MBF.UI.Install"), detail: r.name, act: () => openWorkbench(actor, view) }];
-    if (r?.type === "augment") {
-      const fits = actor.items.some(i => augmentKeyOf(i) === key)
-        && actor.items.some(w => w.type === "weapon" && isIkonis(w) && installedKeys(w).length < slotCount(w) && canTakeAnother(w, key));
-      return fits ? step("ikonis") : [];
-    }
-    if (r?.type === "armorPart") {
-      const fits = actor.items.some(i => i.type === "loot" && craftedKeyOf(i) === key)
-        && actor.items.some(a => a.type === "armor" && !installedPart(a));
-      return fits ? step("armor") : [];
-    }
-    return [];
+    const view = installView(actor, key);
+    return view ? [{ icon: "fa-wrench", label: L("MBF.UI.Install"), detail: recipe(key).name, act: () => openWorkbench(actor, view, key) }] : [];
   }
 };
 
