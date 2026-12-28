@@ -85,16 +85,18 @@ chat card and trade without asking:
 - **Buy**: pick quantities, see the total and your money; the button stays off if the money is
   not enough. Payment makes change in Ferrond's ladder – a Gear (1 Bit) paid with a Chunk gives
   7 Bytes and 7 Bits back.
-- **Sell**: your scrap at its worth; sold pieces go into the shop's stock.
+- **Sell**: your scrap at its worth; sold pieces go into the shop's stock. **All** picks every piece of
+  one kind of scrap or of a whole group, **Select all** everything you have.
 
 Prices are the scrap values, for buying and selling alike. Every trade runs through the GM's
 client (stock and money are checked again) and is posted in the chat.
 
 ### Selling scrap outside a shop
 
-Scrap items have **Sell** in their item menu (⋮ or right click). The player picks how many; the
-GM gets **Approve / Deny** (in Ferrond you sell in town). Only on approval the pieces leave the
-inventory and their worth is added to the matching currency. The sale appears in the chat.
+Scrap items have **Sell** in their item menu (⋮ or right click). While a shop is open it leads to the
+shop's **Sell**. Otherwise the window **Sell scrap** opens with the same list, and the GM gets one
+**Approve / Deny** for everything chosen (in Ferrond you sell in town). Only on approval the pieces
+leave the inventory and their worth is added to the matching currency. The sale appears in the chat.
 
 ### Ikonis and augments
 

@@ -1,0 +1,27 @@
+<div class="mb-app">
+  <header class="mb-head is-compact">
+    <div>
+      <h2 class="mb-title">{{localize "MBF.Sell.Title"}}</h2>
+      <div class="mb-sub">{{actorName}}{{#if note}} · {{note}}{{/if}}</div>
+    </div>
+    <div class="mb-head-side">
+      <div class="mb-wallet">
+        {{#each wallet}}<span class="mb-coin" data-tooltip="{{label}} · {{localize 'MBF.UI.Ladder'}}"><i class="{{icon}}"></i>{{value}}</span>{{/each}}
+      </div>
+      <span class="mb-brand">MOTHERBOARD</span>
+    </div>
+  </header>
+
+  <main class="mb-main">
+    {{> "modules/motherboard-ferrond/templates/sell-list.hbs"}}
+  </main>
+
+  <footer class="mb-bar">
+    <div style="flex: 1">
+      <div class="mb-caps">{{localize "MBF.UI.YouGet"}}</div>
+      <div class="mb-bar-total">{{sell.total}}</div>
+    </div>
+    {{#if sell.any}}<button type="button" class="mb-btn is-ghost" data-action="mbfSellAll"{{#if sell.locked}} disabled{{/if}}>{{#if sell.everything}}{{localize "MBF.Sell.Clear"}}{{else}}{{localize "MBF.Sell.SelectAll"}}{{/if}}</button>{{/if}}
+    <button type="button" class="mb-btn" data-action="mbfSell" style="min-width: 190px"{{#if off}} disabled{{/if}}><i class="fa-solid {{buttonIcon}}"></i> {{button}}</button>
+  </footer>
+</div>

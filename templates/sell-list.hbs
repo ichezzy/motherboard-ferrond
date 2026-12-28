@@ -1,0 +1,35 @@
+<div class="mbf-sell-list">
+  {{#if sell.any}}
+  <div class="mb-grid-3">
+    {{#each sell.groups}}
+    <section>
+      <div class="mb-section-head">
+        <span class="mb-pill">{{label}}</span>
+        {{#if rows}}<button type="button" class="mb-btn is-ghost is-small" data-action="mbfSellAll" data-kind="{{kind}}" aria-label="{{localize 'MBF.Sell.All'}}: {{label}}" aria-pressed="{{#if all}}true{{else}}false{{/if}}"{{#if locked}} disabled{{/if}}>{{localize "MBF.Sell.All"}}</button>{{/if}}
+      </div>
+      <div class="mb-stack">
+        {{#each rows}}
+        <div class="mbf-shop-row {{#if qty}}has-qty{{/if}}">
+          <img src="{{img}}" alt="">
+          <div class="mbf-sell-text">
+            <div class="mb-name">{{name}}</div>
+            <div class="mbf-price"><i class="{{coin}}"></i>{{price}}</div>
+          </div>
+          <span class="mb-stepper">
+            <button type="button" data-action="mbfSellQty" data-key="{{id}}" data-delta="-1" aria-label="{{localize 'MBF.UI.Fewer'}}"{{#unless canDec}} disabled{{/unless}}>−</button>
+            <span>{{qty}}<small>/{{have}}</small></span>
+            <button type="button" data-action="mbfSellQty" data-key="{{id}}" data-delta="1" aria-label="{{localize 'MBF.UI.More'}}"{{#unless canInc}} disabled{{/unless}}>+</button>
+          </span>
+          <button type="button" class="mb-btn is-ghost is-small" data-action="mbfSellAll" data-key="{{id}}" aria-label="{{localize 'MBF.Sell.All'}}: {{name}}" aria-pressed="{{#if all}}true{{else}}false{{/if}}"{{#if locked}} disabled{{/if}}>{{localize "MBF.Sell.All"}}</button>
+        </div>
+        {{else}}
+        <p class="mb-hint">{{localize "MBF.Sell.NoneOfKind"}}</p>
+        {{/each}}
+      </div>
+    </section>
+    {{/each}}
+  </div>
+  {{else}}
+  <p class="mb-hint">{{localize "MBF.Shop.NothingToSell"}}</p>
+  {{/if}}
+</div>

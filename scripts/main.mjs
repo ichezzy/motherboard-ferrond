@@ -4,7 +4,7 @@ import { registerScrapCategory } from "./scrap.mjs";
 import { registerLootTableSetting } from "./settings.mjs";
 import { registerReleaseQueries, renderReleaseCard } from "./release.mjs";
 import { openScrapReward } from "./reward-dialog.mjs";
-import { registerSellQueries, addSellOption } from "./sell.mjs";
+import { registerSellQueries, addSellOption, registerSellWindowRefresh } from "./sell.mjs";
 import { registerLootTableMenu } from "./table-editor.mjs";
 import { sortScrapIntoLoot, registerContextMenuHooks } from "./sheets.mjs";
 import { registerShop, renderShopCard, SHOP_HOOK } from "./shop.mjs";
@@ -102,6 +102,7 @@ Hooks.once("ready", async () => {
   registerContextMenuHooks(addSellOption);
   registerShopManagerRefresh();
   registerShopWindowRefresh();
+  registerSellWindowRefresh();
   registerWorkbenchRefresh();
   registerCraftingOverviewRefresh();
   registerRecipeEditorRefresh();

@@ -44,6 +44,18 @@
 .mbf-ui .mbf-shop-row.has-qty { border-color: var(--mb-accent); }
 .mbf-ui .mbf-shop-row.is-out { opacity: .5; }
 .mbf-ui .mbf-shop-row img { width: 36px; height: 36px; border: none; }
+/* Shop and sale columns wrap in a narrow window; a long list scrolls */
+.mbf-ui:is(.mbf-shop-window, .mbf-sell-window) .mb-grid-3 { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
+.mbf-ui.mbf-sell-window .mb-main { max-height: 70vh; }
+/* Selling (Scrap Shack and "Sell scrap"): − n/have +, and All */
+.mbf-ui .mbf-sell-list .mbf-shop-row { gap: var(--mb-space-8); }
+.mbf-ui .mbf-sell-list .mbf-sell-text { flex: 1; min-width: 0; }
+.mbf-ui .mbf-sell-list .mb-name { font-size: 14px; letter-spacing: 0; }
+.mbf-ui .mbf-sell-list .mb-stepper { gap: var(--mb-space-4); }
+.mbf-ui .mbf-sell-list .mb-stepper span { min-width: 42px; white-space: nowrap; }
+.mbf-ui .mbf-sell-list .mb-stepper small { font-size: 12px; color: var(--mb-muted); }
+.mbf-ui .mbf-sell-list .mb-btn.is-small:not(#mb):not(#mb) { width: auto; padding: 0 var(--mb-space-8); letter-spacing: 1px; }
+.mbf-ui .mbf-sell-list .mb-section-head .mb-btn { order: 3; }
 .mbf-ui .mbf-price { display: flex; align-items: center; gap: var(--mb-space-4); font: 400 12px var(--mb-font-body); color: var(--mb-muted); }
 
 /* ---------- The Workbench bar in the inventory ---------- */

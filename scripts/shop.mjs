@@ -5,11 +5,12 @@
  * players buy and sell there without asking. Every trade goes through the GM's client
  * (User#query), which checks stock and money again, so two players can never buy the last piece.
  */
-import { MODULE_ID, QUERY, SCRAP_ITEMS, KINDS, ICON_PATH, scrapItem, salePrice } from "./data.mjs";
+import { MODULE_ID, QUERY, SCRAP_ITEMS, KINDS, ICON_PATH, scrapItem } from "./data.mjs";
 import { CLOSED_SHOP, cleanShop, cleanBasket, basketProblem, basketCost, changeStock, stockFormula } from "./shop-rules.mjs";
-import { pay, cleanWallet, formatCost, addCosts } from "./money.mjs";
+import { pay, cleanWallet, formatCost } from "./money.mjs";
 import { askGM, once, requireGM, esc } from "./gm.mjs";
-import { addScrap, scrapInfo } from "./scrap.mjs";
+import { addScrap } from "./scrap.mjs";
+import { readSale, settleSale } from "./sale.mjs";
 import { recipe, needsBlueprint } from "./crafting-rules.mjs";
 import { workshopCan, commissionOrder, approvalReason, durationOf, cleanWorkshop } from "./commission-rules.mjs";
 import { scrapCounts, removeScrap, addProduct, blueprintKeys, addBlueprint } from "./crafted-items.mjs";
@@ -170,43 +171,18 @@ async function handleSell({ actorUuid, items }, { user }) {
     if (!shop.open) throw new Error(L("MBF.Shop.Closed"));
     const actor = await traderActor(actorUuid, user);
 
-    const sold = [];
-    let earned = { coins: 0, handfuls: 0, bags: 0 };
-    const restock = {};
-    for (const [id, quantity] of Object.entries(items ?? {})) {
-      const qty = Math.trunc(Number(quantity));
-      if (!(qty > 0)) continue;
-      const item = actor.items.get(id);
-      const info = scrapInfo(item);
-      if (!info) throw new Error(L("MBF.Sell.NoItem"));
-      if (qty > (item.system.quantity ?? 0)) throw new Error(F("MBF.Sell.BadQuantity", { max: item.system.quantity ?? 0 }));
-      const { currency, amount } = salePrice(info.kind, info.value, qty);
-      earned = addCosts(earned, { [currency]: amount });
-      if (info.key) restock[info.key] = (restock[info.key] ?? 0) + qty;
-      sold.push({ item, qty });
-    }
-    if (!sold.length) throw new Error(L("MBF.Shop.Empty"));
-
-    for (const { item, qty } of sold) {
-      const rest = item.system.quantity - qty;
-      if (rest > 0) await item.update({ "system.quantity": rest });
-      else await item.delete();
-    }
-    const gold = cleanWallet(actor.system.gold);
-    await actor.update({
-      "system.gold.coins": gold.coins + earned.coins,
-      "system.gold.handfuls": gold.handfuls + earned.handfuls,
-      "system.gold.bags": gold.bags + earned.bags
-    });
-    await saveShop({ ...shop, stock: changeStock(shop.stock, restock, +1) });
+    const sale = readSale(actor, items);
+    const list = itemList(sale.pieces.map(({ item, qty }) => [item.name, qty]));
+    await settleSale(actor, sale);
+    await saveShop({ ...shop, stock: changeStock(shop.stock, sale.scrap, +1) });
 
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor }),
       content: `<p class="mbf-trade"><i class="fa-solid fa-store"></i> ${F("MBF.Shop.SoldChat", {
-        actor: esc(actor.name), items: itemList(sold.map(s => [s.item.name, s.qty])), price: esc(formatCost(earned)), shop: esc(shop.name)
+        actor: esc(actor.name), items: list, price: esc(formatCost(sale.earned)), shop: esc(shop.name)
       })}</p>`
     });
-    return { ok: true, earned };
+    return { ok: true, earned: sale.earned };
   });
 }
 

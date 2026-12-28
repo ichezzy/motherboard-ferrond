@@ -4,11 +4,11 @@
  * steppers instead of number fields, a basket bar for buying and selling, and a work order
  * for commissions. Quantities survive re-renders (another player buying, money changing).
  */
-import { MODULE_ID, SCRAP_ITEMS, KINDS, KIND_ORDER, CURRENCY, formatAmount, salePrice, scrapIcon } from "./data.mjs";
+import { MODULE_ID, SCRAP_ITEMS, KINDS, KIND_ORDER, CURRENCY, formatAmount, scrapIcon } from "./data.mjs";
 import { basketCost, cleanBasket } from "./shop-rules.mjs";
-import { pay, cleanWallet, formatCost, addCosts, DENOMINATIONS } from "./money.mjs";
+import { pay, cleanWallet, formatCost, DENOMINATIONS } from "./money.mjs";
 import { shopState, pieceView, buy, sell, commission, SHOP_HOOK } from "./shop.mjs";
-import { scrapInfo } from "./scrap.mjs";
+import { SellList, SELL_LIST, sellLabel } from "./sale.mjs";
 import { STAGES, PRODUCT_TYPES } from "./recipes.mjs";
 import { allRecipes, productIcon, knowsRecipe } from "./crafting-rules.mjs";
 import { workshopCan, commissionOrder, approvalReason, wageFor, durationOf } from "./commission-rules.mjs";
@@ -41,11 +41,13 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     id: ID,
     classes: ["mbf-shop-window", "mbf-ui"],
     window: { title: "MBF.Shop.Title", icon: "fa-solid fa-store", resizable: true },
-    position: { width: 1040, height: 740 },
+    position: { width: 1080, height: 740 },
     // Every action starts with "mbf": Foundry handles "close" and "tab" itself.
     actions: {
       mbfTab: ShopWindow.#onTab,
       mbfQty: ShopWindow.#onQty,
+      mbfSellQty: ShopWindow.#onSellQty,
+      mbfSellAll: ShopWindow.#onSellAll,
       mbfJob: ShopWindow.#onJob,
       mbfPieces: ShopWindow.#onPieces,
       mbfBuy: ShopWindow.#onBuy,
@@ -55,15 +57,23 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   };
 
   static PARTS = {
-    body: { template: `modules/${MODULE_ID}/templates/shop-window.hbs`, scrollable: [".mb-main"] }
+    body: { template: `modules/${MODULE_ID}/templates/shop-window.hbs`, templates: [SELL_LIST], scrollable: [".mb-main"] }
   };
 
   #tab = "buy";
   #actorUuid = null;
   #buy = {};
-  #sell = {};
+  #sell = new SellList();
   #job = null;
   #pieces = {};
+
+  /** Open at Sell with every piece of this item chosen (from its item menu). */
+  offer(item) {
+    if (this.actor !== item.parent) this.#sell.clear();
+    this.#actorUuid = item.parent.uuid;
+    this.#tab = "sell";
+    this.#sell.add(item);
+  }
 
   get actor() {
     const list = traders();
@@ -108,19 +118,7 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     }));
 
     /* ---------- Sell ---------- */
-    context.sellRows = actor.items
-      .filter(item => scrapInfo(item) && (item.system.quantity ?? 0) > 0)
-      .sort((a, b) => KIND_ORDER.indexOf(scrapInfo(a).kind) - KIND_ORDER.indexOf(scrapInfo(b).kind) || a.name.localeCompare(b.name))
-      .map(item => {
-        const info = scrapInfo(item);
-        const have = item.system.quantity;
-        const qty = Math.min(this.#sell[item.id] ?? 0, have);
-        this.#sell[item.id] = qty;
-        return {
-          key: item.id, name: item.name, img: item.img, have, coin: coinIcon(info.kind),
-          price: formatAmount(info.value, KINDS[info.kind].currency), qty, canDec: qty > 0, canInc: qty < have
-        };
-      });
+    context.sell = this.#sell.context(actor);
 
     /* ---------- Basket bar ---------- */
     if (this.#tab === "buy") {
@@ -134,28 +132,16 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
         basketButton: L("MBF.Shop.Buy"), basketAction: "mbfBuy", basketOff: empty || !enough || !shop.open
       });
     } else if (this.#tab === "sell") {
-      const earned = this.#sellEarnings();
-      const empty = !Object.values(this.#sell).some(n => n > 0);
+      const { count, total } = context.sell;
       Object.assign(context, {
-        basketLabel: L("MBF.UI.YouGet"), basketTotal: empty ? "–" : formatCost(earned),
-        basketNote: "", basketButton: L("MBF.Shop.Sell"), basketAction: "mbfSell", basketOff: empty || !shop.open
+        basketLabel: L("MBF.UI.YouGet"), basketTotal: total,
+        basketNote: "", basketButton: sellLabel(count), basketAction: "mbfSell", basketOff: !count || !shop.open
       });
     }
 
     /* ---------- Have it built ---------- */
     if (this.#tab === "commission") Object.assign(context, this.#commissionContext(actor, shop, wallet));
     return context;
-  }
-
-  #sellEarnings() {
-    let earned = { coins: 0, handfuls: 0, bags: 0 };
-    for (const [id, qty] of Object.entries(this.#sell)) {
-      const info = scrapInfo(this.actor?.items.get(id));
-      if (!info || !qty) continue;
-      const { currency, amount } = salePrice(info.kind, info.value, qty);
-      earned = addCosts(earned, { [currency]: amount });
-    }
-    return earned;
   }
 
   /** What this workshop builds for this character – Rare and up only with the character's blueprint. */
@@ -217,7 +203,7 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onRender(context, options);
     this.element.querySelector("select[data-mbf-actor]")?.addEventListener("change", event => {
       this.#actorUuid = event.target.value;
-      this.#sell = {};
+      this.#sell.clear();
       this.render();
     });
   }
@@ -230,10 +216,19 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static #onQty(event, target) {
-    const map = target.dataset.mode === "sell" ? this.#sell : this.#buy;
     const key = target.dataset.key;
-    map[key] = Math.max(0, (map[key] ?? 0) + Number(target.dataset.delta || 0));
-    this.render(); // the context clamps to stock / to what the character has
+    this.#buy[key] = Math.max(0, (this.#buy[key] ?? 0) + Number(target.dataset.delta || 0));
+    this.render(); // the context clamps to the stock
+  }
+
+  static #onSellQty(event, target) {
+    this.#sell.step(target);
+    this.render();
+  }
+
+  static #onSellAll(event, target) {
+    this.#sell.all(this.actor, target);
+    this.render();
   }
 
   static #onJob(event, target) {
@@ -264,11 +259,11 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onSell(event, target) {
     const actor = this.actor;
     if (!actor) return;
-    const items = Object.fromEntries(Object.entries(this.#sell).filter(([, n]) => n > 0));
+    const items = this.#sell.items(actor);
     target.disabled = true;
     try {
       await sell(actor, items);
-      this.#sell = {};
+      this.#sell.clear();
       ui.notifications.info("MBF.Shop.SellDone", { localize: true });
     } catch (err) {
       ui.notifications.error(err.message ?? String(err));
@@ -291,11 +286,12 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 }
 
-export function openShopWindow() {
+/** sell: a scrap item to offer right away. */
+export function openShopWindow({ sell } = {}) {
   if (!shopState().open) return ui.notifications.warn("MBF.Shop.Closed", { localize: true });
-  const existing = foundry.applications.instances.get(ID);
-  if (existing) return existing.render({ force: true });
-  return new ShopWindow().render({ force: true });
+  const app = foundry.applications.instances.get(ID) ?? new ShopWindow();
+  if (sell) app.offer(sell);
+  return app.render({ force: true });
 }
 
 /** Re-render on shop changes and on changes to the trading character's money or items. */

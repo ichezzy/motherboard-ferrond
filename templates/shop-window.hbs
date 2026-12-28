@@ -43,9 +43,9 @@
               <div class="mbf-price"><i class="{{coin}}"></i>{{price}} · {{stockText}}</div>
             </div>
             <span class="mb-stepper">
-              <button type="button" data-action="mbfQty" data-mode="buy" data-key="{{key}}" data-delta="-1" aria-label="{{localize 'MBF.UI.Fewer'}}"{{#unless canDec}} disabled{{/unless}}>−</button>
+              <button type="button" data-action="mbfQty" data-key="{{key}}" data-delta="-1" aria-label="{{localize 'MBF.UI.Fewer'}}"{{#unless canDec}} disabled{{/unless}}>−</button>
               <span>{{qty}}</span>
-              <button type="button" data-action="mbfQty" data-mode="buy" data-key="{{key}}" data-delta="1" aria-label="{{localize 'MBF.UI.More'}}"{{#unless canInc}} disabled{{/unless}}>+</button>
+              <button type="button" data-action="mbfQty" data-key="{{key}}" data-delta="1" aria-label="{{localize 'MBF.UI.More'}}"{{#unless canInc}} disabled{{/unless}}>+</button>
             </span>
           </div>
           {{/each}}
@@ -55,24 +55,7 @@
     </div>
     {{/if}}
 
-    {{#if isSell}}
-    <div class="mb-stack">
-      {{#each sellRows}}
-      <div class="mbf-shop-row {{#if qty}}has-qty{{/if}}">
-        <img src="{{img}}" alt="">
-        <div style="flex: 1; min-width: 0"><span class="mb-name" style="font-size: 15px">{{name}}</span> <span class="mb-desc">· {{localize "MBF.UI.YouHave"}} {{have}}</span></div>
-        <span class="mbf-price"><i class="{{coin}}"></i>{{price}} {{localize "MBF.UI.Each"}}</span>
-        <span class="mb-stepper">
-          <button type="button" data-action="mbfQty" data-mode="sell" data-key="{{key}}" data-delta="-1" aria-label="{{localize 'MBF.UI.Fewer'}}"{{#unless canDec}} disabled{{/unless}}>−</button>
-          <span>{{qty}}</span>
-          <button type="button" data-action="mbfQty" data-mode="sell" data-key="{{key}}" data-delta="1" aria-label="{{localize 'MBF.UI.More'}}"{{#unless canInc}} disabled{{/unless}}>+</button>
-        </span>
-      </div>
-      {{else}}
-      <p class="mb-hint">{{localize "MBF.Shop.NothingToSell"}}</p>
-      {{/each}}
-    </div>
-    {{/if}}
+    {{#if isSell}}{{> "modules/motherboard-ferrond/templates/sell-list.hbs"}}{{/if}}
 
     {{#if isCommission}}
     <div class="mb-split" style="grid-template-columns: minmax(0, 1fr) 370px">
@@ -133,6 +116,7 @@
       <div class="mb-bar-total">{{basketTotal}}</div>
     </div>
     {{#if basketNote}}<p class="mb-hint">{{basketNote}}</p>{{/if}}
+    {{#if isSell}}{{#if sell.any}}<button type="button" class="mb-btn is-ghost" data-action="mbfSellAll">{{#if sell.everything}}{{localize "MBF.Sell.Clear"}}{{else}}{{localize "MBF.Sell.SelectAll"}}{{/if}}</button>{{/if}}{{/if}}
     <button type="button" class="mb-btn" data-action="{{basketAction}}" style="min-width: 140px"{{#if basketOff}} disabled{{/if}}>{{basketButton}}</button>
   </footer>
   {{/unless}}

@@ -22,7 +22,16 @@ H.registerHelper("checked", value => (value ? "checked" : ""));
 H.registerHelper("selectOptions", (options, o) => new H.SafeString(Object.entries(options)
   .map(([k, v]) => `<option value="${k}"${k === o.hash.selected ? " selected" : ""}>${v}</option>`).join("")));
 
+const SELL = {
+  any: true, total: "2 Bits", count: 1, groups: [
+    { kind: "shard", label: "Shards", rows: [{ id: "i1", name: "Coil", img: "c.webp", have: 3, coin: "mbf-currency", price: "2 Bits", qty: 1, canDec: true, canInc: true }] },
+    { kind: "metal", label: "Metals", rows: [] }
+  ]
+};
+H.registerPartial("modules/motherboard-ferrond/templates/sell-list.hbs", fs.readFileSync(path.join(TEMPLATES, "sell-list.hbs"), "utf8"));
+
 const SAMPLE = {
+  sell: SELL,
   difficulties: { easy: "Easy", standard: "Standard" }, difficulty: "standard",
   remnantOptions: { none: "None", some: "Some" }, remnants: "some", dc: 15, maxDice: 20, dcHint: "hint",
   actors: [{ uuid: "Actor.x", name: "Mara", img: "a.webp", checked: true, dice: { shard: 2, metal: 1, component: 0 } }],
@@ -34,7 +43,6 @@ const SAMPLE = {
   shopName: "Rooks Stand", actor: { name: "Mara" }, multipleActors: true, actors: [{ uuid: "Actor.x", name: "Mara", selected: true }],
   wallet: [{ icon: "mbf-currency", label: "Bits", value: 4 }], isBuy: true, isSell: false,
   buyGroups: [{ label: "Shards", pieces: [{ key: "gear", name: "Gear", img: "g.webp", priceText: "1 Bit", stock: 0, qty: "" }] }],
-  sellRows: [{ id: "i1", name: "Coil", img: "c.webp", have: 2, priceText: "2 Bits", qty: 1 }],
   // Ikonis tab
   tabs: { ikonis: { cssClass: "active" }, mbfArmorPart: { cssClass: "active" } },
   armorPart: {
@@ -196,7 +204,6 @@ test("the shop window renders one root element on every tab", () => {
     ...SAMPLE,
     tabs: [{ id: "buy", icon: "fa-solid fa-cart-shopping", label: "Buy", active: true }],
     buyGroups: [{ label: "Shards", rows: [{ key: "gear", name: "Gear", img: "g.webp", coin: "mbf-currency", price: "1 Bit", stockText: "7 in stock", out: false, qty: 1, canDec: true, canInc: true }] }],
-    sellRows: [{ key: "i1", name: "Coil", img: "c.webp", have: 3, coin: "mbf-currency", price: "2 Bits", qty: 0, canDec: false, canInc: true }],
     basketLabel: "Basket", basketTotal: "1 Bit", basketNote: "change", basketButton: "Buy", basketAction: "mbfBuy", basketOff: false,
     jobs: [{ key: "seilwinde", name: "Seilwinde", img: "s.webp", type: "Device", stage: "Common", total: "3 Chunks", chip: "Can order", chipCls: "is-ready", active: true, favour: true }],
     hasJob: true,
@@ -209,6 +216,7 @@ test("the shop window renders one root element on every tab", () => {
     const data = { ...shop, isBuy: false, isSell: false, isCommission: false, [tab]: true };
     assert.equal(rootCount(template(data)), 1, tab);
   }
+  assert.equal(rootCount(template({ ...shop, isBuy: false, isSell: true, sell: { any: false, total: "–" } })), 1, "nothing to sell");
   assert.equal(rootCount(template({ ...shop, actor: null })), 1, "no character");
 });
 
