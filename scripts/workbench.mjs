@@ -22,6 +22,7 @@ import { augmentKeyOf } from "./augments.mjs";
 import { isIkonis, slotCount, installedKeys, installAugment, removeAugment, canTakeAnother } from "./ikonis.mjs";
 import { armorPart } from "./armor-part-rules.mjs";
 import { installedPart, availableParts, installArmorPart, removeArmorPart } from "./armor-parts.mjs";
+import { ask } from "./dialogs.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = key => game.i18n.localize(key);
@@ -319,7 +320,11 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onStart() {
     const r = recipe(this.#selected);
     if (!r) return;
-    const yes = await confirm(L("MBF.Crafting.StartTitle"), F("MBF.Crafting.StartHint", { item: foundry.utils.escapeHTML(r.name) }));
+    const yes = await ask({
+      title: L("MBF.Crafting.StartTitle"), icon: "fa-screwdriver-wrench", img: productIcon(r.key),
+      question: F("MBF.Crafting.StartHint", { item: foundry.utils.escapeHTML(r.name) }), note: L("MBF.Crafting.StartNote"),
+      yes: L("MBF.Crafting.StartYes"), yesIcon: "fa-hammer"
+    });
     if (!yes) return;
     if (await run(() => startProject(this.actor, r.key))) {
       this.#view = "overview";
@@ -332,7 +337,12 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #onCancel(event, target) {
-    const yes = await confirm(L("MBF.Crafting.CancelTitle"), L("MBF.Crafting.CancelHint"));
+    const r = recipe(craftingState(this.actor).projects[target.dataset.id]?.key);
+    const yes = await ask({
+      title: L("MBF.Crafting.CancelTitle"), icon: "fa-screwdriver-wrench", img: r ? productIcon(r.key) : "", danger: true,
+      question: F("MBF.Crafting.CancelHint", { item: foundry.utils.escapeHTML(r?.name ?? L("MBF.Crafting.OneThing")) }), note: L("MBF.Crafting.PartsBack"),
+      yes: L("MBF.Crafting.CancelYes"), yesIcon: "fa-ban", no: L("MBF.Crafting.CancelNo")
+    });
     if (yes) await run(() => cancelProject(this.actor, target.dataset.id));
   }
 
@@ -382,14 +392,22 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onTakeApart(event, target) {
     const item = this.actor.items.get(target.dataset.id);
     if (!item) return;
-    const yes = await confirm(L("MBF.Crafting.DisassembleTitle"), F("MBF.Crafting.DisassembleHint", { item: foundry.utils.escapeHTML(item.name) }));
+    const yes = await ask({
+      title: L("MBF.Crafting.DisassembleTitle"), icon: "fa-screwdriver", img: item.img,
+      question: F("MBF.Crafting.DisassembleHint", { item: foundry.utils.escapeHTML(item.name) }), note: L("MBF.Crafting.PartsBack"),
+      yes: L("MBF.Crafting.DisassembleTitle"), yesIcon: "fa-screwdriver"
+    });
     if (yes) await run(() => disassemble(this.actor, item));
   }
 
   static async #onStudy(event, target) {
     const item = this.actor.items.get(target.dataset.id);
     if (!item) return;
-    const yes = await confirm(L("MBF.Crafting.StudyConfirmTitle"), F("MBF.Crafting.StudyConfirmHint", { item: foundry.utils.escapeHTML(item.name) }));
+    const yes = await ask({
+      title: L("MBF.Crafting.StudyConfirmTitle"), icon: "fa-scroll", img: item.img,
+      question: F("MBF.Crafting.StudyConfirmHint", { item: foundry.utils.escapeHTML(item.name) }), note: L("MBF.Crafting.StudyConfirmNote"),
+      yes: L("MBF.Next.RollKnowledge"), yesIcon: "fa-dice-d12"
+    });
     if (yes) await run(() => studyPiece(this.actor, item));
   }
 
@@ -428,10 +446,6 @@ async function designDialog() {
     },
     rejectClose: false
   });
-}
-
-function confirm(title, html) {
-  return foundry.applications.api.DialogV2.confirm({ window: { title }, content: `<p>${html}</p>`, rejectClose: false });
 }
 
 /** Runs an action and shows its error as a warning. Returns false on error. */

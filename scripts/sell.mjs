@@ -12,8 +12,9 @@ import { scrapInfo } from "./scrap.mjs";
 import { SellList, SELL_LIST, sellLabel, readSale, settleSale } from "./sale.mjs";
 import { shopState } from "./shop.mjs";
 import { openShopWindow } from "./shop-window.mjs";
+import { ask } from "./dialogs.mjs";
 
-const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
+const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = key => game.i18n.localize(key);
 const F = (key, data) => game.i18n.format(key, data);
 
@@ -163,18 +164,12 @@ async function handleSell({ actorUuid, items }, { user }) {
     // The GM decides. A sale the GM starts needs no second question.
     if (!user.isGM) {
       const parts = sale.pieces.map(({ item, qty }) => `<span class="mb-part"><img src="${esc(item.img)}" alt="">${qty} ${esc(item.name)}</span>`).join("");
-      const approved = await DialogV2.confirm({
-        window: { title: "MBF.Sell.RequestTitle", icon: "fa-solid fa-hand-holding-dollar" },
-        classes: ["mbf-ui", "mb-gm"],
-        position: { width: 480 },
-        content: `<div class="mb-gm-main">
-          <p class="mb-lead">${F("MBF.Sell.Request", { user: esc(user.name), actor: `<strong>${esc(actor.name)}</strong>` })}</p>
-          <div class="mbf-pouch">${parts}</div>
-          <div><div class="mb-caps">${esc(L("MBF.Sell.For"))}</div><div class="mb-bar-total">${esc(formatCost(sale.earned))}</div></div>
-        </div>`,
-        yes: { label: "MBF.Sell.Approve", icon: "fa-solid fa-check" },
-        no: { label: "MBF.Sell.Deny", icon: "fa-solid fa-xmark" },
-        rejectClose: false
+      const approved = await ask({
+        title: L("MBF.Sell.RequestTitle"), icon: "fa-hand-holding-dollar", width: 480,
+        question: F("MBF.Sell.Request", { user: esc(user.name), actor: `<strong>${esc(actor.name)}</strong>` }),
+        body: `<div class="mbf-pouch">${parts}</div>
+          <div><div class="mb-caps">${esc(L("MBF.Sell.For"))}</div><div class="mb-bar-total">${esc(formatCost(sale.earned))}</div></div>`,
+        yes: L("MBF.Sell.Approve"), no: L("MBF.Sell.Deny")
       });
       if (!approved) return { approved: false };
       // The inventory may have changed while the GM was deciding.

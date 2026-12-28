@@ -15,6 +15,7 @@
  */
 import { MODULE_ID } from "./data.mjs";
 import { CALENDAR_HOOKS, getDate } from "./calendar.mjs";
+import { formatDate } from "./calendar-rules.mjs";
 import { formatCost, cleanWallet } from "./money.mjs";
 import {
   CHOICES, DEFAULT_PRICES, CHARGES_MAX, cleanPrices, cleanExpense, cleanCharge, weeklyCost, chargesPerWeek, bitsToCost,
@@ -23,6 +24,7 @@ import {
 import { overviewCharacters } from "./crafting-overview.mjs";
 import { cardHtml } from "./calendar-cards.mjs";
 import { esc } from "./gm.mjs";
+import { ask } from "./dialogs.mjs";
 
 export const EXPENSES_MODE_SETTING = "expensesMode";
 export const EXPENSES_PRICES_SETTING = "expensePrices";
@@ -178,17 +180,21 @@ function partsText(r) {
 }
 const partsHtml = r => (partsText(r) ? `<span class="mbf-exp-parts">${esc(partsText(r))}</span>` : "");
 
-async function askToCollect(rows, weeks) {
-  const lines = rows.map(r => `<tr><td><strong>${esc(r.actor.name)}</strong></td><td>${esc(money(r.due))}${partsHtml(r)}</td>`
-    + `<td>${r.debt ? `<span class="mb-chip is-warn">${esc(F("MBF.Expenses.Short", { amount: money(r.debt) }))}</span>` : ""}</td></tr>`).join("");
-  return foundry.applications.api.DialogV2.confirm({
-    window: { title: L("MBF.Expenses.AskTitle"), icon: "fa-solid fa-coins" },
-    classes: ["mbf-ui", "mb-gm", "mbf-expenses-ask"],
-    content: `<p class="mb-lead">${esc(weeks > 1 ? F("MBF.Expenses.AskMany", { weeks }) : L("MBF.Expenses.AskOne"))}</p>
-      <table class="mb-table"><tbody>${lines}</tbody></table>`,
-    yes: { label: L("MBF.Expenses.Collect"), icon: "fa-solid fa-coins" },
-    no: { label: L("MBF.Expenses.Skip") },
-    rejectClose: false
+/** The bill of the CDBF: one entry per character, what it is made of, and who cannot pay. */
+function askToCollect(rows, weeks, date) {
+  const lines = rows.map(r => `<li>
+      <strong>${esc(r.actor.name)}</strong><span class="mbf-exp-due">${esc(money(r.due))}</span>
+      ${partsHtml(r)}${r.debt ? `<span class="mb-chip is-warn">${esc(F("MBF.Expenses.Short", { amount: money(r.debt) }))}</span>` : ""}
+    </li>`).join("");
+  return ask({
+    title: L("MBF.Expenses.AskTitle"), icon: "fa-coins", width: 520, classes: ["mbf-expenses-ask"],
+    body: `<div class="mb-ticket">
+      <div class="mb-perf" aria-hidden="true"><i class="fa-solid fa-scissors"></i></div>
+      <div class="mb-ticket-top"><span class="mb-fact-label">${esc(L("MBF.Calendar.CDBF"))}</span><span class="mb-fact-label">${esc(formatDate(date))}</span></div>
+      <h3>${esc(weeks > 1 ? F("MBF.Expenses.AskMany", { weeks }) : L("MBF.Expenses.AskOne"))}</h3>
+      <ul class="mbf-exp-bill">${lines}</ul>
+    </div>`,
+    yes: L("MBF.Expenses.Collect"), yesIcon: "fa-coins", no: L("MBF.Expenses.Skip")
   });
 }
 
@@ -196,13 +202,13 @@ async function askToCollect(rows, weeks) {
  * GM: collect `weeks` weeks of expenses and charges now (debts first). ask: show the list and wait for a yes.
  * Posts the Debyte card (to the GM and the owners of the characters). Returns the rows collected.
  */
-export async function collectExpenses({ weeks = 1, date = getDate(), ask = false } = {}) {
+export async function collectExpenses({ weeks = 1, date = getDate(), ask: first = false } = {}) {
   if (!game.user.isGM) throw new Error(L("MBF.GM.OnlyGM"));
   if (!bill(weeks).length) {
-    if (ask) ui.notifications.info(L("MBF.Expenses.Nothing"));
+    if (first) ui.notifications.info(L("MBF.Expenses.Nothing"));
     return [];
   }
-  if (ask && !(await askToCollect(bill(weeks), weeks))) {
+  if (first && !(await askToCollect(bill(weeks), weeks, date))) {
     ui.notifications.info(L("MBF.Expenses.Skipped"));
     return [];
   }

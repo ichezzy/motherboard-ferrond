@@ -7,6 +7,7 @@ import { STAGES, PRODUCT_TYPES } from "./recipes.mjs";
 import { customEntry, draftFacts, CUSTOM_ICON } from "./custom-store.mjs";
 import { saveCustomRecipe, declineRequest, deleteCustomRecipe, CUSTOM_HOOK } from "./custom-crafting.mjs";
 import { pieceView } from "./shop.mjs";
+import { ask } from "./dialogs.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = key => game.i18n.localize(key);
@@ -129,7 +130,7 @@ export class RecipeEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     const entry = this.entry;
     if (!entry) return this.close();
     const actor = entry.actorId ? game.actors.get(entry.actorId) : null;
-    const yes = await confirm(L("MBF.Custom.DeclineTitle"), F("MBF.Custom.DeclineHint", { item: esc(entry.name), actor: esc(actor?.name ?? "") }));
+    const yes = await askDecline(entry, actor);
     if (!yes) return;
     await declineRequest(entry.id);
     await this.close();
@@ -138,7 +139,7 @@ export class RecipeEditor extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onDelete() {
     const entry = this.entry;
     if (!entry) return this.close();
-    const yes = await confirm(L("MBF.Custom.DeleteTitle"), F("MBF.Custom.DeleteHint", { item: esc(entry.name) }));
+    const yes = await askDelete(entry);
     if (!yes) return;
     await deleteCustomRecipe(entry.id);
     await this.close();
@@ -147,9 +148,17 @@ export class RecipeEditor extends HandlebarsApplicationMixin(ApplicationV2) {
 
 const esc = value => foundry.utils.escapeHTML(String(value ?? ""));
 
-export function confirm(title, html) {
-  return foundry.applications.api.DialogV2.confirm({ window: { title }, content: `<p>${html}</p>`, rejectClose: false });
-}
+export const askDecline = (entry, actor) => ask({
+  title: L("MBF.Custom.DeclineTitle"), icon: "fa-lightbulb", danger: true,
+  question: F("MBF.Custom.DeclineHint", { item: esc(entry.name) }), note: F("MBF.Custom.DeclineNote", { actor: esc(actor?.name ?? "") }),
+  yes: L("MBF.Custom.Decline"), yesIcon: "fa-xmark"
+});
+
+export const askDelete = entry => ask({
+  title: L("MBF.Custom.DeleteTitle"), icon: "fa-trash", danger: true, width: 480,
+  question: F("MBF.Custom.DeleteHint", { item: esc(entry.name) }), note: L("MBF.Custom.DeleteNote"),
+  yes: L("MBF.Custom.DeleteTitle"), yesIcon: "fa-trash"
+});
 
 /** GM: open the editor for a request or a recipe (by entry id), or for a new recipe (no id). */
 export function openRecipeEditor(entryId = null) {

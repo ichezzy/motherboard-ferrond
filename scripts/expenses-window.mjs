@@ -16,6 +16,7 @@ import { durationText } from "./calendar-display.mjs";
 import { overviewCharacters } from "./crafting-overview.mjs";
 import { run } from "./rustling-window.mjs";
 import { esc } from "./gm.mjs";
+import { ask } from "./dialogs.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = key => game.i18n.localize(key);
@@ -129,11 +130,11 @@ export class ExpensesWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const actor = game.actors.get(target.dataset.actor);
     const charge = actor && expenseOf(actor).charges.find(c => c.id === target.dataset.id);
     if (!charge) return;
-    const yes = await foundry.applications.api.DialogV2.confirm({
-      window: { title: L("MBF.Expenses.Title"), icon: "fa-solid fa-wallet" },
-      classes: ["mbf-ui", "mb-gm"],
-      content: `<p class="mb-lead">${esc(F("MBF.Expenses.RemoveChargeAsk", { actor: actor.name, reason: charge.reason }))}</p>`,
-      rejectClose: false
+    const yes = await ask({
+      title: L("MBF.Expenses.Title"), icon: "fa-wallet", danger: true,
+      question: F("MBF.Expenses.RemoveChargeAsk", { reason: esc(charge.reason) }),
+      note: F("MBF.Expenses.RemoveChargeNote", { actor: esc(actor.name), amount: esc(money(charge.amount)) }),
+      yes: L("MBF.Expenses.RemoveCharge"), yesIcon: "fa-trash"
     });
     if (yes) await run(() => removeCharge(actor, charge.id));
   }
@@ -142,11 +143,10 @@ export class ExpensesWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const actor = game.actors.get(target.dataset.actor);
     if (!actor) return;
     const debt = expenseOf(actor).debt;
-    const yes = await foundry.applications.api.DialogV2.confirm({
-      window: { title: L("MBF.Expenses.Title"), icon: "fa-solid fa-wallet" },
-      classes: ["mbf-ui", "mb-gm"],
-      content: `<p class="mb-lead">${esc(F("MBF.Expenses.ClearDebtAsk", { actor: actor.name, amount: money(debt) }))}</p>`,
-      rejectClose: false
+    const yes = await ask({
+      title: L("MBF.Expenses.Title"), icon: "fa-wallet", danger: true,
+      question: F("MBF.Expenses.ClearDebtAsk", { actor: esc(actor.name) }), note: F("MBF.Expenses.ClearDebtNote", { amount: esc(money(debt)) }),
+      yes: L("MBF.Expenses.ClearDebtYes"), yesIcon: "fa-eraser"
     });
     if (yes) await run(() => setExpense(actor, { debt: 0 }));
   }

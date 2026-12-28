@@ -784,7 +784,20 @@
 .mbf-ui.mbf-expenses .mb-table .mbf-exp-money .mb-caps { letter-spacing: 0.5px; }
 .mbf-ui.mbf-expenses .mbf-exp-wallet,
 .mbf-ui.mbf-expenses .mb-table .mb-chip { white-space: nowrap; }
-.mbf-ui.mbf-expenses-ask .mb-table { margin-top: var(--mb-space-8); }
+/* Debyte Day: the CDBF's bill – name and sum, below what it is made of */
+.mbf-ui .mbf-exp-bill { list-style: none; margin: var(--mb-space-10) 0 0; padding: 0; max-height: 46vh; overflow-y: auto; }
+.mbf-ui .mbf-exp-bill li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--mb-space-12);
+  align-items: baseline;
+  padding: var(--mb-space-8) 0;
+  border-top: 1px solid var(--mb-paper-line);
+}
+.mbf-ui .mbf-exp-bill strong { font: 700 16px var(--mb-font-head); letter-spacing: 0.5px; color: var(--mb-ink); overflow-wrap: anywhere; }
+.mbf-ui .mbf-exp-bill .mbf-exp-due { font: 700 15px var(--mb-font-body); color: var(--mb-ink); text-align: right; }
+.mbf-ui .mbf-exp-bill .mbf-exp-parts { grid-column: 1; margin: 0; color: var(--mb-ink-soft); }
+.mbf-ui .mbf-exp-bill .mb-chip { grid-column: 2; justify-self: end; align-self: start; white-space: nowrap; }
 /* What a sum is made of, on its own line below it (window, question, chat card) */
 .mbf-ui .mbf-exp-parts { display: block; margin-top: 2px; font-size: 12px; color: var(--mb-muted); }
 /* The recurring charges of a character: a row of their own below theirs */
@@ -818,3 +831,19 @@
 .mbf-ui.mbf-next .mb-btn.is-ghost:not(#mb):not(#mb) { background: var(--mb-card); }
 .mbf-ui.mbf-next .mb-btn.is-ghost:not(#mb):not(#mb):hover:not(:disabled) { background: var(--mb-line-2); }
 .mbf-ui:is(.mbf-cyware-pick, .mbf-break) .mb-btn:not(#mb):not(#mb) { flex: 1 1 auto; margin: 0; padding: 0 var(--mb-space-6); letter-spacing: 0.4px; }
+
+/* ---------- Questions (dialogs.mjs): what happens in large type, the consequence below ---------- */
+.mbf-ui .mbf-ask { display: flex; align-items: center; gap: var(--mb-space-14); }
+.mbf-ui .mbf-ask img { width: 52px; height: 52px; border: none; object-fit: contain; flex: none; }
+.mbf-ui .mbf-ask-question { margin: 0; font: 600 17px/1.35 var(--mb-font-body); color: var(--mb-white); overflow-wrap: anywhere; }
+.mbf-ui .mbf-ask-question strong { color: var(--mb-accent-soft); }
+.mbf-ui .mbf-ask-note { margin: var(--mb-space-4) 0 0; font: 400 14px/1.45 var(--mb-font-body); color: var(--mb-text-2); }
+
+/* Picking an augment or an armor part */
+.mbf-ui .mbf-augment-choices { gap: var(--mb-space-8); max-height: 52vh; }
+.mbf-ui .mbf-augment-choice { gap: var(--mb-space-12); padding: var(--mb-space-8) var(--mb-space-12); border-color: var(--mb-line); border-radius: var(--mb-radius); background: var(--mb-card); font: 400 13px/1.4 var(--mb-font-body); color: var(--mb-text-2); }
+.mbf-ui .mbf-augment-choice:hover { background: var(--mb-card-2); }
+.mbf-ui .mbf-augment-choice:has(input:checked) { border-color: var(--mb-accent); background: var(--mb-card-2); box-shadow: inset 4px 0 0 var(--mb-accent); }
+.mbf-ui .mbf-augment-choice:has(input:focus-visible) { outline: 2px solid var(--mb-accent-soft); outline-offset: 1px; }
+.mbf-ui .mbf-augment-choice strong { font: 700 15px var(--mb-font-head); letter-spacing: 0.5px; color: var(--mb-white); }
+.mbf-ui .mbf-augment-choice input { position: absolute; opacity: 0; pointer-events: none; }

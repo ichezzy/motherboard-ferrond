@@ -12,6 +12,7 @@ import { MODULE_ID, QUERY, LONG_REST_HOOK } from "./data.mjs";
 import { advance } from "./calendar.mjs";
 import { formatDate, restSignal } from "./calendar-rules.mjs";
 import { askGM, esc } from "./gm.mjs";
+import { ask } from "./dialogs.mjs";
 
 export const REST_SETTING = "calendarRest";
 
@@ -68,11 +69,10 @@ function handleRest(data, { user }) {
 async function nextDayAfterRest(actors, mode) {
   if (mode === "ask") {
     const names = actors.map(a => a.name).join(", ");
-    const yes = await foundry.applications.api.DialogV2.confirm({
-      window: { title: L("MBF.Calendar.Rest.Title"), icon: "fa-solid fa-bed" },
-      classes: ["mbf-ui", "mb-gm"],
-      content: `<p class="mb-lead">${esc(F("MBF.Calendar.Rest.Ask", { names }))}</p>`,
-      rejectClose: false
+    const yes = await ask({
+      title: L("MBF.Calendar.Rest.Title"), icon: "fa-bed",
+      question: L("MBF.Calendar.Rest.Ask"), note: F("MBF.Calendar.Rest.Note", { names: esc(names) }),
+      yes: L("MBF.Calendar.Rest.Yes"), yesIcon: "fa-forward", no: L("MBF.Calendar.Rest.No")
     });
     if (!yes) return;
   }

@@ -12,6 +12,7 @@ import { MODULE_ID } from "./data.mjs";
 import { CALENDAR_HOOKS, SHOP_MENDURANCE_SETTING, getDate } from "./calendar.mjs";
 import { shopState, closeShop } from "./shop.mjs";
 import { esc } from "./gm.mjs";
+import { ask } from "./dialogs.mjs";
 import { expensesDue } from "./expenses.mjs";
 
 const L = key => game.i18n.localize(key);
@@ -66,11 +67,10 @@ async function shopOnMendurance() {
   const mode = game.settings.get(MODULE_ID, SHOP_MENDURANCE_SETTING);
   if (mode === "nothing") return;
   if (mode === "ask") {
-    const yes = await foundry.applications.api.DialogV2.confirm({
-      window: { title: L("MBF.Calendar.Card.ShopTitle"), icon: "fa-solid fa-store" },
-      classes: ["mbf-ui", "mb-gm"],
-      content: `<p class="mb-lead">${esc(F("MBF.Calendar.Card.ShopAsk", { name: shopState().name }))}</p>`,
-      rejectClose: false
+    const yes = await ask({
+      title: L("MBF.Calendar.Card.ShopTitle"), icon: "fa-store",
+      question: F("MBF.Calendar.Card.ShopAsk", { name: esc(shopState().name) }), note: L("MBF.Calendar.Card.ShopNote"),
+      yes: L("MBF.Shop.Close"), yesIcon: "fa-store-slash", no: L("MBF.Calendar.Card.ShopStay")
     });
     if (!yes) return;
   }

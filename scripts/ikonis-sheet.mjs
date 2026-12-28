@@ -14,6 +14,7 @@ import {
   makeIkonis, unmakeIkonis, installAugment, removeAugment
 } from "./ikonis.mjs";
 import { esc } from "./gm.mjs";
+import { ask } from "./dialogs.mjs";
 import { openWorkbench } from "./workbench.mjs";
 
 const TAB = "ikonis";
@@ -120,13 +121,15 @@ async function onMake() {
     .concat(Object.keys(PRESETS).map(k => `<option value="${k}">${esc(L(`MBF.Ikonis.Preset.${k}`))}</option>`));
   const current = weapon.system.attack?.roll?.trait;
   const traitOptions = TRAITS.map(t => `<option value="${t}"${t === current ? " selected" : ""}>${esc(L(CONFIG.DH.ACTOR.traits?.[t]?.label ?? t))}</option>`);
-  const content = `
-    <p>${esc(F("MBF.Ikonis.MakeHint", { weapon: weapon.name, ikonis: ikonisName() }))}</p>
-    <div class="form-group"><label>${esc(L("MBF.Ikonis.PresetLabel"))}</label><select name="preset">${presetOptions.join("")}</select></div>
-    <div class="form-group"><label>${esc(L("MBF.Ikonis.TraitLabel"))}</label><select name="trait">${traitOptions.join("")}</select></div>
-    <p class="hint">${esc(L("MBF.Ikonis.PresetHint"))}</p>`;
+  const content = `<div class="mb-gm-main standard-form">
+    <div class="mbf-ask"><img src="${esc(weapon.img)}" alt=""><div><p class="mbf-ask-question">${esc(F("MBF.Ikonis.MakeHint", { weapon: weapon.name, ikonis: ikonisName() }))}</p><p class="mbf-ask-note">${esc(L("MBF.Ikonis.MakeNote"))}</p></div></div>
+    <div class="form-group"><label>${esc(L("MBF.Ikonis.PresetLabel"))} <span class="mb-help" data-tooltip="${esc(L("MBF.Ikonis.PresetHint"))}">?</span></label><div class="form-fields"><select name="preset">${presetOptions.join("")}</select></div></div>
+    <div class="form-group"><label>${esc(L("MBF.Ikonis.TraitLabel"))}</label><div class="form-fields"><select name="trait">${traitOptions.join("")}</select></div></div>
+  </div>`;
   const choice = await foundry.applications.api.DialogV2.prompt({
     window: { title: F("MBF.Ikonis.MakeTitle", { ikonis: ikonisName() }), icon: "fa-solid fa-link" },
+    classes: ["mbf-ui", "mb-gm"],
+    position: { width: 480 },
     content,
     ok: {
       label: F("MBF.Ikonis.Make", { ikonis: ikonisName() }),
@@ -141,10 +144,10 @@ async function onMake() {
 
 async function onUnmake() {
   const weapon = this.document;
-  const yes = await foundry.applications.api.DialogV2.confirm({
-    window: { title: F("MBF.Ikonis.UnmakeTitle", { ikonis: ikonisName() }) },
-    content: `<p>${esc(F("MBF.Ikonis.UnmakeHint", { weapon: weapon.name, ikonis: ikonisName() }))}</p>`,
-    rejectClose: false
+  const yes = await ask({
+    title: ikonisName(), icon: "fa-link-slash", img: weapon.img, danger: true, width: 480,
+    question: F("MBF.Ikonis.UnmakeHint", { weapon: esc(weapon.name), ikonis: esc(ikonisName()) }), note: L("MBF.Ikonis.UnmakeNote"),
+    yes: F("MBF.Ikonis.UnmakeTitle", { ikonis: ikonisName() }), yesIcon: "fa-link-slash"
   });
   if (yes) await run(() => unmakeIkonis(weapon));
 }
@@ -165,8 +168,9 @@ async function onInstall() {
   });
   const id = await foundry.applications.api.DialogV2.prompt({
     window: { title: L("MBF.Ikonis.InstallTitle"), icon: "fa-solid fa-plug" },
-    classes: ["mbf-augment-picker"],
-    content: `<p>${esc(L("MBF.Ikonis.InstallHint"))}</p><div class="mbf-augment-choices">${rows.join("")}</div>`,
+    classes: ["mbf-ui", "mb-gm"],
+    position: { width: 520 },
+    content: `<div class="mb-gm-main"><p class="mbf-ask-note">${esc(L("MBF.Ikonis.InstallHint"))}</p><div class="mbf-augment-choices">${rows.join("")}</div></div>`,
     ok: { label: L("MBF.Ikonis.Install"), icon: "fa-solid fa-plug", callback: (event, button) => button.form.elements.augment.value },
     rejectClose: false
   });
@@ -180,10 +184,10 @@ async function onRemove(event, target) {
   const key = target.dataset.key;
   const recipe = augment(key);
   if (!recipe) return;
-  const yes = await foundry.applications.api.DialogV2.confirm({
-    window: { title: L("MBF.Ikonis.RemoveTitle") },
-    content: `<p>${esc(F("MBF.Ikonis.RemoveHint", { augment: recipe.name, weapon: weapon.name }))}</p>`,
-    rejectClose: false
+  const yes = await ask({
+    title: L("MBF.Ikonis.RemoveTitle"), icon: "fa-plug", img: augmentIcon(key),
+    question: F("MBF.Ikonis.RemoveHint", { augment: esc(recipe.name), weapon: esc(weapon.name) }), note: L("MBF.Dialog.BackToInventory"),
+    yes: L("MBF.Dialog.TakeOut"), yesIcon: "fa-screwdriver"
   });
   if (yes) await run(() => removeAugment(weapon, key));
 }

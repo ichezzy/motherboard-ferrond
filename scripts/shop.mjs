@@ -11,7 +11,8 @@ import { pay, cleanWallet, formatCost } from "./money.mjs";
 import { askGM, once, requireGM, esc } from "./gm.mjs";
 import { addScrap } from "./scrap.mjs";
 import { readSale, settleSale } from "./sale.mjs";
-import { recipe, needsBlueprint } from "./crafting-rules.mjs";
+import { recipe, needsBlueprint, productIcon } from "./crafting-rules.mjs";
+import { ask } from "./dialogs.mjs";
 import { workshopCan, commissionOrder, approvalReason, durationOf, cleanWorkshop } from "./commission-rules.mjs";
 import { scrapCounts, removeScrap, addProduct, blueprintKeys, addBlueprint } from "./crafted-items.mjs";
 
@@ -221,14 +222,11 @@ async function handleCommission({ actorUuid, key, pieces }, { user }) {
     const hasBlueprint = blueprintKeys(actor).has(key);
     const reason = approvalReason(r, hasBlueprint);
     if (reason && !user.isGM) {
-      const ok = await foundry.applications.api.DialogV2.confirm({
-        window: { title: L("MBF.Commission.ApproveTitle"), icon: "fa-solid fa-gavel" },
-        content: `<p>${F(`MBF.Commission.Approve.${reason}`, {
-          user: esc(user.name), actor: esc(actor.name), item: esc(r.name), shop: esc(shop.name), price: esc(formatCost(order.cost))
-        })}</p>`,
-        yes: { label: L("MBF.Sell.Approve"), icon: "fa-solid fa-check" },
-        no: { label: L("MBF.Sell.Deny"), icon: "fa-solid fa-xmark" },
-        rejectClose: false
+      const ok = await ask({
+        title: L("MBF.Commission.ApproveTitle"), icon: "fa-gavel", img: productIcon(r.key), width: 480,
+        question: F("MBF.Commission.ApproveAsk", { user: esc(user.name), actor: esc(actor.name), item: esc(r.name), shop: esc(shop.name) }),
+        note: `${esc(formatCost(order.cost))} · ${L(`MBF.Commission.Approve.${reason}`)}`,
+        yes: L("MBF.Sell.Approve"), no: L("MBF.Sell.Deny")
       });
       if (!ok) throw new Error(L("MBF.Commission.Denied"));
       // Money, parts or stock may have changed while the GM decided.

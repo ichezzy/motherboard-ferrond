@@ -20,6 +20,7 @@ import { run } from "./rustling-window.mjs";
 import { openAnnouncement } from "./lumenwerk.mjs";
 import { EXPENSES_HOOK, expenseView } from "./expenses.mjs";
 import { openExpenses } from "./expenses-window.mjs";
+import { ask } from "./dialogs.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = key => game.i18n.localize(key);
@@ -292,11 +293,12 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onDeleteEvent(event, target) {
     const ev = getEvents().find(e => e.id === target.dataset.id);
     if (!ev) return;
-    const yes = await foundry.applications.api.DialogV2.confirm({
-      window: { title: L("MBF.Calendar.DeleteEvent"), icon: "fa-solid fa-trash" },
-      classes: ["mbf-ui", "mb-gm"],
-      content: `<p class="mb-lead">${foundry.utils.escapeHTML(F(ev.repeat ? "MBF.Calendar.DeleteAskAll" : "MBF.Calendar.DeleteAsk", { title: ev.title, date: ev.date, repeat: repeatText(ev) }))}</p>`,
-      rejectClose: false
+    const { escapeHTML } = foundry.utils;
+    const yes = await ask({
+      title: L("MBF.Calendar.DeleteEvent"), icon: "fa-trash", danger: true,
+      question: F("MBF.Calendar.DeleteAsk", { title: escapeHTML(ev.title) }),
+      note: ev.repeat ? F("MBF.Calendar.DeleteNoteAll", { date: escapeHTML(ev.date), repeat: escapeHTML(repeatText(ev)) }) : escapeHTML(ev.date),
+      yes: L("MBF.Calendar.DeleteEvent"), yesIcon: "fa-trash"
     });
     if (yes) await run(() => deleteEvent(ev.id));
   }

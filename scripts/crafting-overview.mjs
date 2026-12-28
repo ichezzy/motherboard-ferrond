@@ -15,7 +15,7 @@ import { craftingState, actorTier, setProjectDC, setRollReady, setBlueprint } fr
 import { openWorkbench } from "./workbench.mjs";
 import { customRequests, customRecipes, customEntry, idOfKey } from "./custom-store.mjs";
 import { CUSTOM_HOOK, declineRequest, deleteCustomRecipe } from "./custom-crafting.mjs";
-import { openRecipeEditor, confirm } from "./recipe-editor.mjs";
+import { openRecipeEditor, askDecline, askDelete } from "./recipe-editor.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = key => game.i18n.localize(key);
@@ -183,16 +183,14 @@ export class CraftingOverview extends HandlebarsApplicationMixin(ApplicationV2) 
   static async #onDecline(event, target) {
     const entry = customEntry(target.dataset.id);
     if (!entry) return;
-    const esc = v => foundry.utils.escapeHTML(String(v ?? ""));
-    const actor = game.actors.get(entry.actorId);
-    const yes = await confirm(L("MBF.Custom.DeclineTitle"), F("MBF.Custom.DeclineHint", { item: esc(entry.name), actor: esc(actor?.name ?? "") }));
+    const yes = await askDecline(entry, game.actors.get(entry.actorId));
     if (yes) await run(() => declineRequest(entry.id));
   }
 
   static async #onDeleteRecipe(event, target) {
     const entry = customEntry(target.dataset.id);
     if (!entry) return;
-    const yes = await confirm(L("MBF.Custom.DeleteTitle"), F("MBF.Custom.DeleteHint", { item: foundry.utils.escapeHTML(entry.name) }));
+    const yes = await askDelete(entry);
     if (yes) await run(() => deleteCustomRecipe(entry.id));
   }
 }

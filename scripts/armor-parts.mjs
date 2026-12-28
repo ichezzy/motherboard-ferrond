@@ -5,6 +5,7 @@
  */
 import { MODULE_ID } from "./data.mjs";
 import { esc } from "./gm.mjs";
+import { ask } from "./dialogs.mjs";
 import { STAGES } from "./recipes.mjs";
 import { productIcon } from "./crafting-rules.mjs";
 import { ARMOR_PARTS, armorPart, partFeatureId, keyOfPartFeature, armorFeatureFor } from "./armor-part-rules.mjs";
@@ -153,7 +154,9 @@ async function onInstall() {
   });
   const id = await foundry.applications.api.DialogV2.prompt({
     window: { title: L("MBF.ArmorPart.InstallTitle"), icon: "fa-solid fa-shield-halved" },
-    content: `<p>${esc(L("MBF.ArmorPart.InstallHint"))}</p><div class="mbf-augment-choices">${rows.join("")}</div>`,
+    classes: ["mbf-ui", "mb-gm"],
+    position: { width: 520 },
+    content: `<div class="mb-gm-main"><div class="mbf-augment-choices">${rows.join("")}</div></div>`,
     ok: { label: L("MBF.ArmorPart.Install"), icon: "fa-solid fa-wrench", callback: (event, button) => button.form.elements.part.value },
     rejectClose: false
   });
@@ -165,10 +168,10 @@ async function onRemove() {
   const armor = this.document;
   const key = installedPart(armor);
   if (!key) return;
-  const yes = await foundry.applications.api.DialogV2.confirm({
-    window: { title: L("MBF.ArmorPart.RemoveTitle") },
-    content: `<p>${esc(F("MBF.ArmorPart.RemoveHint", { part: armorPart(key).name, armor: armor.name }))}</p>`,
-    rejectClose: false
+  const yes = await ask({
+    title: L("MBF.ArmorPart.RemoveTitle"), icon: "fa-shield-halved", img: productIcon(key),
+    question: F("MBF.ArmorPart.RemoveHint", { part: esc(armorPart(key).name), armor: esc(armor.name) }), note: L("MBF.Dialog.BackToInventory"),
+    yes: L("MBF.Dialog.TakeOut"), yesIcon: "fa-screwdriver"
   });
   if (yes) await run(() => removeArmorPart(armor));
 }
