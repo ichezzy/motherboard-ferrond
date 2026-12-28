@@ -974,18 +974,76 @@
 /* ============================================================
    Expenses: lifestyle per character, prices per week
    ============================================================ */
-.mbf-ui .mb-section-head .mbf-exp-collect { order: 3; flex: none; margin-left: auto; }
-.mbf-ui.mbf-expenses .mb-main { display: flex; flex-direction: column; gap: var(--mb-space-18); }
-.mbf-ui.mbf-expenses select { min-width: 140px; }
+.mbf-ui.mbf-expenses .mb-main { container: mbf-exp / inline-size; }
+.mbf-ui .mbf-exp-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: var(--mb-space-22); }
+@container mbf-exp (max-width: 860px) { .mbf-ui .mbf-exp-layout { grid-template-columns: minmax(0, 1fr); } }
+/* The statement: the bank's head, an entry per character, the slip to tear off with sum and button */
+.mbf-ui .mbf-exp-sheet { padding: 0 var(--mb-space-18); overflow: clip; }
+.mbf-ui .mbf-exp-bind {
+  display: flex;
+  align-items: center;
+  gap: var(--mb-space-10);
+  min-height: 36px;
+  margin: 0 calc(-1 * var(--mb-space-18));
+  padding: var(--mb-space-6) var(--mb-space-18);
+  background: var(--mb-amber-dark);
+  color: var(--mb-white);
+  font: 600 12px var(--mb-font-body);
+}
+.mbf-ui .mbf-exp-bind strong { font: 800 18px var(--mb-font-title); letter-spacing: 2px; }
+.mbf-ui .mbf-exp-when { margin-left: auto; font-weight: 700; text-align: right; }
+.mbf-ui .mbf-exp-title { display: flex; align-items: center; gap: var(--mb-space-10); padding: var(--mb-space-14) 0 var(--mb-space-10); }
+.mbf-ui .mbf-exp-sheet .mb-help { border-color: var(--mb-ink-line); color: var(--mb-ink-soft); }
+.mbf-ui .mbf-exp-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px minmax(0, 1.4fr) 64px; align-items: center; gap: var(--mb-space-12); }
+.mbf-ui .mbf-exp-cols { padding-bottom: var(--mb-space-6); }
+.mbf-ui .mbf-exp-cols > :last-child { text-align: right; }
+.mbf-ui .mbf-exp-entry { padding: var(--mb-space-10) 0; border-top: 1px solid var(--mb-paper-line); }
+.mbf-ui .mbf-exp-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mbf-ui .mbf-exp-who strong { font: 700 16px/1.2 var(--mb-font-head); letter-spacing: 0.5px; overflow-wrap: anywhere; }
+.mbf-ui .mbf-exp-sheet small { font: 400 12px/1.35 var(--mb-font-body); color: var(--mb-ink-soft); }
+.mbf-ui .mbf-exp-style { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mbf-ui .mbf-exp-sum { display: flex; flex-direction: column; align-items: flex-end; gap: var(--mb-space-4); text-align: right; }
+.mbf-ui .mbf-exp-sum strong { font: 800 16px/1.2 var(--mb-font-head); }
+.mbf-ui .mbf-exp-short { font: 700 12px/1.25 var(--mb-font-body); color: var(--mb-ink-warn); text-align: right; }
+.mbf-ui .mbf-exp-acts { display: flex; justify-content: flex-end; }
+.mbf-ui .mbf-exp-sheet .mb-icon-btn:not(#mb):not(#mb) { color: var(--mb-ink-soft); }
+.mbf-ui .mbf-exp-sheet .mb-icon-btn:not(#mb):not(#mb):hover { background: var(--mb-paper-2); color: var(--mb-ink); }
+.mbf-ui .mbf-exp-item > :first-child { padding-left: var(--mb-space-14); }
+.mbf-ui .mbf-exp-item { min-height: 34px; font: 600 14px/1.25 var(--mb-font-body); overflow-wrap: anywhere; }
+.mbf-ui .mbf-exp-item.is-debt { color: var(--mb-ink-warn); }
+.mbf-ui.mb-gm .mbf-exp-sheet :is(select, input):not(#mb):not(#mb) { background: var(--mb-white); color: var(--mb-ink); border: 1px solid var(--mb-perforation); }
+.mbf-ui .mbf-exp-sheet option { background: var(--mb-white); color: var(--mb-ink); }
 .mbf-ui .mbf-exp-money { display: flex; align-items: center; gap: var(--mb-space-10); }
 .mbf-ui .mbf-exp-money label { display: inline-flex; align-items: center; gap: var(--mb-space-4); margin: 0; }
 .mbf-ui .mbf-exp-money input[type="number"] { width: 56px; flex: none; text-align: right; }
-.mbf-ui.mbf-expenses .mb-table .mbf-exp-money { gap: var(--mb-space-8); }
-.mbf-ui.mbf-expenses .mb-table .mbf-exp-money .mb-caps { letter-spacing: 0.5px; }
-.mbf-ui.mbf-expenses .mbf-exp-wallet,
-.mbf-ui.mbf-expenses .mb-table .mb-chip { white-space: nowrap; }
+.mbf-ui .mbf-exp-charge-form .mbf-exp-money { flex-wrap: nowrap; gap: var(--mb-space-8); }
+.mbf-ui.mb-gm .mbf-exp-charge-form input[name="left"]:not(#mb):not(#mb) { text-align: left; padding-inline: var(--mb-space-10); }
+.mbf-ui .mbf-exp-custom { flex-wrap: wrap; padding: var(--mb-space-6) 0 var(--mb-space-6) var(--mb-space-14); font: 600 13px var(--mb-font-body); color: var(--mb-ink-soft); }
+/* The slip stays in view while a long statement scrolls */
+.mbf-ui .mbf-exp-slip {
+  position: sticky;
+  bottom: calc(-1 * var(--mb-space-22));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mb-space-14);
+  margin: 0 calc(-1 * var(--mb-space-18));
+  padding: var(--mb-space-14) var(--mb-space-18);
+  border-top: 2px dashed var(--mb-perforation);
+  background: var(--mb-paper-2);
+}
+.mbf-ui .mbf-exp-total { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mbf-ui .mbf-exp-total strong { font: 800 24px/1.1 var(--mb-font-title); color: var(--mb-ink); }
+.mbf-ui .mbf-exp-slip .mb-btn:not(#mb):not(#mb) { flex: none; margin: 0; }
+/* The price list */
+.mbf-ui .mbf-exp-prices { display: flex; flex-direction: column; }
+.mbf-ui .mbf-exp-price { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 50px); align-items: center; gap: var(--mb-space-6); padding: var(--mb-space-8) 0; border-top: 1px solid var(--mb-line); }
+.mbf-ui .mbf-exp-price.is-head { padding-top: 0; border-top: none; font: 600 11px var(--mb-font-body); color: var(--mb-muted); text-align: center; }
+.mbf-ui .mbf-exp-price strong { color: var(--mb-white); }
+.mbf-ui .mbf-exp-price small { font: 400 12px/1.35 var(--mb-font-body); color: var(--mb-muted); }
+.mbf-ui.mb-gm .mbf-exp-price input[type="number"] { width: 100%; padding: 0 var(--mb-space-4); }
 /* Debyte Day: the CDBF's bill – name and sum, below what it is made of */
-.mbf-ui .mbf-exp-bill { list-style: none; margin: var(--mb-space-10) 0 0; padding: 0; max-height: 46vh; overflow-y: auto; }
+.mbf-ui .mbf-exp-bill { list-style: none; margin: 0 0 var(--mb-space-6); padding: 0; max-height: 46vh; overflow-y: auto; }
 .mbf-ui .mbf-exp-bill li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -997,26 +1055,14 @@
 .mbf-ui .mbf-exp-bill strong { font: 700 16px var(--mb-font-head); letter-spacing: 0.5px; color: var(--mb-ink); overflow-wrap: anywhere; }
 .mbf-ui .mbf-exp-bill .mbf-exp-due { font: 700 15px var(--mb-font-body); color: var(--mb-ink); text-align: right; }
 .mbf-ui .mbf-exp-bill .mbf-exp-parts { grid-column: 1; margin: 0; color: var(--mb-ink-soft); }
-.mbf-ui .mbf-exp-bill .mb-chip { grid-column: 2; justify-self: end; align-self: start; white-space: nowrap; }
+.mbf-ui .mbf-exp-bill .mbf-exp-short { grid-column: 2; align-self: start; margin-top: 2px; }
 /* What a sum is made of, on its own line below it (window, question, chat card) */
 .mbf-ui .mbf-exp-parts { display: block; margin-top: 2px; font-size: 12px; color: var(--mb-muted); }
-/* The recurring charges of a character: a row of their own below theirs */
-.mbf-ui.mbf-expenses .mb-table tr:has(+ .mbf-exp-charges) td { border-bottom: none; }
-.mbf-ui.mbf-expenses .mb-table .mbf-exp-charges td { padding-top: 0; }
-.mbf-ui .mbf-exp-charge-list { display: flex; flex-direction: column; gap: var(--mb-space-4); }
-.mbf-ui .mbf-exp-charge {
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1.4fr) minmax(0, 1fr) 130px auto;
-  align-items: center;
-  gap: var(--mb-space-10);
-  min-height: 36px;
-  padding: var(--mb-space-4) var(--mb-space-10);
-  background: var(--mb-card);
-  border: 1px solid var(--mb-line);
-  border-radius: var(--mb-radius);
-}
-.mbf-ui .mbf-exp-charge > i { color: var(--mb-amber); }
-.mbf-ui .mbf-exp-charge strong { overflow-wrap: anywhere; }
+/* Players, in the calendar: the bank's slip for each of their characters */
+.mbf-ui .mbf-cal-expenses .mbf-cal-list-row:not(#mb):not(#mb) { padding: var(--mb-space-10) var(--mb-space-12); background: var(--mb-paper); border: none; border-left: 5px solid var(--mb-amber-dark); border-radius: var(--mb-radius-ticket); color: var(--mb-ink); }
+.mbf-ui .mbf-cal-expenses .mbf-cal-list-row strong { color: var(--mb-ink); }
+.mbf-ui .mbf-cal-expenses .mbf-cal-list-row small { color: var(--mb-ink-soft); }
+.mbf-ui .mbf-cal-expenses .mb-chip.is-warn { margin-top: var(--mb-space-4); border-color: var(--mb-accent-dark); background: transparent; color: var(--mb-accent-dark); }
 
 /* ---------- Buttons in chat lines (Foundry's chat, 211px of text) ---------- */
 .mbf-ui.mbf-next { display: flex; flex-direction: column; gap: var(--mb-space-6); margin-top: var(--mb-space-8); }

@@ -939,13 +939,10 @@
     },
     "Expenses": {
       "Title": "Expenses",
-      "Characters": "Characters",
       "Lifestyle": "Lifestyle",
       "PerWeek": "Per week",
-      "Money": "Money",
       "Debt": "Debt",
       "Prices": "Prices per week",
-      "LivesLike": "Lives like",
       "Tier": {
         "none": "None",
         "low": "Low",
@@ -968,7 +965,16 @@
       "Yours": "Your expenses",
       "TierOf": "Lifestyle of {actor}",
       "PerWeekOf": "{amount} a week",
-      "Total": "{amount} a week in all",
+      "Bank": "Curraward Dimentline Bank of Ferrond",
+      "Statement": "One week of expenses",
+      "Due": "Due",
+      "Has": "Has {amount}",
+      "HasNothing": "Has no money",
+      "Mode": {
+        "auto": "Collected automatically every Debyte Day",
+        "ask": "The CDBF asks you every Debyte Day",
+        "off": "Switched off"
+      },
       "NextIn": "Next Debyte Day in {when}",
       "NextToday": "Debyte Day is today",
       "OffHint": "Expenses are off – nothing is collected on Debyte Day (Game Settings).",
@@ -993,7 +999,6 @@
         "Nothing": "{actor} could not pay and owes {debt}.",
         "Weeks": "{weeks} Debyte Days at once."
       },
-      "Charges": "Charge",
       "InAll": "In all",
       "OldDebt": "Old debt",
       "LastPayment": "last payment",

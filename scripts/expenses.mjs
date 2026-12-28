@@ -100,6 +100,12 @@ export function expenseView(actor) {
   };
 }
 
+/** What the CDBF would collect from a character now for one week, and how much of it they cannot pay (Bits). */
+export function dueNow(actor) {
+  const r = chargeCharacter({ wallet: actor.system.gold, expense: expenseOf(actor), prices: prices() });
+  return { due: r?.due ?? 0, short: r?.debt ?? 0 };
+}
+
 /** GM: change a character's lifestyle ({ tier, custom }), debt ({ debt }) or charges, amounts in Bits. */
 export async function setExpense(actor, changes) {
   if (!game.user.isGM) throw new Error(L("MBF.GM.OnlyGM"));
@@ -184,14 +190,13 @@ const partsHtml = r => (partsText(r) ? `<span class="mbf-exp-parts">${esc(partsT
 function askToCollect(rows, weeks, date) {
   const lines = rows.map(r => `<li>
       <strong>${esc(r.actor.name)}</strong><span class="mbf-exp-due">${esc(money(r.due))}</span>
-      ${partsHtml(r)}${r.debt ? `<span class="mb-chip is-warn">${esc(F("MBF.Expenses.Short", { amount: money(r.debt) }))}</span>` : ""}
+      ${partsHtml(r)}${r.debt ? `<span class="mbf-exp-short">${esc(F("MBF.Expenses.Short", { amount: money(r.debt) }))}</span>` : ""}
     </li>`).join("");
   return ask({
     title: L("MBF.Expenses.AskTitle"), icon: "fa-coins", width: 520, classes: ["mbf-expenses-ask"],
-    body: `<div class="mb-ticket">
-      <div class="mb-perf" aria-hidden="true"><i class="fa-solid fa-scissors"></i></div>
-      <div class="mb-ticket-top"><span class="mb-fact-label">${esc(L("MBF.Calendar.CDBF"))}</span><span class="mb-fact-label">${esc(formatDate(date))}</span></div>
-      <h3>${esc(weeks > 1 ? F("MBF.Expenses.AskMany", { weeks }) : L("MBF.Expenses.AskOne"))}</h3>
+    body: `<div class="mb-ticket mbf-exp-sheet">
+      <div class="mbf-exp-bind"><strong>${esc(L("MBF.Calendar.CDBF"))}</strong><span>${esc(L("MBF.Expenses.Bank"))}</span><span class="mbf-exp-when">${esc(formatDate(date))}</span></div>
+      <div class="mbf-exp-title"><h3>${esc(weeks > 1 ? F("MBF.Expenses.AskMany", { weeks }) : L("MBF.Expenses.AskOne"))}</h3></div>
       <ul class="mbf-exp-bill">${lines}</ul>
     </div>`,
     yes: L("MBF.Expenses.Collect"), yesIcon: "fa-coins", no: L("MBF.Expenses.Skip")
@@ -244,7 +249,7 @@ async function postExpensesCard(rows, weeks, date) {
   await ChatMessage.create({
     speaker: { alias: L("MBF.Calendar.CDBF") },
     whisper: [...owners],
-    content: cardHtml({ kind: "debyte", icon: "fa-coins", head: L("MBF.Calendar.Card.DebyteHead"), date: date.text ?? "", lines }),
+    content: cardHtml({ kind: "debyte", icon: "fa-coins", head: L("MBF.Calendar.Card.DebyteHead"), date: date.text ?? formatDate(date), lines }),
     flags: { [MODULE_ID]: { calendarCard: "expenses" } }
   });
 }

@@ -1,14 +1,14 @@
 /**
- * The GM's Expenses window (from the calendar): every player character with their lifestyle, what a
- * week costs, their money and their debt, below them their other charges (rates, licences …); the
- * prices per week at the end. Changes save at once.
- * "Collect now" collects one week from everyone (after a question).
+ * The GM's Expenses window (from the calendar): the CDBF's statement for one week. Every player
+ * character with their money, their lifestyle and what is due, below them old debt and other charges
+ * (rates, licences …), and who would fall short. "Collect now" on the slip at the end collects that
+ * week from everyone (after a question). Beside it the prices per week. Changes save at once.
  */
 import { MODULE_ID, CURRENCY } from "./data.mjs";
 import { DENOMINATIONS, formatCost, cleanWallet } from "./money.mjs";
 import { CHOICES, TIERS, REASON_MAX, PAYMENTS_MAX, bitsToCost, costToBits } from "./expense-rules.mjs";
 import {
-  EXPENSES_HOOK, expensesMode, prices, expenseOf, expenseView, setExpense, setPrices, collectExpenses, money,
+  EXPENSES_HOOK, expensesMode, prices, expenseOf, expenseView, dueNow, setExpense, setPrices, collectExpenses, money,
   addCharge, updateCharge, removeCharge
 } from "./expenses.mjs";
 import { daysUntil } from "./calendar.mjs";
@@ -53,30 +53,35 @@ export class ExpensesWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const p = prices();
     const rows = overviewCharacters().map(actor => {
       const view = expenseView(actor);
+      const { due, short } = dueNow(actor);
       return {
         ...view,
+        charges: view.charges.map(c => ({ ...c, sumText: money(c.amount) })),
+        due,
+        dueText: due ? money(due) : "–",
+        shortText: short ? F("MBF.Expenses.Short", { amount: money(short) }) : "",
+        // The lifestyle's own price only where the sum holds more than that (a custom one stands in its fields).
+        lifestyleText: view.weekly && due !== view.weekly && view.tier !== "custom" ? money(view.weekly) : "",
         choices: CHOICES.map(c => ({ value: c, label: L(`MBF.Expenses.Tier.${c}`), selected: c === view.tier })),
         isCustom: view.tier === "custom",
         customInputs: moneyInputs(view.custom),
-        wallet: formatCost(cleanWallet(actor.system.gold)),
+        hasText: costToBits(cleanWallet(actor.system.gold)) ? F("MBF.Expenses.Has", { amount: formatCost(cleanWallet(actor.system.gold)) }) : L("MBF.Expenses.HasNothing"),
         tierAria: F("MBF.Expenses.TierOf", { actor: actor.name }),
         clearLabel: F("MBF.Expenses.ClearDebt", { actor: actor.name }),
-        addLabel: F("MBF.Expenses.AddChargeTo", { actor: actor.name }),
-        hasCharges: view.charges.length > 0
+        addLabel: F("MBF.Expenses.AddChargeTo", { actor: actor.name })
       };
     });
-    const total = rows.reduce((sum, r) => sum + r.total, 0);
+    const total = rows.reduce((sum, r) => sum + r.due, 0);
     const next = daysUntil("debyte");
     const mode = expensesMode();
     return {
-      sub: [
-        next ? F("MBF.Expenses.NextIn", { when: durationText(next) }) : L("MBF.Expenses.NextToday"),
-        L(`MBF.Settings.Expenses.${mode}`)
-      ].join(" · "),
+      sub: L(`MBF.Expenses.Mode.${mode}`),
+      when: next ? F("MBF.Expenses.NextIn", { when: durationText(next) }) : L("MBF.Expenses.NextToday"),
       off: mode === "off",
       rows,
       hasRows: rows.length > 0,
-      total: total ? F("MBF.Expenses.Total", { amount: money(total) }) : "",
+      anyDue: total > 0,
+      total: total ? money(total) : "–",
       currencies: ORDER.map(d => CURRENCY[d].label),
       prices: TIERS.map(t => ({
         tier: t, label: L(`MBF.Expenses.Tier.${t}`), where: L(`MBF.Expenses.Where.${t}`), inputs: moneyInputs(p[t])
@@ -164,7 +169,7 @@ async function chargeDialog(actor, charge = null) {
   const data = await foundry.applications.api.DialogV2.prompt({
     window: { title: F(charge ? "MBF.Expenses.EditChargeOf" : "MBF.Expenses.AddChargeTo", { actor: actor.name }), icon: "fa-solid fa-file-invoice-dollar" },
     classes: ["mbf-ui", "mb-gm", "mbf-expenses-dialog"],
-    position: { width: 520 },
+    position: { width: 560 },
     content,
     ok: {
       label: L(charge ? "MBF.Calendar.Save" : "MBF.Expenses.AddCharge"),

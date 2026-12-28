@@ -339,10 +339,11 @@ money: a reason, an amount a week, and either a number of payments or no end. Th
 same Debyte Day. A charge with a number of payments counts them down and ends after the last one; a
 payment the character cannot make becomes part of the debt.
 
-- **The Expenses window** (GM, from the calendar): each character's lifestyle, what a week
-  costs, their money and debt (a debt can be cleared), and their charges: **+** adds one, the pen changes
-  it, the bin removes it. The prices per week are below. **Collect now**
-  collects one week at once, after showing the list.
+- **The Expenses window** (GM, from the calendar) is the CDBF's statement for one week: each
+  character with their money and lifestyle, what is due and how much of it they cannot pay. Below them
+  stand old debt (the eraser clears it) and their charges: **+** adds one, the pen changes it, the bin
+  removes it. The slip at the end has the sum and **Collect now**, which collects one week at once,
+  after showing the list. The prices per week are beside it.
 - **Prices per week** (changeable): Low 1 Chunk (a bunk in Rostgrund), Standard 2 (a room there),
   Medium 4 (a flat in Nodport), High 8 (a flat with a workshop in Nodport), Luxurious 32 (a flat in
   Cachemont).

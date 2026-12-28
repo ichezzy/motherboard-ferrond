@@ -246,6 +246,28 @@ test("the calendar: the sheet offers what fits the chosen day, and only to the G
   assert.deepEqual([...actions(base)].sort(), ["mbfMonth", "mbfSelect", "mbfYear"]);
 });
 
+test("the expenses statement: debt and charges stand below their character, the slip collects", () => {
+  const render = H.compile(fs.readFileSync(path.join(TEMPLATES, "expenses.hbs"), "utf8"));
+  const inputs = [{ d: "bags", value: 1, label: "Chunks" }];
+  const row = { id: "a1", name: "Mara", hasText: "Has 1 Byte", choices: [{ value: "low", label: "Low", selected: true }], dueText: "1 Chunk", customInputs: inputs, charges: [] };
+  const base = { hasRows: true, anyDue: true, total: "1 Chunk", rows: [row], prices: [{ tier: "low", label: "Low", where: "A bunk", inputs }], currencies: ["Chunks"] };
+  const count = (html, action) => html.split(`data-action="${action}"`).length - 1;
+
+  const plain = render(base);
+  assert.equal(rootCount(plain), 1);
+  assert.equal(count(plain, "mbfCollect"), 1);
+  assert.equal(count(plain, "mbfAddCharge"), 1);
+  assert.equal(count(plain, "mbfClearDebt") + count(plain, "mbfEditCharge") + count(plain, "mbfRemoveCharge"), 0);
+  assert.ok(!plain.includes("data-mbf-custom"));
+
+  const full = render({ ...base, rows: [{ ...row, debt: 3, debtText: "3 Bits", isCustom: true, shortText: "1 Bit short", charges: [{ id: "c1", reason: "Rate", sumText: "4 Bits", leftText: "" }] }] });
+  for (const a of ["mbfClearDebt", "mbfEditCharge", "mbfRemoveCharge"]) assert.equal(count(full, a), 1, a);
+  assert.ok(full.includes('data-actor="a1" data-id="c1"') && full.includes('data-mbf-custom="a1"'));
+
+  assert.match(render({ ...base, anyDue: false }), /mbfCollect"[^>]*disabled/);
+  assert.equal(rootCount(render({ ...base, hasRows: false, rows: [] })), 1);
+});
+
 test("the shop window renders one root element on every tab", () => {
   const template = H.compile(fs.readFileSync(path.join(TEMPLATES, "shop-window.hbs"), "utf8"));
   const shop = {
