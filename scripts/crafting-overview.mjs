@@ -1,8 +1,9 @@
 /**
  * The GM's crafting overview (wrench in the Ferrond controls): every player character at once.
  * Areas (left rail):
- *   Projects   – each character's tickets: progress, Difficulty (editable), last roll;
- *                allow or take back the long-rest rolls by hand.
+ *   Projects   – first what waits for the GM (requests), then each character with their tickets as
+ *                slips: progress, Difficulty (editable), last roll; allow or take back the long-rest
+ *                rolls by hand. A character without projects is one line.
  *   Requests   – what players asked to build (custom crafting): work it out or turn it down.
  *   Blueprints – who has which blueprint (Rare and up, and custom); tick to give one, untick to take it away.
  *   Recipes    – the custom recipes: change, delete, or make a new one.
@@ -45,7 +46,7 @@ export class CraftingOverview extends HandlebarsApplicationMixin(ApplicationV2) 
     id: APP_ID,
     classes: ["mbf-crafting-overview", "mbf-ui", "mb-gm"],
     window: { title: "MBF.Overview.Title", icon: "fa-solid fa-wrench", resizable: true },
-    position: { width: 1000, height: 720 },
+    position: { width: 1070, height: 720 },
     // Every action starts with "mbf": Foundry handles "close" and "tab" itself.
     actions: {
       mbfView: CraftingOverview.#onView,
@@ -95,6 +96,7 @@ export class CraftingOverview extends HandlebarsApplicationMixin(ApplicationV2) 
         .sort((a, b) => a.sortNr - b.sortNr);
       return {
         id: actor.id, name: actor.name, tier: actorTier(actor),
+        openLabel: F("MBF.Overview.OpenWorkbenchOf", { actor: actor.name }),
         rollReady: state.rollReady, studyReady: state.studyReady,
         projects, hasProjects: projects.length > 0
       };

@@ -68,12 +68,9 @@ export class RustlingWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     return rustlingContext(this.actor, { info: this.#info, fresh });
   }
 
-  /** A portrait that doesn't load leaves the screen dark (no broken-image icons). */
   async _onRender(context, options) {
     await super._onRender(context, options);
-    for (const img of this.element.querySelectorAll(".mbf-rs-band img")) {
-      img.addEventListener("error", () => { img.hidden = true; }, { once: true });
-    }
+    hideBrokenPortraits(this.element);
   }
 
   /* ---------- Actions (this = the window) ---------- */
@@ -121,6 +118,13 @@ export class RustlingWindow extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onShadow(event, target) {
     await run(() => setShadow(this.actor, target.dataset.on === "true"));
+  }
+}
+
+/** A portrait that doesn't load leaves the screen dark (no broken-image icons). */
+export function hideBrokenPortraits(element) {
+  for (const img of element.querySelectorAll(".mbf-rs-band img")) {
+    img.addEventListener("error", () => { img.hidden = true; }, { once: true });
   }
 }
 

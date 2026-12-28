@@ -187,13 +187,13 @@ card, the other parts come back then). The study roll comes from the downtime mo
 
 **Ferrond → Crafting** (wrench) gives the GM one window for the whole group:
 
-- **Projects** – every character's tickets in a table: progress boxes, Difficulty (change it right
-  there), last roll. Chips in each character's head allow the project or study roll; a button opens
-  their workbench.
+- **Projects** – on top what waits for you (design requests), then every character with their
+  projects as slips: progress boxes, Difficulty (change it right there), last roll. Chips in each
+  character's head allow the project or study roll; a button opens their workbench.
 - **Requests** – design requests from the players, with **Work it out** (see below).
 - **Blueprints** – who knows which blueprint; tick a box to give one (posted in the chat) or untick
   it to take it back.
-- **Own recipes** – every custom recipe with its parts, who it is for and who has the blueprint.
+- **Recipes** – every custom recipe with its parts, who it is for and who has the blueprint.
   Edit, delete or make a new one yourself.
 
 ### Custom crafting
@@ -272,9 +272,10 @@ stage and the points; it opens the character's **Rustling window**.
 Rustling cards in the chat are whispered to the character's owners and the GM. The newest one has the
 next step as a button: **Roll Fear Die** or, with five points, **Advance to Stage …**.
 
-**Rustling (GM)** shows every character: Rustling yes or no, the Blue Static boxes, Overdrive
-(ready or used), the **Fear Die** (make it due by hand or take it back), **Netshadow** and the last
-maintenance. **Netshadow** is the GM's rule for characters cut off from the network: while ticked
+**Rustling (GM)** is a wall of screens, one per Rustling: the failing portrait, stage and Blue Static
+boxes, and one line on how things stand – what is due (Fear Die, the next stage) is filled. On each
+screen: the **Fear Die** (make it due by hand or take it back), **Netshadow**, Maintenance and the
+last one. Below the wall you tick who is a Rustling. **Netshadow** is the GM's rule for characters cut off from the network: while ticked
 they get no Fear Die after a long rest. Players never see it. **New scene** makes Overdrive ready
 again for every Rustling.
 

@@ -110,6 +110,19 @@ test("the workbench renders one root element in every area", () => {
     const data = { ...SAMPLE, ikonis: IKONIS_WEAPONS, designs: DESIGNS, isOverview: false, [area]: true };
     assert.equal(rootCount(template(data)), 1, area);
   }
+  // the bench: a work order, with and without a roll ready; others wait or are finished
+  const order = { id: "p1", nr: "003", name: "Zapfer", img: "z.webp", type: "Augment", stage: "Rare", dc: 15, boxes: [{ filled: true }, { filled: false }], progressText: "1 of 2 ticked", parts: "2 Coil", canRoll: true };
+  const benchData = { ...SAMPLE, isOverview: true, canEdit: true, hasSide: true, bench: { ...order, last: "Success with Hope · −2", lastCls: "is-ready" },
+    waiting: [{ ...order, id: "p2" }, { ...order, id: "p3" }],
+    finished: [{ ...order, id: "p4", key: "guard", view: "ikonis", note: "In your inventory" }, { ...order, id: "p5", key: "seilwinde", view: null, note: "" }],
+    studyNext: [{ view: "takeApart", icon: "fa-scroll", label: "Study a piece" }] };
+  const bench = template(benchData);
+  assert.equal(rootCount(bench), 1);
+  assert.equal((bench.match(/data-action="mbfRoll"/g) ?? []).length, 1);
+  assert.equal((bench.match(/data-action="mbfToInstall"/g) ?? []).length, 1);
+  assert.equal(rootCount(template({ ...benchData, canEdit: false, isGM: true, rollReady: false })), 1);
+  assert.equal(rootCount(template({ ...benchData, bench: null, waiting: [], finished: [], hasSide: false, studyNext: [] })), 1);
+
   const empty = { ...SAMPLE, ikonis: [], projects: [], readyList: [], pouch: [], buildList: [], hasSel: false, consumables: [], invAugments: [], armors: [], invParts: [], pieces: [] };
   for (const area of WORKBENCH_AREAS) {
     assert.equal(rootCount(template({ ...empty, isOverview: false, [area]: true, canEdit: false, isGM: false })), 1, `empty ${area}`);
@@ -188,14 +201,24 @@ test("the Rustling window renders one root element at every stage, for players a
 
 test("the Rustling overview renders one root element with and without characters", () => {
   const template = H.compile(fs.readFileSync(path.join(TEMPLATES, "rustling-overview.hbs"), "utf8"));
-  const rows = [
-    { id: "a", name: "Mara", active: true, shadow: true, stage: 2, boxes: [{ filled: true }, { filled: false }], pointsText: "1/5", last: "Cell · 15.12.2026", canMaintain: true, overdriveLabel: "Ready", overdriveCls: "is-ready" },
-    { id: "c", name: "Ilse", active: true, stage: 1, boxes: [], restPossible: true, restDue: true, restLabel: "Make due", restOffLabel: "Take back" },
-    { id: "d", name: "Oren", active: true, stage: 1, boxes: [], restPossible: true, restDue: false, restLabel: "Make due", restOffLabel: "Take back" },
-    { id: "b", name: "Vanya", active: false }
+  const rows = [{ id: "a", name: "Mara", active: true }, { id: "c", name: "Ilse", active: true }, { id: "b", name: "Vanya", active: false }];
+  const s = cleanRustling({ active: true, stage: 2, points: 1 });
+  const screen = {
+    portrait: "mara.webp", bands: screenBands(s), level: 60, stageLabel: "Stage 2", boxes: [{ filled: true }, { filled: false }], pointsText: "1/5",
+    state: { icon: "fa-bolt", cls: "is-on", label: "Overdrive ready" }, restLabel: "Make due", restOffLabel: "Take back"
+  };
+  const rustlings = [
+    { ...screen, id: "a", name: "Mara", shadow: true, last: "Cell · 15.12.2026", canMaintain: true },
+    { ...screen, id: "c", name: "Ilse", restDue: true, due: true, state: { icon: "fa-dice-d12", cls: "is-due", label: "Fear Die due" } },
+    { ...screen, id: "d", name: "Oren", canMakeDue: true },
+    { ...screen, id: "e", name: "Nika", isLast: true, due: true, bands: screenBands(cleanRustling({ stage: 3 })) }
   ];
-  assert.equal(rootCount(template({ sub: "1 Rustling", rows, hasRows: true, hasRustlings: true })), 1);
-  assert.equal(rootCount(template({ sub: "0", rows: [], hasRows: false })), 1);
+  const wall = template({ sub: "4 Rustlings", rows, rustlings, hasRows: true, hasRustlings: true });
+  assert.equal(rootCount(wall), 1);
+  assert.equal((wall.match(/data-due="false"/g) ?? []).length, 1);
+  assert.equal((wall.match(/data-due="true"/g) ?? []).length, 1);
+  assert.equal(rootCount(template({ sub: "0", rows, rustlings: [], hasRows: true })), 1);
+  assert.equal(rootCount(template({ sub: "0", rows: [], rustlings: [], hasRows: false })), 1);
 });
 
 test("the shop window renders one root element on every tab", () => {
