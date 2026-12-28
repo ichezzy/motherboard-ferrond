@@ -10,8 +10,10 @@
  *   (hook "daggerheart.postRollDuality") on the client that rolls; there the result is applied:
  *   Blue Static marks a point, the player picks the boosts on a chat card, and the GM alone gets
  *   the Violent Override card with "Spend a Fear".
- * - After a long rest the Fear Die (d12) is due: the player rolls it in the Rustling window. Not in the
- *   netshadow and not at Stage 3. The GM can make it due or take it back in the overview.
+ * - After a long rest the Fear Die (d12) is due: the player rolls it from the chat line or in the
+ *   Rustling window. Not in the netshadow and not at Stage 3.
+ * - Every line carries the "next" flag: what is due now (Advance, Fear Die) is a button on the newest
+ *   one (next-steps.mjs). The GM can make it due or take it back in the overview.
  */
 import { MODULE_ID, QUERY, LONG_REST_HOOK } from "./data.mjs";
 import { askGM, esc, requireGM } from "./gm.mjs";
@@ -72,11 +74,14 @@ function readers(actor) {
   return game.users.filter(u => u.isGM || actor.testUserPermission(u, "OWNER")).map(u => u.id);
 }
 
+const nextFlag = actor => ({ next: [{ kind: "rustling", actors: [actor.id] }] });
+
 export async function rustlingChat(actor, html) {
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     whisper: readers(actor),
-    content: `<div class="mbf-rustling-chat"><i class="fa-solid fa-wave-square"></i> ${html}</div>`
+    content: `<div class="mbf-rustling-chat"><i class="fa-solid fa-wave-square"></i> ${html}</div>`,
+    flags: { [MODULE_ID]: nextFlag(actor) }
   });
 }
 
@@ -194,6 +199,8 @@ export async function setFearDieDue(actor, due) {
   const state = rustlingState(actor);
   if (due && !canRestRoll(state)) throw new Error(L("MBF.Rustling.NoRestRollLast"));
   await save(actor, setRestDue(state, due));
+  // The player hears of it, as after a rest in the rest window.
+  if (fearDieDue(actor) && !state.restRollDue) await rustlingChat(actor, F("MBF.Rustling.Chat.restDue", { actor: esc(actor.name) }));
 }
 
 /** The player rolls the Fear Die (d12): on 1–3 at Stage 1 or 1–6 at Stage 2 a point is marked. */
@@ -214,7 +221,8 @@ export async function rollFearDie(actor) {
   if (out.marked && out.advanceDue) lines.push(L("MBF.Rustling.Card.advance"));
   const data = await roll.toMessage({
     speaker: ChatMessage.getSpeaker({ actor }),
-    flavor: `<div class="mbf-rustling-chat mbf-fear-die"><i class="fa-solid fa-dice-d12"></i> ${lines.join("<br>")}</div>`
+    flavor: `<div class="mbf-rustling-chat mbf-fear-die"><i class="fa-solid fa-dice-d12"></i> ${lines.join("<br>")}</div>`,
+    flags: { [MODULE_ID]: nextFlag(actor) }
   }, { create: false });
   data.whisper = readers(actor);
   data.blind = false;
@@ -309,16 +317,17 @@ async function cywareCard(actor, roll, out) {
   if (out.successKnown) head.push(L(out.success ? "MBF.Rustling.Success" : "MBF.Rustling.Failure"));
   const lines = [`<strong>${esc(head.join(" · "))}</strong>`];
   if (out.marked) lines.push(F("MBF.Rustling.Card.marked", { points: out.state.points }));
-  if (out.advanceDue) lines.push(L("MBF.Rustling.Card.advance"));
   if (out.boosts > 0) {
     const ask = out.boosts === 1 ? L("MBF.Rustling.Card.boostOne") : F("MBF.Rustling.Card.boostMany", { n: out.boosts });
     lines.push(out.successKnown ? ask : `${ask} ${L("MBF.Rustling.Card.ifSuccess")}`);
   }
+  // First the boosts, then the stage: the order of play.
+  const last = out.advanceDue ? `<p class="mbf-cyware-last">${L("MBF.Rustling.Card.advance")}</p>` : "";
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     whisper: readers(actor),
-    content: `<div class="mbf-rustling-chat mbf-cyware"><i class="fa-solid fa-wave-square"></i> ${lines.join("<br>")}<div class="mbf-cyware-boosts"></div></div>`,
-    flags: { [MODULE_ID]: { cyware: { actorId: actor.id, boosts: out.boosts, chosen: [] } } }
+    content: `<div class="mbf-rustling-chat mbf-cyware"><i class="fa-solid fa-wave-square"></i> ${lines.join("<br>")}<div class="mbf-cyware-boosts"></div>${last}</div>`,
+    flags: { [MODULE_ID]: { ...nextFlag(actor), cyware: { actorId: actor.id, boosts: out.boosts, chosen: [] } } }
   });
 }
 
@@ -337,10 +346,11 @@ export function renderCywareCard(message, html) {
   const left = Math.max(0, (Number(data.boosts) || 0) - chosen.length);
   if (!left || !message.isOwner) return;
   const row = document.createElement("div");
-  row.className = "mbf-cyware-pick";
+  row.className = "mbf-ui mbf-rustling mbf-cyware-pick";
   for (const key of BOOSTS) {
     const button = document.createElement("button");
     button.type = "button";
+    button.className = "mb-btn is-small";
     button.textContent = L(`MBF.Rustling.Boost.${key}.name`);
     button.addEventListener("click", async () => {
       row.querySelectorAll("button").forEach(b => (b.disabled = true));
@@ -383,8 +393,10 @@ export function renderViolentCard(message, html) {
     return;
   }
   if (!game.user.isGM) return;
+  box.classList.add("mbf-ui", "mbf-rustling");
   const button = document.createElement("button");
   button.type = "button";
+  button.className = "mb-btn";
   button.innerHTML = `<i class="fa-solid fa-skull"></i> ${L2("MBF.Rustling.Card.spendFear")}`;
   button.addEventListener("click", async () => {
     button.disabled = true;

@@ -31,6 +31,7 @@ import {
   setRustling, markCorruption, advanceStage, maintenance, useOverdrive, startNewScene, rollFearDie, setFearDieDue
 } from "./rustling.mjs";
 import { openRustling, registerRustlingRefresh } from "./rustling-window.mjs";
+import { renderNextSteps, registerNextSteps } from "./next-steps.mjs";
 import { openRustlingOverview, registerRustlingOverviewRefresh } from "./rustling-overview.mjs";
 import { registerCalendar, registerCalendarClock, calendarApi, CALENDAR_HOOK } from "./calendar.mjs";
 import { registerCalendarDisplay } from "./calendar-display.mjs";
@@ -106,6 +107,8 @@ Hooks.once("ready", async () => {
   registerRecipeEditorRefresh();
   registerRustlingRefresh();
   registerRustlingOverviewRefresh();
+  // The buttons on chat lines (Roll Finesse, Roll Fear Die, Advance …) follow the characters.
+  registerNextSteps();
   // The calendar: redraw on every change of the world time; the date above the player list.
   registerCalendarClock();
   registerCalendarRefresh();
@@ -140,6 +143,7 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
   renderDesignCard(message, html, openRecipeEditor);
   renderCywareCard(message, html);
   renderViolentCard(message, html);
+  renderNextSteps(message, html);
 });
 
 // Sheets that draw their own inventory (Daggerheart Sleek UI): scrap and augments into own sections.

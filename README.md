@@ -160,6 +160,10 @@ The recipes come from the vault note *Crafting (DH)*.
   it works, a Fate Roll with the Hope Die – on 3 or more it works. Only the parts of what is built
   are used.
 - The GM can change a project's Difficulty on its ticket. Everything is posted in the chat.
+- **From the chat:** the line after a long rest has a **Roll Finesse** button for every open project (up to three), and
+  **Roll Knowledge** or **Study a piece** for the study move. A finished augment or armor part has
+  **Install**. Only the newest line of a character has buttons, for the player – and for the GM while
+  no player of that character is online.
 - Stages: Consumable and Common Difficulty 10, Uncommon 12 (countdown 2), Rare 15 (3, Tier 2),
   Very Rare 18 (4, Tier 3), Legendary 21 (5, Tier 4).
 
@@ -254,13 +258,14 @@ stage and the points; it opens the character's **Rustling window**.
   when a combat with the character ends.
 - **Fear Die after a long rest:** a long rest in Daggerheart's rest window or in the downtime window
   of *Daggerheart: Quick Actions* (when the GM clicks *Start Downtime*) makes the Fear Die due. The
-  chat says so, the inventory bar shows **Fear Die due**, and the Long Rest card in the Rustling
-  window has **Roll Fear Die**. The d12 marks a point on 1–3 at Stage 1 or 1–6 at Stage 2; with all
+  chat line has **Roll Fear Die**, the inventory bar shows **Fear Die due**, and it is the big button in
+  the Rustling window. The d12 marks a point on 1–3 at Stage 1 or 1–6 at Stage 2; with all
   five boxes full nothing more is marked until the character advances. No Fear Die at Stage 3.
 - **Maintenance:** a Backsplicer removes a Corruption Point (GM). The name and the date are stamped
   in the window.
 
-Rustling cards in the chat are whispered to the character's owners and the GM.
+Rustling cards in the chat are whispered to the character's owners and the GM. The newest one has the
+next step as a button: **Roll Fear Die** or, with five points, **Advance to Stage …**.
 
 **Rustling (GM)** shows every character: Rustling yes or no, the Blue Static boxes, Overdrive
 (ready or used), the **Fear Die** (make it due by hand or take it back), **Netshadow** and the last

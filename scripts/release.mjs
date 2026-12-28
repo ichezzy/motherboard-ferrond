@@ -119,7 +119,7 @@ function entryHtml(entry, index) {
     body = `
       <div class="mbf-slots">${slots}</div>
       <p class="mbf-hint">${esc(L("MBF.Card.Hint"))}</p>
-      <button type="button" class="mbf-claim" data-mbf-action="claim"><i class="fa-solid fa-dice"></i> ${esc(L("MBF.Card.Take"))}</button>`;
+      <div class="mbf-ui"><button type="button" class="mb-btn is-wide mbf-claim" data-mbf-action="claim"><i class="fa-solid fa-dice"></i> ${esc(L("MBF.Card.Take"))}</button></div>`;
   } else {
     body = `<p class="mbf-waiting">${esc(L("MBF.Card.Waiting"))}</p>`;
   }

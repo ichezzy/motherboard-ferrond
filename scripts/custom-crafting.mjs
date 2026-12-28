@@ -101,11 +101,12 @@ export function renderDesignCard(message, html, openEditor) {
   const content = html.querySelector(".message-content");
   if (!content || content.querySelector(".mbf-design-card")) return;
   const box = document.createElement("div");
-  box.className = "mbf-design-card";
+  box.className = "mbf-ui mbf-design-card";
   const entry = customEntry(id);
   if (entry?.status === "requested") {
     const button = document.createElement("button");
     button.type = "button";
+    button.className = "mb-btn";
     button.innerHTML = `<i class="fa-solid fa-wrench"></i> ${esc(L("MBF.Custom.WorkItOut"))}`;
     button.addEventListener("click", () => openEditor(id));
     box.append(button);
@@ -150,7 +151,8 @@ export async function saveCustomRecipe(id, data) {
         actor: esc(actor.name), item: esc(entry.name),
         kind: esc(`${PRODUCT_TYPES[entry.type].label} · ${STAGES[entry.stage].label}`),
         dc: r ? designDC(r) : STAGES[entry.stage].dc
-      })}</div>`
+      })}</div>`,
+      flags: { [MODULE_ID]: { next: [{ kind: "study", actors: [actor.id] }] } }
     });
   }
   return customKey(newId);

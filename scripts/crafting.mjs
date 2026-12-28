@@ -42,10 +42,30 @@ function requireOwner(actor) {
   if (!actor?.isOwner) throw new Error(L("MBF.Crafting.NotYours"));
 }
 
-async function chat(actor, html) {
+/** A crafting line. next = { kind, key? }: the buttons it carries while that step is due (next-steps.mjs). */
+async function chat(actor, html, next = null) {
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="mbf-crafting-chat"><i class="fa-solid fa-screwdriver-wrench"></i> ${html}</div>`
+    content: `<div class="mbf-crafting-chat"><i class="fa-solid fa-screwdriver-wrench"></i> ${html}</div>`,
+    flags: { [MODULE_ID]: { next: next ? [{ ...next, actors: [actor.id] }] : [] } }
+  });
+}
+
+/** After a long rest: who can roll now, with the buttons for it. */
+async function readyChat(projects, studies) {
+  const names = list => esc(list.map(a => a.name).join(", "));
+  const lines = [], next = [];
+  const add = (kind, key, list) => {
+    if (!list.length) return;
+    lines.push(F(key, { actors: names(list) }));
+    next.push({ kind, actors: list.map(a => a.id) });
+  };
+  add("project", "MBF.Crafting.RollsReadyChat", projects);
+  add("study", "MBF.Crafting.StudyReadyChat", studies);
+  if (!lines.length) return;
+  await ChatMessage.create({
+    content: `<div class="mbf-crafting-chat"><i class="fa-solid fa-screwdriver-wrench"></i> ${lines.join("<br>")}</div>`,
+    flags: { [MODULE_ID]: { next } }
   });
 }
 
@@ -67,7 +87,7 @@ export async function startProject(actor, key) {
   // Workshop tickets are numbered per character (a little Ferrond touch on the ticket).
   const nr = Math.max(state.nextNr, ...Object.values(state.projects).map(p => (Number(p.nr) || 0) + 1));
   await actor.update({ [`${PATH}.projects.${id}`]: newProject(r, Date.now(), nr), [`${PATH}.nextNr`]: nr + 1 });
-  await chat(actor, F("MBF.Crafting.StartedChat", { actor: esc(actor.name), item: esc(r.name), parts: esc(partsText(r.parts)) }));
+  await chat(actor, F("MBF.Crafting.StartedChat", { actor: esc(actor.name), item: esc(r.name), parts: esc(partsText(r.parts)) }), { kind: "project" });
   return id;
 }
 
@@ -100,7 +120,11 @@ export async function setProjectDC(actor, id, dc) {
 /** GM: allow (or take back) the long-rest roll by hand. kind: "project" (Finesse) or "study" (Knowledge). */
 export async function setRollReady(actor, ready, kind = "project") {
   if (!game.user.isGM) throw new Error(L("MBF.GM.OnlyGM"));
-  await actor.update({ [`${PATH}.${kind === "study" ? "studyReady" : "rollReady"}`]: Boolean(ready) });
+  const field = kind === "study" ? "studyReady" : "rollReady";
+  const before = craftingState(actor)[field];
+  await actor.update({ [`${PATH}.${field}`]: Boolean(ready) });
+  // The player hears of it, as after a rest in the rest window.
+  if (ready && !before) await (kind === "study" ? readyChat([], [actor]) : readyChat([actor], []));
 }
 
 /** GM: give a character a blueprint (it lands in the inventory) or take it away. */
@@ -165,7 +189,7 @@ export async function rollProject(actor, id) {
       [`${PATH}.projects.${id}.last`]: last
     });
     await addProduct(actor, r.key, 1);
-    await chat(actor, F("MBF.Crafting.FinishedChat", { actor: esc(actor.name), item: esc(r.name), outcome: esc(label) }));
+    await chat(actor, F("MBF.Crafting.FinishedChat", { actor: esc(actor.name), item: esc(r.name), outcome: esc(label) }), { kind: "install", key: r.key });
   } else {
     await actor.update({
       [`${PATH}.rollReady`]: false,
@@ -309,13 +333,14 @@ export function renderBreakCard(message, html) {
   const content = html.querySelector(".message-content");
   if (!content || content.querySelector(".mbf-break")) return;
   const box = document.createElement("div");
-  box.className = "mbf-break";
+  box.className = "mbf-ui mbf-break";
   if (data.done) {
     box.innerHTML = `<em>${esc(F("MBF.Crafting.Study.broken", { part: scrapItem(data.done)?.name ?? data.done }))}</em>`;
   } else if (game.user.isGM) {
     for (const part of data.components) {
       const button = document.createElement("button");
       button.type = "button";
+      button.className = "mb-btn is-small";
       button.innerHTML = `<i class="fa-solid fa-burst"></i> ${esc(scrapItem(part.key)?.name ?? part.key)}`;
       button.addEventListener("click", async event => {
         event.preventDefault();
@@ -375,8 +400,7 @@ export function registerDowntimeWatch() {
         if (project) update[`${PATH}.rollReady`] = true;
         if (study) update[`${PATH}.studyReady`] = true;
         await actor.update(update);
-        if (project) ui.notifications.info(F("MBF.Crafting.RollReadyNote", { actor: actor.name }));
-        if (study) ui.notifications.info(F("MBF.Crafting.StudyReadyNote", { actor: actor.name }));
+        await readyChat(project ? [actor] : [], study ? [actor] : []);
       } catch (err) {
         console.warn(`${MODULE_ID} | Could not mark the crafting roll as ready`, err);
       }
@@ -440,12 +464,7 @@ export function registerQuickActionsWatch() {
         if (studies.includes(actor)) update[`${PATH}.studyReady`] = true;
         await actor.update(update);
       }
-      const lines = [];
-      if (projects.length) lines.push(F("MBF.Crafting.RollsReadyChat", { actors: esc(projects.map(a => a.name).join(", ")) }));
-      if (studies.length) lines.push(F("MBF.Crafting.StudyReadyChat", { actors: esc(studies.map(a => a.name).join(", ")) }));
-      await ChatMessage.create({
-        content: `<div class="mbf-crafting-chat"><i class="fa-solid fa-screwdriver-wrench"></i> ${lines.join("<br>")}</div>`
-      });
+      await readyChat(projects, studies);
     })().catch(err => console.warn(`${MODULE_ID} | Could not mark crafting rolls as ready`, err));
   };
 

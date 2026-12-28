@@ -83,7 +83,7 @@ button.icon.mbf-currency {
 }
 .mbf-card .mbf-entry-head { display: flex; align-items: center; gap: 0.4rem; }
 .mbf-card .mbf-entry-head img { width: 26px; height: 26px; object-fit: cover; border: none; border-radius: 4px; flex: 0 0 auto; }
-.mbf-card .mbf-entry-name { font-weight: 600; flex: 1 1 auto; }
+.mbf-card .mbf-entry-name { font-weight: 600; flex: 1 0 auto; max-width: 60%; }
 .mbf-card .mbf-entry-dice { font-size: 0.8em; opacity: 0.8; text-align: right; }
 .mbf-card .mbf-slots { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .mbf-card .mbf-slot {
@@ -95,7 +95,6 @@ button.icon.mbf-currency {
 .mbf-card .mbf-slot-metal span { color: #9aa3b2; }
 .mbf-card .mbf-slot-component span { color: #2fb3a6; }
 .mbf-card .mbf-hint, .mbf-card .mbf-waiting { margin: 0; font-size: 0.8em; opacity: 0.8; }
-.mbf-card button.mbf-claim { margin: 0; }
 .mbf-card ul.mbf-results { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .mbf-card ul.mbf-results li { display: flex; align-items: center; gap: 0.35rem; }
 .mbf-card ul.mbf-results img { width: 24px; height: 24px; border: none; flex: 0 0 auto; }
@@ -275,15 +274,12 @@ button.icon.mbf-currency {
   gap: 0.3rem;
   margin-top: 0.4rem;
 }
-.mbf-break button {
-  flex: 1 1 auto;
-  width: auto;
-}
-.mbf-rustling-chat i {
+.mbf-rustling-chat > i {
   color: #4A8EDF;
   margin-right: 0.25em;
 }
+/* Foundry greys out the text above a roll; this one says what the die did. */
+.mbf-rustling-chat.mbf-fear-die { color: var(--color-text-primary); }
 .mbf-cyware .mbf-cyware-boosts p { margin: 0.3rem 0 0; }
 .mbf-cyware .mbf-cyware-pick { display: flex; gap: 0.3rem; margin-top: 0.4rem; }
-.mbf-cyware .mbf-cyware-pick button,
-.mbf-violent .mbf-violent-fear button { flex: 1; margin-top: 0.4rem; }
+.mbf-cyware .mbf-cyware-last { margin: 0.5rem 0 0; }

@@ -795,3 +795,14 @@
 /* Players, in the calendar: one line per charge */
 .mbf-ui .mbf-cal-expense .mbf-cal-list-title { display: flex; flex-direction: column; gap: 2px; white-space: normal; }
 .mbf-ui .mbf-cal-expense em { font-style: normal; font-weight: 400; color: var(--mb-muted); }
+
+/* ---------- Buttons in chat lines (Foundry's chat, 211px of text) ---------- */
+.mbf-ui.mbf-next { display: flex; flex-direction: column; gap: var(--mb-space-6); margin-top: var(--mb-space-8); }
+.mbf-ui.mbf-next[hidden] { display: none; }
+.mbf-ui:is(.mbf-violent-fear, .mbf-design-card, .mbf-shop-open) { margin-top: var(--mb-space-8); }
+.mbf-ui:is(.mbf-next, .mbf-violent-fear, .mbf-design-card, .mbf-shop-open) .mb-btn:not(#mb):not(#mb) { width: 100%; margin: 0; padding: var(--mb-space-6) var(--mb-space-10); line-height: 1.2; letter-spacing: 1px; white-space: normal; }
+.mbf-ui.mbf-next .mb-btn small { display: block; margin-top: 1px; font: 600 12px/1.25 var(--mb-font-body); letter-spacing: 0; text-transform: none; }
+/* A chat line may be light: the outlined button brings its own dark ground */
+.mbf-ui.mbf-next .mb-btn.is-ghost:not(#mb):not(#mb) { background: var(--mb-card); }
+.mbf-ui.mbf-next .mb-btn.is-ghost:not(#mb):not(#mb):hover:not(:disabled) { background: var(--mb-line-2); }
+.mbf-ui:is(.mbf-cyware-pick, .mbf-break) .mb-btn:not(#mb):not(#mb) { flex: 1 1 auto; margin: 0; padding: 0 var(--mb-space-6); letter-spacing: 0.4px; }

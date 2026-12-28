@@ -255,7 +255,6 @@
       "RollReadyShort": "roll ready",
       "RollReady": "Work on a Project: one roll is ready.",
       "RollNotReady": "No roll ready. Take \"Work on a Project\" during a long rest.",
-      "RollReadyNote": "{actor} can roll for a crafting project at the workbench.",
       "AllowRoll": "Allow a roll",
       "TakeBack": "Take back",
       "ViewProjects": "Projects",
@@ -310,11 +309,10 @@
       "MissingParts": "Not enough parts in the inventory.",
       "NoRoll": "No roll ready – take \"Work on a Project\" during a long rest (or ask the GM).",
       "NotYours": "You do not own this character.",
-      "RollsReadyChat": "Work on a Project: {actors} can roll at the workbench.",
+      "RollsReadyChat": "<strong>Work on a Project:</strong> {actors} can roll Finesse.",
       "StudyReady": "Study a Blueprint: one Knowledge roll is ready.",
       "StudyNotReady": "No study roll. Take \"Study a Blueprint\" during a long rest.",
-      "StudyReadyNote": "{actor} can study a piece for its blueprint at the workbench.",
-      "StudyReadyChat": "Study a Blueprint: {actors} can study a piece at the workbench.",
+      "StudyReadyChat": "<strong>Study a Blueprint:</strong> {actors} can roll Knowledge.",
       "AllowStudy": "Allow a study roll",
       "ViewDisassemble": "Take apart",
       "DisassembleViewHint": "Taking a piece apart gives all its parts back. Pieces from Rare on can be studied instead: Knowledge against the Difficulty + 5 – the piece is taken apart either way, and on a success you know its blueprint.",
@@ -587,7 +585,7 @@
         "blaze": "<strong>Blaze of Glory:</strong> {actor} makes one final action that automatically critically succeeds (with GM approval). Then Cyware takes over permanently.",
         "maintenance": "{by} removes a Corruption Point from {actor} ({points}/5).",
         "overdrive": "{actor} uses <strong>Overdrive</strong>: the next action roll is a Cyware Roll.",
-        "restDue": "{actor} took a long rest: roll the <strong>Fear Die (d12)</strong> in the Rustling window."
+        "restDue": "{actor} took a long rest: the <strong>Fear Die (d12)</strong> is due."
       },
       "OverdriveBtn": "Overdrive",
       "OverdriveHint": "Describe Cyware pushing a capability beyond its limits – then make the action roll.",
@@ -611,7 +609,7 @@
       "Failure": "Failure",
       "Card": {
         "marked": "<strong>Blue Static:</strong> 1 Corruption Point marked ({points}/5).",
-        "advance": "<strong>5 points:</strong> finish the action and boosts, then advance one stage (Rustling window).",
+        "advance": "<strong>5 points:</strong> finish the action and boosts, then advance one stage.",
         "boostOne": "Apply 1 boost:",
         "boostMany": "Apply {n} boosts – the same twice or two different:",
         "ifSuccess": "(only on a success)",
@@ -634,6 +632,10 @@
         "clear": "<strong>{result}</strong> – nothing is marked.",
         "blocked": "<strong>{result}</strong> – all five boxes are full: advance to the next stage first."
       }
+    },
+    "Next": {
+      "RollKnowledge": "Roll Knowledge",
+      "StudyPiece": "Study a piece"
     },
     "UI": {
       "WorkbenchTitle": "Workbench",

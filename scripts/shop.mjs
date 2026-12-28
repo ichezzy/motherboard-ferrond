@@ -94,16 +94,19 @@ export function renderShopCard(message, html, openWindow) {
   if (state !== "open") return;
   const content = html.querySelector(".message-content");
   if (!content || content.querySelector(".mbf-shop-open")) return;
+  const box = document.createElement("div");
+  box.className = "mbf-ui mbf-shop-open";
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "mbf-shop-open";
+  button.className = "mb-btn";
   button.innerHTML = `<i class="fa-solid fa-store"></i> ${esc(L("MBF.Shop.Browse"))}`;
   button.addEventListener("click", event => {
     event.preventDefault();
     if (!shopState().open) return ui.notifications.warn("MBF.Shop.Closed", { localize: true });
     openWindow();
   });
-  content.append(button);
+  box.append(button);
+  content.append(box);
 }
 
 /* -------------------------------------------- */
@@ -272,7 +275,8 @@ async function handleCommission({ actorUuid, key, pieces }, { user }) {
       content: `<p class="mbf-trade"><i class="fa-solid fa-hammer"></i> ${F("MBF.Commission.Chat", {
         actor: esc(actor.name), count: order.pieces, item: esc(r.name), shop: esc(shop.name),
         price: esc(formatCost(order.cost)), duration: esc(L(`MBF.Commission.Duration.${durationOf(r)}`))
-      })}${gotBlueprint ? ` ${F("MBF.Commission.BlueprintChat", { item: esc(r.name) })}` : ""}</p>`
+      })}${gotBlueprint ? ` ${F("MBF.Commission.BlueprintChat", { item: esc(r.name) })}` : ""}</p>`,
+      flags: { [MODULE_ID]: { next: [{ kind: "install", actors: [actor.id], key }] } }
     });
     return { ok: true, cost: order.cost };
   });
