@@ -637,20 +637,33 @@
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: baseline;
-  gap: var(--mb-space-6);
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--mb-space-8);
   text-align: left;
 }
-#mbf-calendar-display .mbf-cal-open i { color: var(--mb-accent); font-size: 12px; }
+/* The sheet of the wall calendar, small */
+#mbf-calendar-display .mbf-cal-leaf {
+  flex: none;
+  width: 32px;
+  height: 36px;
+  border-top: 7px solid var(--mb-accent-dark);
+  border-radius: var(--mb-radius-sm);
+  background: var(--mb-paper);
+  color: var(--mb-ink);
+  font: 800 20px/29px var(--mb-font-head);
+  text-align: center;
+}
+#mbf-calendar-display.is-debyte .mbf-cal-leaf { border-top-color: var(--mb-amber); }
+#mbf-calendar-display.is-grid-down .mbf-cal-leaf { border-top-color: var(--mb-teal); }
+#mbf-calendar-display.is-whiteout .mbf-cal-leaf { border-top-color: var(--mb-line-3); background: var(--mb-white); }
+#mbf-calendar-display .mbf-cal-open-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 #mbf-calendar-display .mbf-cal-date { font: 700 17px/1 var(--mb-font-head); letter-spacing: 0.5px; color: var(--mb-white); }
 #mbf-calendar-display .mbf-cal-month {
   font: 600 10px var(--mb-font-body);
   letter-spacing: 1.2px;
   text-transform: uppercase;
   color: var(--mb-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 #mbf-calendar-display .mbf-cal-month.is-beyond { color: var(--mb-amber); }
 #mbf-calendar-display .mbf-cal-open:not(#mb):not(#mb):hover .mbf-cal-date { color: var(--mb-accent-soft); }
@@ -668,9 +681,18 @@
 #mbf-calendar-display .mbf-cal-in { color: var(--mb-muted); text-align: right; }
 
 /* ============================================================
-   Calendar window: a month as 8 weeks × 8 days
+   Calendar window: a steel board with a month as 8 weeks × 8 days (notes are taped on, what is
+   over is struck out), beside it the tear-off sheet of the chosen day
    ============================================================ */
-.mbf-ui.mbf-calendar .mb-main { display: flex; flex-direction: column; gap: var(--mb-space-18); }
+.mbf-ui.mbf-calendar { min-width: 960px; } /* below that the notes in the fields break inside words */
+.mbf-ui.mbf-calendar .mb-main { container: mbf-cal / inline-size; }
+.mbf-ui .mbf-cal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 264px; align-items: start; gap: var(--mb-space-18); }
+.mbf-ui .mbf-cal-side { display: flex; flex-direction: column; gap: var(--mb-space-18); min-width: 0; }
+.mbf-ui.mbf-calendar .mbf-cal-first-tool:not(#mb):not(#mb) { margin-top: auto; }
+@container mbf-cal (max-width: 760px) {
+  .mbf-ui .mbf-cal-layout { grid-template-columns: minmax(0, 1fr); }
+  .mbf-ui .mbf-cal-side { order: -1; display: grid; grid-template-columns: 264px minmax(0, 1fr); align-items: start; }
+}
 .mbf-ui.mbf-calendar .mb-section-head { margin: 0 0 var(--mb-space-10); }
 .mbf-ui.mbf-calendar .mbf-cal-beyond i { color: var(--mb-amber); }
 .mbf-ui.mbf-calendar .mb-rail-btn.mbf-cal-beyond:not(#mb):not(#mb) { letter-spacing: 0; gap: var(--mb-space-6); }
@@ -690,7 +712,7 @@
   font: 700 13px var(--mb-font-head);
   color: var(--mb-muted);
 }
-.mbf-ui .mbf-cal-col-name { font: 700 10px var(--mb-font-head); letter-spacing: 0; text-transform: uppercase; line-height: 1.1; }
+.mbf-ui .mbf-cal-col-name { font: 700 10px/1.1 var(--mb-font-head); letter-spacing: 0; }
 .mbf-ui .mbf-cal-col.is-debyte { border-bottom-color: var(--mb-amber); color: var(--mb-amber); }
 .mbf-ui .mbf-cal-col.is-mendurance { border-bottom-color: var(--mb-teal-light); color: var(--mb-teal-light); }
 .mbf-ui .mbf-cal-week {
@@ -703,15 +725,15 @@
 .mbf-ui .mbf-cal-week.is-beyond { color: var(--mb-amber); }
 .mbf-ui .mbf-cal-day:not(#mb):not(#mb) {
   position: relative;
-  height: 68px;
-  min-height: 0;
+  height: auto;
+  min-height: 60px;
   margin: 0;
-  padding: var(--mb-space-4) var(--mb-space-6);
+  padding: var(--mb-space-4);
   display: flex;
   flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
-  gap: 2px;
+  gap: 3px;
   overflow: hidden;
   text-align: left;
   background: var(--mb-card);
@@ -725,24 +747,27 @@
 }
 .mbf-ui .mbf-cal-day:not(#mb):not(#mb):hover { border-color: var(--mb-line-3); color: var(--mb-white); }
 .mbf-ui .mbf-cal-day.is-debyte:not(#mb):not(#mb) { background: color-mix(in srgb, var(--mb-amber) 9%, var(--mb-card)); }
-.mbf-ui .mbf-cal-day.is-mendurance:not(#mb):not(#mb) { background: color-mix(in srgb, var(--mb-teal) 18%, var(--mb-card)); }
-.mbf-ui .mbf-cal-day.is-past:not(#mb):not(#mb) { opacity: 0.45; }
-.mbf-ui .mbf-cal-day.is-whiteout:not(#mb):not(#mb) {
-  background: color-mix(in srgb, var(--mb-white) 14%, var(--mb-card));
-  border-color: var(--mb-white);
-  color: var(--mb-white);
+/* The grid is down: the field is hatched */
+.mbf-ui .mbf-cal-day.is-mendurance:not(#mb):not(#mb) {
+  background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--mb-teal) 34%, transparent) 6px 8px), var(--mb-card);
 }
+/* Over: struck out by hand */
+.mbf-ui .mbf-cal-day.is-past:not(#mb):not(#mb) {
+  background: linear-gradient(to bottom right, transparent calc(50% - 1px), var(--mb-line-3) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), var(--mb-rail);
+  color: var(--mb-faint);
+}
+.mbf-ui .mbf-cal-day.is-past .mbf-cal-ev { opacity: 0.55; }
+.mbf-ui .mbf-cal-day.is-whiteout:not(#mb):not(#mb) { background: var(--mb-white); border-color: var(--mb-white); color: var(--mb-ink); }
+.mbf-ui .mbf-cal-white { font: 700 10px/1.2 var(--mb-font-head); color: var(--mb-ink); }
+/* Today is the sheet on the right, in small */
 .mbf-ui .mbf-cal-day.is-today:not(#mb):not(#mb) {
-  background: var(--mb-accent-dark);
-  border-color: var(--mb-accent);
-  color: var(--mb-white);
-  opacity: 1;
+  background: linear-gradient(var(--mb-accent-dark) 0 5px, var(--mb-paper) 5px);
+  border-color: var(--mb-paper);
+  padding-top: 9px;
+  color: var(--mb-ink);
 }
 .mbf-ui .mbf-cal-day.is-selected:not(#mb):not(#mb) { outline: 2px solid var(--mb-accent-soft); outline-offset: 1px; }
-.mbf-ui .mbf-cal-mark { font-size: 12px; color: var(--mb-white); }
-.mbf-ui .mbf-cal-chosen .mb-section-head { flex-wrap: wrap; }
-.mbf-ui .mbf-cal-when { font: 400 13px var(--mb-font-mono); color: var(--mb-muted); }
-.mbf-ui .mbf-cal-make-today:not(#mb):not(#mb) { margin-left: auto; }
+.mbf-ui .mbf-cal-mark { font-size: 12px; color: var(--mb-ink); }
 .mbf-ui .mbf-cal-controls { display: flex; flex-direction: column; gap: var(--mb-space-10); }
 .mbf-ui .mbf-cal-row { display: flex; flex-wrap: wrap; gap: var(--mb-space-8); }
 .mbf-ui.mbf-calendar .form-fields { display: flex; align-items: center; gap: var(--mb-space-8); }
@@ -782,50 +807,116 @@
 .mbf-ui .mbf-year-marks { display: flex; align-items: center; gap: 3px; min-height: 8px; }
 .mbf-ui .mbf-year-mark { width: 7px; height: 7px; border-radius: 50%; background: var(--mb-accent); }
 .mbf-ui .mbf-year-mark.is-secret { background: none; border: 1px solid var(--mb-text-2); }
-.mbf-ui .mbf-cal-day.is-today .mbf-year-mark:not(.is-secret) { background: var(--mb-white); }
+.mbf-ui .mbf-cal-day:is(.is-today, .is-whiteout) .mbf-year-mark.is-secret { border-color: var(--mb-ink); }
 .mbf-ui .mbf-cal-day-top { display: flex; justify-content: space-between; align-items: center; }
 .mbf-ui .mbf-cal-ev {
   display: block;
   padding: 1px var(--mb-space-4);
-  border-radius: var(--mb-radius-sm);
-  background: color-mix(in srgb, var(--mb-accent) 28%, transparent);
-  color: var(--mb-white);
-  font: 600 10px/1.3 var(--mb-font-body);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  border-radius: 1px;
+  background: var(--mb-paper-2);
+  color: var(--mb-ink);
+  font: 600 10px/1.25 var(--mb-font-body);
+  overflow-wrap: break-word;
 }
 .mbf-ui .mbf-cal-ev.is-secret { background: transparent; border: 1px dashed var(--mb-line-3); color: var(--mb-text-2); }
 .mbf-ui .mbf-cal-ev i:not(#mb) { font-size: 8px; }
 .mbf-ui .mbf-cal-more { font: 600 10px var(--mb-font-body); color: var(--mb-muted); }
-.mbf-ui .mbf-cal-day.is-today .mbf-cal-ev { background: color-mix(in srgb, var(--mb-white) 22%, transparent); }
-.mbf-ui .mbf-cal-head-end { margin-left: auto; display: flex; gap: var(--mb-space-6); }
-.mbf-ui .mbf-cal-events { display: flex; flex-direction: column; gap: var(--mb-space-6); }
-.mbf-ui .mbf-cal-event {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--mb-space-10);
-  padding: var(--mb-space-8) var(--mb-space-10);
-  background: var(--mb-card);
-  border: 1px solid var(--mb-line);
-  border-left: 3px solid var(--mb-accent);
-  border-radius: var(--mb-radius);
+.mbf-ui .mbf-cal-day.is-today .mbf-cal-ev { box-shadow: 0 0 0 1px var(--mb-perforation); color: var(--mb-ink); }
+
+/* The sheet of the chosen day: bound at the top, more sheets behind it, torn off along the dashes */
+.mbf-ui .mbf-cal-sheet {
+  --mbf-bind: var(--mb-accent-dark);
+  position: relative;
+  margin: 0 6px 6px 0;
+  padding: 0 var(--mb-space-14) var(--mb-space-14);
+  border-radius: var(--mb-radius-ticket);
+  background: var(--mb-paper);
+  color: var(--mb-ink);
+  box-shadow: 3px 3px 0 -1px var(--mb-paper-2), 3px 3px 0 0 var(--mb-ink-line), 6px 6px 0 -1px var(--mb-paper-2), 6px 6px 0 0 var(--mb-ink-line);
 }
-.mbf-ui .mbf-cal-event.is-secret { border-left-style: dashed; border-left-color: var(--mb-line-3); }
+.mbf-ui .mbf-cal-sheet.is-debyte { --mbf-bind: var(--mb-amber-dark); }
+.mbf-ui .mbf-cal-sheet.is-mendurance { --mbf-bind: var(--mb-teal); }
+.mbf-ui .mbf-cal-sheet.is-whiteout { --mbf-bind: var(--mb-line-3); background: var(--mb-white); }
+.mbf-ui .mbf-cal-bind {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 28px;
+  margin: 0 calc(-1 * var(--mb-space-14));
+  padding: 0 var(--mb-space-14);
+  border-radius: var(--mb-radius-ticket) var(--mb-radius-ticket) 0 0;
+  background:
+    radial-gradient(circle at calc(64% - 14px) 50%, var(--mb-bg) 0 4px, transparent 5px),
+    radial-gradient(circle at calc(64% + 14px) 50%, var(--mb-bg) 0 4px, transparent 5px),
+    var(--mbf-bind);
+  color: var(--mb-white);
+  font: 700 11px var(--mb-font-body);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+.mbf-ui .mbf-cal-sheet-top { display: flex; align-items: center; gap: var(--mb-space-14); padding: var(--mb-space-10) 0; }
+.mbf-ui .mbf-cal-sheet-day { font: 800 84px/0.9 var(--mb-font-title); color: var(--mb-ink); }
+.mbf-ui .mbf-cal-sheet-date { display: flex; flex-direction: column; gap: 3px; min-width: 0; font: 600 13px var(--mb-font-body); color: var(--mb-ink-soft); }
+.mbf-ui .mbf-cal-sheet-date strong { font: 800 20px/1.1 var(--mb-font-head); letter-spacing: 0.5px; text-transform: uppercase; color: var(--mb-ink); }
+.mbf-ui .mbf-cal-sheet-when { font: 700 13px var(--mb-font-mono); color: var(--mb-ink-warn); }
+.mbf-ui .mbf-cal-sheet-note { margin: 0 0 var(--mb-space-10); font: 700 13px/1.3 var(--mb-font-body); color: var(--mb-ink); }
+.mbf-ui .mbf-cal-sheet .mb-hint { padding: var(--mb-space-8) 0; border-top: 1px solid var(--mb-paper-line); color: var(--mb-ink-soft); }
+.mbf-ui .mbf-cal-sheet .mb-btn:not(#mb):not(#mb) { width: 100%; margin: 0; }
+.mbf-ui .mbf-cal-sheet .mb-btn.is-ghost:not(#mb):not(#mb) { border-color: var(--mb-ink-line); color: var(--mb-ink); }
+.mbf-ui .mbf-cal-sheet .mb-btn.is-ghost:not(#mb):not(#mb):hover { background: var(--mb-paper-2); }
+.mbf-ui .mbf-cal-sheet .mbf-cal-add:not(#mb):not(#mb) { margin-top: var(--mb-space-4); }
+.mbf-ui .mbf-cal-tear {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mb-space-8);
+  margin: var(--mb-space-14) calc(-1 * var(--mb-space-14)) 0;
+  padding: var(--mb-space-14) var(--mb-space-14) 0;
+  border-top: 2px dashed var(--mb-perforation);
+}
+.mbf-ui .mbf-cal-tear .mbf-cal-row { flex-wrap: nowrap; }
+.mbf-ui .mbf-cal-sheet .mbf-cal-back:not(#mb):not(#mb) { width: 44px; flex: none; padding: 0; }
+/* Time has moved on: the old sheet comes off */
+.mbf-ui .mbf-cal-sheet[data-torn]::after {
+  content: attr(data-torn);
+  position: absolute;
+  inset: 28px 0 0;
+  padding: var(--mb-space-10) var(--mb-space-14);
+  background: var(--mb-paper);
+  color: var(--mb-ink);
+  font: 800 84px/0.9 var(--mb-font-title);
+  transform-origin: 0 0;
+  pointer-events: none;
+  animation: mbf-cal-tear 0.5s ease-in forwards;
+}
+@keyframes mbf-cal-tear {
+  25% { transform: rotate(3deg); opacity: 1; }
+  100% { transform: translateY(90px) rotate(9deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mbf-ui .mbf-cal-sheet[data-torn]::after { display: none; }
+}
+.mbf-ui .mbf-cal-event { display: flex; align-items: flex-start; gap: var(--mb-space-6); padding: var(--mb-space-8) 0; border-top: 1px solid var(--mb-paper-line); }
+.mbf-ui .mbf-cal-event.is-secret { border-top-style: dashed; border-top-color: var(--mb-ink-line); }
 .mbf-ui .mbf-cal-event-main { flex: 1; min-width: 0; }
-.mbf-ui .mbf-cal-event-main strong { font: 700 15px var(--mb-font-head); color: var(--mb-white); }
-.mbf-ui .mbf-cal-event-text { margin: var(--mb-space-4) 0 0; font: 400 13px/1.45 var(--mb-font-body); color: var(--mb-text-2); white-space: pre-line; }
-.mbf-ui .mbf-cal-event-actions { display: flex; gap: var(--mb-space-4); }
+.mbf-ui .mbf-cal-event-main strong { display: block; font: 700 15px/1.25 var(--mb-font-head); color: var(--mb-ink); overflow-wrap: anywhere; }
+.mbf-ui .mbf-cal-event-main small { display: block; margin-top: 2px; font: 600 12px var(--mb-font-body); color: var(--mb-ink-soft); }
+.mbf-ui .mbf-cal-event-main small i { font-size: 10px; }
+.mbf-ui .mbf-cal-event-text { margin: var(--mb-space-4) 0 0; font: 400 13px/1.45 var(--mb-font-body); color: var(--mb-ink-soft); white-space: pre-line; overflow-wrap: anywhere; }
+.mbf-ui .mbf-cal-event-actions { display: flex; flex: none; }
+.mbf-ui .mbf-cal-event-actions .mb-icon-btn:not(#mb):not(#mb) { color: var(--mb-ink-soft); }
+.mbf-ui .mbf-cal-event-actions .mb-icon-btn:not(#mb):not(#mb):hover { background: var(--mb-paper-2); color: var(--mb-ink); }
 .mbf-ui .mbf-cal-list { display: flex; flex-direction: column; gap: var(--mb-space-4); }
 .mbf-ui .mbf-cal-list-row:not(#mb):not(#mb) {
   height: auto;
-  min-height: 36px;
+  min-height: 44px;
+  width: 100%;
   margin: 0;
   padding: var(--mb-space-6) var(--mb-space-10);
-  display: grid;
-  grid-template-columns: 90px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--mb-space-10);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
   background: var(--mb-card);
   border: 1px solid var(--mb-line);
   border-radius: var(--mb-radius);
@@ -837,10 +928,10 @@
 .mbf-ui button.mbf-cal-list-row:not(#mb):not(#mb) { cursor: pointer; }
 .mbf-ui button.mbf-cal-list-row:not(#mb):not(#mb):hover { border-color: var(--mb-line-3); }
 .mbf-ui .mbf-cal-list-row.is-secret:not(#mb):not(#mb) { border-style: dashed; }
-.mbf-ui .mbf-cal-list-date { font: 700 14px var(--mb-font-head); color: var(--mb-accent-soft); }
-.mbf-ui .mbf-cal-list-title { font-weight: 600; color: var(--mb-white); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mbf-ui .mbf-cal-list-title i:not(#mb) { font-size: 10px; color: var(--mb-muted); }
-.mbf-ui .mbf-cal-list-when { font: 400 12px var(--mb-font-mono); color: var(--mb-muted); }
+.mbf-ui .mbf-cal-list-row strong { font: 700 14px/1.25 var(--mb-font-head); color: var(--mb-white); overflow-wrap: anywhere; }
+.mbf-ui .mbf-cal-list-row small { font: 400 12px/1.4 var(--mb-font-body); color: var(--mb-muted); }
+.mbf-ui .mbf-cal-list-row small b { margin-right: var(--mb-space-4); font-weight: 700; color: var(--mb-accent-soft); }
+.mbf-ui .mbf-cal-list-row small i:not(#mb) { font-size: 10px; }
 .mbf-ui.mbf-calendar-dialog textarea { min-height: 72px; }
 
 /* Text areas keep the kit's colours next to Carolingian UI (the kit guards buttons and form rows, not these) */
@@ -926,9 +1017,6 @@
 }
 .mbf-ui .mbf-exp-charge > i { color: var(--mb-amber); }
 .mbf-ui .mbf-exp-charge strong { overflow-wrap: anywhere; }
-/* Players, in the calendar: one line per charge */
-.mbf-ui .mbf-cal-expense .mbf-cal-list-title { display: flex; flex-direction: column; gap: 2px; white-space: normal; }
-.mbf-ui .mbf-cal-expense em { font-style: normal; font-weight: 400; color: var(--mb-muted); }
 
 /* ---------- Buttons in chat lines (Foundry's chat, 211px of text) ---------- */
 .mbf-ui.mbf-next { display: flex; flex-direction: column; gap: var(--mb-space-6); margin-top: var(--mb-space-8); }

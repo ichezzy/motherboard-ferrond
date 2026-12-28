@@ -1,9 +1,11 @@
 <div class="mbf-cal-inner">
 <div class="mbf-cal-head">
   <button type="button" class="mbf-cal-open" data-mbf-cal="open" data-tooltip="{{localize 'MBF.Calendar.OpenHint'}}" aria-label="{{localize 'MBF.Calendar.OpenHint'}}">
-    <i class="fa-solid fa-calendar-days"></i>
-    <span class="mbf-cal-date">{{date}}</span>
-    <span class="mbf-cal-month{{#if beyond}} is-beyond{{/if}}">{{month}}</span>
+    <span class="mbf-cal-leaf">{{day}}</span>
+    <span class="mbf-cal-open-text">
+      <span class="mbf-cal-date">{{date}}</span>
+      <span class="mbf-cal-month{{#if beyond}} is-beyond{{/if}}">{{month}}</span>
+    </span>
   </button>
   <button type="button" class="mbf-cal-toggle" data-mbf-cal="toggle" data-tooltip="{{toggleLabel}}" aria-label="{{toggleLabel}}" aria-expanded="{{#if collapsed}}false{{else}}true{{/if}}">
     <i class="fa-solid {{#if collapsed}}fa-chevron-up{{else}}fa-chevron-down{{/if}}"></i>

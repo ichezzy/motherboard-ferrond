@@ -294,12 +294,14 @@ falls on 8/67/489, the third week of the Overdraft.
   keeps the length of every year since 489. Foundry's own calendar is set to Ferrond's, so other
   modules that read `game.time` get the right year and day of the year – also in a year of 67 weeks.
 - **The date for everyone** sits bottom left, right above the player list: the date and month, the
-  next Debyte or Mendurance Day and the countdown to the Whiteout. On a Mendurance Day it shows that
-  the grid is down. The arrow folds it; a click on the date opens the calendar.
+  next Debyte or Mendurance Day and the countdown to the Whiteout, with a small calendar sheet. On a
+  Mendurance Day it shows that the grid is down. The arrow folds it; a click on the date opens the calendar.
 - **The calendar** (everyone): the months of the running year on the left – weeks past 64 are the
-  *Overdraft*, all of them in one block – and a month as 8 weeks × 8 days. Today is highlighted,
-  the Whiteout has a sun. Click a day to see it and its events; **Next events** lists the next eight.
-  Earlier years cannot be looked at.
+  *Overdraft*, all of them in one block – and a month as 8 weeks × 8 days. Today is a sheet of paper,
+  days that are over are struck out, on Mendurance Days the field is hatched, the Whiteout is white.
+  On the right hangs the **tear-off sheet** of the chosen day with its events: today's, until you click
+  another day (*Back to today* returns). Below it, **Next events** lists the next eight. Earlier years
+  cannot be looked at.
 - **The year** (above the months): all weeks on one page, a row per month and the Overdraft below. This
   week is highlighted, the Whiteout has a sun, dots are events. Weeks a short year does not reach are
   dashed. A click on a week opens its month.
@@ -308,8 +310,10 @@ falls on 8/67/489, the third week of the Overdraft.
   **repeat** every week or every month (the same day of the same week, so every 8 weeks; the count
   starts again with each year), without end or up to a last day. A repeating event is one event:
   changing or deleting it changes all its days. *Next events* lists it once, with its next day.
-- **GM controls** in the calendar: next day, next week, one day back, make the chosen day today, set
-  a date, set the length of the running year, and **Lumenwerk's announcement**. Time never runs past
+- **Moving time** (GM) happens on the sheet: *Next day* tears it off, below are *Next week* and one day
+  back. On the sheet of another day you add an event or *make this today*. **Controls**, below the
+  months, sets a date and the length of the running year and opens **Lumenwerk's announcement**;
+  **Expenses** opens its own window. Time never runs past
   the Whiteout: *Next week* stops on it. Setting a date in an earlier year forgets the lengths of the
   years after it.
 - **Cards** when time moves forward onto a day: Debyte Day for the GM only (or the expenses card); Mendurance Day for
@@ -335,7 +339,7 @@ money: a reason, an amount a week, and either a number of payments or no end. Th
 same Debyte Day. A charge with a number of payments counts them down and ends after the last one; a
 payment the character cannot make becomes part of the debt.
 
-- **The Expenses window** (GM, from the calendar's controls): each character's lifestyle, what a week
+- **The Expenses window** (GM, from the calendar): each character's lifestyle, what a week
   costs, their money and debt (a debt can be cleared), and their charges: **+** adds one, the pen changes
   it, the bin removes it. The prices per week are below. **Collect now**
   collects one week at once, after showing the list.

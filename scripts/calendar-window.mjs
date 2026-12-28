@@ -3,9 +3,10 @@
  * Today is highlighted, the Whiteout marked, all weeks past 64 are one block, the Overdraft. Above the
  * months the whole year on one page: a cell per week, a click opens its month.
  * Earlier years cannot be looked at – each calendar only reaches the running year.
- * Click a day to see it and its events; the next events are listed below. Players see the public
- * events only. The GM also gets the controls: events (add, change, delete), a day on, a week on,
- * make the chosen day today, set a date, set the length of the running year.
+ * On the right hangs the sheet of the chosen day (today, until another is clicked) with its events,
+ * below it the next events. Players see the public events only. The GM tears off the sheet: a day on,
+ * a week on, a day back; on another day the sheet adds an event or makes that day today. "Controls"
+ * sets a date, the length of the running year and opens Lumenwerk's announcement.
  */
 import { MODULE_ID } from "./data.mjs";
 import {
@@ -15,7 +16,7 @@ import {
   DAYS_PER_WEEK, FULL_WEEKS, MAX_WEEKS, NAMED_DAYS, TITLE_MAX, TEXT_MAX, REPEATS, monthsOfYear, weeksOfMonth, monthOfWeek, yearRows,
   isBeyond, formatDate, parseDate, eventsOn, upcomingEvents, daysBetween
 } from "./calendar-rules.mjs";
-import { durationText, monthLabel, namedLabel } from "./calendar-display.mjs";
+import { dayNote, durationText, monthLabel, namedLabel } from "./calendar-display.mjs";
 import { run } from "./rustling-window.mjs";
 import { openAnnouncement } from "./lumenwerk.mjs";
 import { EXPENSES_HOOK, expenseView } from "./expenses.mjs";
@@ -32,9 +33,11 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     id: APP_ID,
     classes: ["mbf-calendar", "mbf-ui", "mb-gm"],
     window: { title: "MBF.Calendar.Title", icon: "fa-solid fa-calendar-days", resizable: true },
-    position: { width: 940, height: 720 },
+    position: { width: 1240, height: 780 },
     actions: {
       mbfYear: CalendarWindow.#onYear,
+      mbfControls: CalendarWindow.#onControls,
+      mbfToday: CalendarWindow.#onToday,
       mbfYearWeek: CalendarWindow.#onYearWeek,
       mbfMonth: CalendarWindow.#onMonth,
       mbfSelect: CalendarWindow.#onSelect,
@@ -56,8 +59,10 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** The month on screen (1–8, 9 = the Overdraft); null follows today. */
   #month = null;
-  /** The whole year instead of a month? */
-  #yearView = false;
+  /** What the board shows: a "month", the whole "year" or the GM's "controls". */
+  #view = "month";
+  /** Today as it was drawn last: when time has moved on since, the old sheet comes off. */
+  #drawn = null;
   /** The chosen day: { week, day } of the running year; null = today. */
   #selected = null;
   /** The year the window was drawn for (a new year resets month and choice). */
@@ -88,7 +93,7 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       month: m,
       label: m > 8 ? L("MBF.Calendar.Beyond") : F("MBF.Calendar.MonthN", { n: m }),
       range: rangeText(weeksOfMonth(m, weeks)),
-      active: !this.#yearView && m === month,
+      active: this.#view === "month" && m === month,
       current: m === today.month,
       beyond: m > 8
     }));
@@ -123,7 +128,7 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
 
     // The whole year: a cell per week. What comes every week is left out, it would mark every cell.
     const seldom = events.filter(ev => ev.repeat !== "week");
-    const yearView = !this.#yearView ? null : yearRows(weeks).map(row => ({
+    const yearView = this.#view !== "year" ? null : yearRows(weeks).map(row => ({
       ...row,
       label: row.month > 8 ? L("MBF.Calendar.Beyond") : F("MBF.Calendar.MonthN", { n: row.month }),
       beyond: row.month > 8,
@@ -158,9 +163,12 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const selName = sel.day === NAMED_DAYS.debyte ? "debyte" : sel.day === NAMED_DAYS.mendurance ? "mendurance" : null;
     const selWhiteout = today.weeks !== null && sel.week === today.weeks && sel.day === DAYS_PER_WEEK;
     const chosen = {
-      date: `${sel.day}/${sel.week}/${today.year}`,
+      day: sel.day,
+      week: F("MBF.Calendar.WeekN", { n: sel.week }),
       month: monthLabel({ beyond: isBeyond(sel.week), month: monthOfWeek(sel.week) }),
-      name: selWhiteout ? L("MBF.Calendar.Whiteout") : selName ? namedLabel(selName) : "",
+      year: today.year,
+      cls: [selWhiteout ? "is-whiteout" : selName ? `is-${selName}` : "", offset === 0 ? "is-today" : ""].filter(Boolean).join(" "),
+      ...dayNote(selWhiteout ? "whiteout" : selName),
       when: offset === 0 ? L("MBF.Calendar.Today")
         : offset > 0 ? F("MBF.Calendar.In", { time: durationText(offset) })
         : F("MBF.Calendar.Ago", { time: durationText(-offset) }),
@@ -191,6 +199,7 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
       sub: [monthLabel(today), whiteoutText].join(" · "),
       nav,
       yearView,
+      controlsView: isGM && this.#view === "controls",
       yearTitle: F("MBF.Calendar.YearN", { year: today.year }),
       month,
       monthTitle: month > 8 ? L("MBF.Calendar.Beyond") : F("MBF.Calendar.MonthN", { n: month }),
@@ -220,6 +229,12 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Enter in a field presses its button. */
   _onRender(context, options) {
     super._onRender?.(context, options);
+    const { day, week, year } = getDate();
+    const before = this.#drawn;
+    this.#drawn = { day, week, year };
+    if (before && (year - before.year || week - before.week || day - before.day) > 0) {
+      this.element.querySelector(".mbf-cal-sheet.is-today")?.setAttribute("data-torn", before.day);
+    }
     for (const [name, action] of [["mbfDate", "mbfSetDate"], ["mbfWeeks", "mbfYearLength"]]) {
       this.element.querySelector(`input[name='${name}']`)?.addEventListener("keydown", event => {
         if (event.key !== "Enter") return;
@@ -230,7 +245,20 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static #onYear() {
-    this.#yearView = true;
+    this.#view = "year";
+    this.render();
+  }
+
+  static #onControls() {
+    this.#view = "controls";
+    this.render();
+  }
+
+  /** Back to the sheet of today and its month. */
+  static #onToday() {
+    this.#view = "month";
+    this.#month = null;
+    this.#selected = null;
     this.render();
   }
 
@@ -242,7 +270,7 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static #onMonth(event, target) {
-    this.#yearView = false;
+    this.#view = "month";
     this.#month = Number(target.dataset.month);
     this.render();
   }
@@ -254,7 +282,7 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Choose a day and open its month (today's month keeps following today). */
   #show({ week, day }) {
     const month = monthOfWeek(week);
-    this.#yearView = false;
+    this.#view = "month";
     this.#month = month === getDate().month ? null : month;
     this.#selected = { week, day };
     this.render();

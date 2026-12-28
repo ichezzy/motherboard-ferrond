@@ -27,17 +27,23 @@ export function durationText(n) {
 export const monthLabel = d => (d.beyond ? L("MBF.Calendar.Beyond") : F("MBF.Calendar.MonthN", { n: d.month }));
 export const namedLabel = name => L(name === "debyte" ? "MBF.Calendar.Debyte" : "MBF.Calendar.Mendurance");
 
+/** What a special day means, with its icon ("debyte", "mendurance", "whiteout" – empty for any other day). */
+export function dayNote(name) {
+  if (name === "whiteout") return { note: L("MBF.Calendar.WhiteoutToday"), icon: "fa-sun" };
+  if (name === "mendurance") return { note: L("MBF.Calendar.GridDown"), icon: "fa-plug-circle-xmark" };
+  if (name === "debyte") return { note: L("MBF.Calendar.DebyteToday"), icon: "fa-coins" };
+  return { note: "", icon: "" };
+}
+
 function context() {
   const d = getDate();
   const collapsed = game.settings.get(MODULE_ID, COLLAPSED_SETTING);
   const next = nextNamedDay(d);
   const toWhiteout = daysUntil("whiteout", d);
-  let todayLabel = "";
-  let todayIcon = "";
-  if (d.whiteout) [todayLabel, todayIcon] = [L("MBF.Calendar.WhiteoutToday"), "fa-sun"];
-  else if (d.named === "mendurance") [todayLabel, todayIcon] = [L("MBF.Calendar.GridDown"), "fa-plug-circle-xmark"];
-  else if (d.named === "debyte") [todayLabel, todayIcon] = [L("MBF.Calendar.DebyteToday"), "fa-coins"];
+  const { note: todayLabel, icon: todayIcon } = dayNote(d.whiteout ? "whiteout" : d.named);
   return {
+    day: d.day,
+    debyte: d.named === "debyte",
     date: formatDate(d),
     month: monthLabel(d),
     beyond: d.beyond,
@@ -69,6 +75,8 @@ export async function renderCalendarDisplay() {
   const ctx = context();
   el.classList.toggle("is-collapsed", ctx.collapsed);
   el.classList.toggle("is-grid-down", ctx.gridDown);
+  el.classList.toggle("is-debyte", ctx.debyte);
+  el.classList.toggle("is-whiteout", ctx.whiteout);
   el.innerHTML = await foundry.applications.handlebars.renderTemplate(`modules/${MODULE_ID}/templates/calendar-display.hbs`, ctx);
 }
 

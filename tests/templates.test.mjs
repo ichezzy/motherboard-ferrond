@@ -221,6 +221,31 @@ test("the Rustling overview renders one root element with and without characters
   assert.equal(rootCount(template({ sub: "0", rows: [], rustlings: [], hasRows: false })), 1);
 });
 
+test("the calendar: the sheet offers what fits the chosen day, and only to the GM", () => {
+  const render = H.compile(fs.readFileSync(path.join(TEMPLATES, "calendar.hbs"), "utf8"));
+  const chosen = { day: 3, week: "Week 27", month: "Month 4", year: 489, cls: "is-today", note: "", icon: "", when: "today", isToday: true, events: [] };
+  const base = { today: "3/27/489", nav: [{ month: 4, label: "Month 4", range: "25–32", active: true, current: true }], columns: [{ day: 1 }], rows: [{ week: 27, days: [{ day: 1, week: 27, events: [] }] }], chosen, upcoming: [], expenses: [] };
+  const actions = ctx => {
+    const html = render(ctx);
+    assert.equal(rootCount(html), 1);
+    return new Set([...html.matchAll(/data-action="(\w+)"/g)].map(m => m[1]));
+  };
+  const gm = actions({ ...base, isGM: true });
+  for (const a of ["mbfAdvance", "mbfAddEvent", "mbfControls", "mbfExpenses"]) assert.ok(gm.has(a), a);
+  assert.ok(!gm.has("mbfMakeToday") && !gm.has("mbfToday"));
+
+  const other = { ...chosen, isToday: false, cls: "is-mendurance", note: "grid down", events: [{ id: "e1", title: "Pit fight", repeat: "week", repeatText: "Every week" }] };
+  const away = actions({ ...base, isGM: true, chosen: other });
+  for (const a of ["mbfMakeToday", "mbfAddEvent", "mbfToday", "mbfEditEvent", "mbfDeleteEvent"]) assert.ok(away.has(a), a);
+  assert.ok(!away.has("mbfAdvance"), "time only moves on from today's sheet");
+
+  const controls = actions({ ...base, isGM: true, controlsView: true });
+  for (const a of ["mbfSetDate", "mbfYearLength", "mbfAnnounce"]) assert.ok(controls.has(a), a);
+
+  assert.deepEqual([...actions({ ...base, chosen: other })].sort(), ["mbfMonth", "mbfSelect", "mbfToday", "mbfYear"]);
+  assert.deepEqual([...actions(base)].sort(), ["mbfMonth", "mbfSelect", "mbfYear"]);
+});
+
 test("the shop window renders one root element on every tab", () => {
   const template = H.compile(fs.readFileSync(path.join(TEMPLATES, "shop-window.hbs"), "utf8"));
   const shop = {
