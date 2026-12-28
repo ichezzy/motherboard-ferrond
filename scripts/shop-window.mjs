@@ -1,12 +1,13 @@
 /**
  * Scrap Shack window for players (and the GM): buy, sell and have something built.
- * Look and flow follow the design canvas "Ferrond Workbench" (styles/ferrond-ui.css):
- * steppers instead of number fields, a basket bar for buying and selling, and a work order
- * for commissions. Quantities survive re-renders (another player buying, money changing).
+ * Every tab works the same way: choose on the left – scrap on shelves, your own scrap, or what the
+ * workshop builds – and the slip on the right says what it comes to and has the button: a receipt
+ * for buying and selling, a work order for commissions. Quantities survive re-renders (another
+ * player buying, money changing).
  */
 import { MODULE_ID, SCRAP_ITEMS, KINDS, KIND_ORDER, CURRENCY, formatAmount, scrapIcon } from "./data.mjs";
 import { basketCost, cleanBasket } from "./shop-rules.mjs";
-import { pay, cleanWallet, formatCost, DENOMINATIONS } from "./money.mjs";
+import { pay, addCosts, cleanWallet, formatCost, DENOMINATIONS } from "./money.mjs";
 import { shopState, pieceView, buy, sell, commission, SHOP_HOOK } from "./shop.mjs";
 import { SellList, SELL_LIST, sellLabel } from "./sale.mjs";
 import { STAGES, PRODUCT_TYPES } from "./recipes.mjs";
@@ -18,6 +19,8 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = key => game.i18n.localize(key);
 const F = (key, data) => game.i18n.format(key, data);
 const ID = "mbf-shop-window";
+/** The shelves as a partial template (the GM's window shows the same ones). */
+export const SHELVES = `modules/${MODULE_ID}/templates/shop-shelves.hbs`;
 const SCRAP_NAME = Object.fromEntries(SCRAP_ITEMS.map(i => [i.key, i.name]));
 const TABS = [
   { id: "buy", icon: "fa-solid fa-cart-shopping" },
@@ -36,12 +39,18 @@ const coinIcon = kind => CURRENCY[KINDS[kind].currency].icon;
 /** "Device · Common"; a consumable is just "Consumable" (its stage has the same name). */
 const subOf = r => [...new Set([PRODUCT_TYPES[r.type].label, STAGES[r.stage].label])].join(" · ");
 
+/** For the receipt: "5 Bits" never breaks between number and coin. */
+const together = text => text.replace(/(\d) /g, "$1\u00a0");
+const moneyText = cost => (Object.values(cost).some(n => n > 0) ? together(formatCost(cost)) : L("MBF.UI.Nothing"));
+/** "Buy 3 pieces" – like the button for selling. */
+const buyLabel = count => (count ? F(count === 1 ? "MBF.Shop.BuyOne" : "MBF.Shop.BuyMany", { count }) : L("MBF.Shop.Buy"));
+
 export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: ID,
     classes: ["mbf-shop-window", "mbf-ui"],
     window: { title: "MBF.Shop.Title", icon: "fa-solid fa-store", resizable: true },
-    position: { width: 1080, height: 740 },
+    position: { width: 1140, height: 780 },
     // Every action starts with "mbf": Foundry handles "close" and "tab" itself.
     actions: {
       mbfTab: ShopWindow.#onTab,
@@ -57,7 +66,7 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   };
 
   static PARTS = {
-    body: { template: `modules/${MODULE_ID}/templates/shop-window.hbs`, templates: [SELL_LIST], scrollable: [".mb-main"] }
+    body: { template: `modules/${MODULE_ID}/templates/shop-window.hbs`, templates: [SELL_LIST, SHELVES], scrollable: [".mb-main"] }
   };
 
   #tab = "buy";
@@ -111,7 +120,7 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
         this.#buy[i.key] = qty;
         return {
           key: i.key, name: p.name, img: p.img, coin: coinIcon(kind), price: formatAmount(p.price, p.currency),
-          stockText: stock ? F("MBF.UI.InStock", { count: stock }) : L("MBF.UI.SoldOut"),
+          stock, stockText: stock ? F("MBF.UI.InStock", { count: stock }) : L("MBF.UI.SoldOut"),
           out: !stock, qty, canDec: qty > 0, canInc: qty < stock
         };
       })
@@ -120,23 +129,27 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     /* ---------- Sell ---------- */
     context.sell = this.#sell.context(actor);
 
-    /* ---------- Basket bar ---------- */
+    /* ---------- Receipt ---------- */
     if (this.#tab === "buy") {
       const basket = cleanBasket(this.#buy);
       const cost = basketCost(basket);
-      const empty = !Object.keys(basket).length;
-      const enough = pay(wallet, cost) !== null;
-      Object.assign(context, {
-        basketLabel: L("MBF.UI.Basket"), basketTotal: empty ? "–" : formatCost(cost),
-        basketNote: !empty && !enough ? L("MBF.Shop.NotEnoughShort") : "",
-        basketButton: L("MBF.Shop.Buy"), basketAction: "mbfBuy", basketOff: empty || !enough || !shop.open
-      });
+      const count = Object.values(basket).reduce((sum, n) => sum + n, 0);
+      const rest = pay(wallet, cost);
+      context.receipt = {
+        title: L("MBF.UI.ShopTab.buy"), empty: L("MBF.UI.ReceiptEmpty.buy"),
+        lines: Object.entries(basket).map(([key, qty]) => ({ qty, name: SCRAP_NAME[key], sum: formatCost(basketCost({ [key]: qty })) })),
+        totalLabel: L("MBF.Commission.TotalLabel"), total: count ? together(formatCost(cost)) : "–",
+        after: count && rest ? moneyText(rest) : "",
+        note: count && !rest ? L("MBF.Shop.NotEnoughShort") : "",
+        button: buyLabel(count), icon: "fa-cart-shopping", action: "mbfBuy", off: !count || !rest || !shop.open
+      };
     } else if (this.#tab === "sell") {
-      const { count, total } = context.sell;
-      Object.assign(context, {
-        basketLabel: L("MBF.UI.YouGet"), basketTotal: total,
-        basketNote: "", basketButton: sellLabel(count), basketAction: "mbfSell", basketOff: !count || !shop.open
-      });
+      const { count, total, earned, lines } = context.sell;
+      context.receipt = {
+        title: L("MBF.UI.ShopTab.sell"), empty: L("MBF.UI.ReceiptEmpty.sell"), lines,
+        totalLabel: L("MBF.UI.YouGet"), total: together(total), after: count ? moneyText(addCosts(wallet, earned)) : "", note: "",
+        button: sellLabel(count), icon: "fa-hand-holding-dollar", action: "mbfSell", off: !count || !shop.open
+      };
     }
 
     /* ---------- Have it built ---------- */
@@ -148,13 +161,14 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   #commissionContext(actor, shop, wallet) {
     const have = scrapCounts(actor);
     const blueprints = blueprintKeys(actor);
-    const jobsHere = allRecipes().filter(r => workshopCan(shop.workshop, r) && knowsRecipe(r, blueprints));
-    const quote = r => {
-      const pieces = r.type === "consumable" ? Math.max(1, this.#pieces[r.key] ?? 1) : 1;
+    const quote = (r, pieces = r.type === "consumable" ? Math.max(1, this.#pieces[r.key] ?? 1) : 1) => {
       const order = commissionOrder(r, have, shop.stock, pieces);
       const enough = pay(wallet, order.cost) !== null;
       return { pieces, order, enough, ok: !order.stockShort && enough && shop.open };
     };
+    // What can be ordered now comes first (one piece counts, so that + and − do not move the list).
+    const listed = allRecipes().filter(r => workshopCan(shop.workshop, r) && knowsRecipe(r, blueprints)).map(r => ({ r, now: quote(r, 1).ok }));
+    const jobsHere = [...listed.filter(x => x.now), ...listed.filter(x => !x.now)].map(x => x.r);
     if (!jobsHere.some(r => r.key === this.#job)) this.#job = jobsHere[0]?.key ?? null;
 
     const jobs = jobsHere.map(r => {

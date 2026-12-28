@@ -61,16 +61,23 @@ export async function openShop(name, stock, workshop) {
   if (!before.open) await postShopCard("open");
 }
 
-export async function updateShop(name, stock, workshop) {
+/** Change an open shop: only what is given; stock: just the changed pieces, players may have bought others. */
+export async function updateShop({ name, workshop, stock }) {
   requireGM();
   const shop = shopState();
-  await saveShop({ ...shop, name, stock, workshop: workshop ? cleanWorkshop(workshop) : shop.workshop });
+  await saveShop({
+    ...shop,
+    name: name || shop.name,
+    workshop: workshop ? cleanWorkshop(workshop) : shop.workshop,
+    stock: { ...shop.stock, ...stock }
+  });
 }
 
-export async function newDay(name) {
+export async function newDay() {
   requireGM();
+  const stock = await rollStock();
   const shop = shopState();
-  await saveShop({ ...shop, name: name ?? shop.name, day: shop.day + 1, stock: await rollStock() });
+  await saveShop({ ...shop, day: shop.day + 1, stock });
 }
 
 export async function closeShop() {

@@ -50,8 +50,11 @@ export class SellList {
     const rows = sellRows(actor);
     const chosen = this.#chosen = clampChosen(this.#chosen, rows);
     const count = countOf(chosen);
+    const earned = worthOf(chosen, rows);
     return {
-      any: rows.length > 0, locked, count, everything: isAll(chosen, rows), total: count ? formatCost(worthOf(chosen, rows)) : "–",
+      earned,
+      lines: rows.filter(r => chosen[r.id]).map(r => ({ qty: chosen[r.id], name: r.name, sum: formatAmount(r.value * chosen[r.id], KINDS[r.kind].currency) })),
+      any: rows.length > 0, locked, count, everything: isAll(chosen, rows), total: count ? formatCost(earned) : "–",
       groups: KIND_ORDER.map(kind => {
         const list = rows.filter(r => r.kind === kind);
         return {

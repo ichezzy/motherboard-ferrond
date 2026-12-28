@@ -1,10 +1,13 @@
 /**
- * GM window "Scrap Shack": name the shop, roll or edit the daily stock, open, restock, close.
+ * GM window "Scrap Shack": the shop front – name, workshop, shutter up or down – and the daily stock
+ * on the same shelves the players see. While the shop is open every change saves at once; before
+ * that they wait in the window until the shop opens.
  */
-import { MODULE_ID, SCRAP_ITEMS, KINDS, KIND_ORDER, formatAmount } from "./data.mjs";
-import { MAX_STOCK, cleanStock } from "./shop-rules.mjs";
+import { MODULE_ID, SCRAP_ITEMS, KINDS, KIND_ORDER, CURRENCY, formatAmount } from "./data.mjs";
+import { MAX_STOCK, STOCK_DIE, cleanStock } from "./shop-rules.mjs";
 import { shopState, rollStock, openShop, updateShop, newDay, closeShop, pieceView, SHOP_HOOK } from "./shop.mjs";
-import { openShopWindow } from "./shop-window.mjs";
+import { openShopWindow, SHELVES } from "./shop-window.mjs";
+import { run } from "./rustling-window.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const L = key => game.i18n.localize(key);
@@ -13,95 +16,102 @@ const F = (key, data) => game.i18n.format(key, data);
 export class ShopManager extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "mbf-shop-manager",
-    tag: "form",
     classes: ["mbf-shop-manager", "mbf-ui", "mb-gm"],
     window: { title: "MBF.Shop.ManagerTitle", icon: "fa-solid fa-store", resizable: true },
-    position: { width: 660, height: "auto" },
-    form: { handler: ShopManager.#onSubmit, closeOnSubmit: false },
+    position: { width: 860, height: 884 },
+    // Every action starts with "mbf": Foundry handles "close" and "tab" itself.
     actions: {
-      reroll: ShopManager.#onReroll,
-      newDay: ShopManager.#onNewDay,
-      closeShop: ShopManager.#onCloseShop,
-      browse: () => openShopWindow()
+      mbfOpenShop: ShopManager.#onOpenShop,
+      mbfCloseShop: ShopManager.#onCloseShop,
+      mbfReroll: ShopManager.#onReroll,
+      mbfNewDay: ShopManager.#onNewDay,
+      mbfBrowse: () => openShopWindow()
     }
   };
 
-  // Foundry 14: every part must render exactly one root element, so the footer is its own part.
   static PARTS = {
-    form: { template: `modules/${MODULE_ID}/templates/shop-manager.hbs`, scrollable: [".mbf-shop-groups"] },
-    footer: { template: "templates/generic/form-footer.hbs" }
+    body: { template: `modules/${MODULE_ID}/templates/shop-manager.hbs`, templates: [SHELVES], scrollable: [".mb-main"] }
   };
 
-  /** Stock shown while the shop is closed (rolled once, can be edited before opening). */
-  #draft = null;
+  /** What the GM has set while the shop is closed: { name, workshop, stock } (the stock is rolled once). */
+  #draft = {};
+  /** Changes are saved one after the other: leaving a field and clicking a button come close together. */
+  #saving = Promise.resolve();
 
-  /** Workshop chosen while the shop is closed (kept when the stock is rerolled). */
-  #workshop = null;
+  #save(fn) {
+    return this.#saving = this.#saving.then(() => run(fn));
+  }
+
+  /** Render, but never under the GM's fingers: a field being typed in is finished first. */
+  refresh() {
+    const field = this.element.ownerDocument.activeElement;
+    if (this.element.contains(field) && field.matches("input") && field.value !== field.defaultValue) field.addEventListener("blur", () => this.render(), { once: true });
+    else this.render();
+  }
 
   async _prepareContext() {
     const shop = shopState();
-    if (!shop.open && !this.#draft) this.#draft = await rollStock();
-    const stock = shop.open ? shop.stock : cleanStock(this.#draft);
-    const groups = KIND_ORDER.map(kind => ({
-      label: KINDS[kind].plural,
-      die: F("MBF.Shop.StockDie", { die: { shard: 10, metal: 8, component: 6 }[kind] }),
-      pieces: SCRAP_ITEMS.filter(i => i.kind === kind).map(i => {
-        const p = pieceView(i.key);
-        return { ...p, priceText: formatAmount(p.price, p.currency), stock: stock[i.key] };
-      })
-    }));
-    const buttons = shop.open
-      ? [
-        { type: "button", action: "browse", icon: "fa-solid fa-basket-shopping", label: "MBF.Shop.Browse" },
-        { type: "button", action: "newDay", icon: "fa-solid fa-sun", label: "MBF.Shop.NewDay" },
-        { type: "button", action: "closeShop", icon: "fa-solid fa-door-closed", label: "MBF.Shop.Close" },
-        { type: "submit", icon: "fa-solid fa-floppy-disk", label: "MBF.Shop.Save" }
-      ]
-      : [
-        { type: "button", action: "reroll", icon: "fa-solid fa-dice", label: "MBF.Shop.Reroll" },
-        { type: "submit", icon: "fa-solid fa-door-open", label: "MBF.Shop.Open" }
-      ];
-    const workshop = shop.open ? shop.workshop : (this.#workshop ?? shop.workshop);
+    if (!shop.open) this.#draft.stock ??= await rollStock();
+    const { name, workshop, stock } = shop.open ? shop : { ...shop, ...this.#draft, stock: cleanStock(this.#draft.stock) };
     return {
-      name: shop.name,
+      name,
       workshops: ["scraphead", "patcher", "both"].map(w => ({ key: w, label: L(`MBF.Commission.Workshop.${w}`), selected: w === workshop })),
       open: shop.open,
-      statusChip: shop.open ? F("MBF.Shop.StatusOpen", { day: shop.day }) : L("MBF.Shop.ChipClosed"),
-      max: MAX_STOCK,
-      groups,
-      buttons
+      status: shop.open ? F("MBF.Shop.StatusOpen", { day: shop.day }) : L("MBF.Shop.ChipClosed"),
+      groups: KIND_ORDER.map(kind => ({
+        label: KINDS[kind].plural,
+        die: F("MBF.Shop.StockDie", { die: STOCK_DIE[kind] }),
+        rows: SCRAP_ITEMS.filter(i => i.kind === kind).map(i => {
+          const p = pieceView(i.key);
+          return {
+            key: i.key, name: p.name, img: p.img, coin: CURRENCY[KINDS[kind].currency].icon, price: formatAmount(p.price, p.currency),
+            edit: true, stock: stock[i.key], out: !stock[i.key], max: MAX_STOCK
+          };
+        })
+      }))
     };
   }
 
-  static async #onSubmit(event, form, formData) {
-    const data = foundry.utils.expandObject(formData.object);
-    const name = String(data.name ?? "").trim();
-    const stock = cleanStock(data.stock);
-    const workshop = data.workshop;
-    if (shopState().open) {
-      await updateShop(name || shopState().name, stock, workshop);
-      ui.notifications.info("MBF.Shop.Saved", { localize: true });
-    } else {
-      await openShop(name, stock, workshop);
-      this.#draft = null;
+  /** A change: saved at once in an open shop, kept in the draft before that. */
+  _onRender(context, options) {
+    super._onRender?.(context, options);
+    const root = this.element;
+    root.querySelector("input[name='name']")?.addEventListener("change", e => this.#set({ name: e.target.value.trim() }));
+    root.querySelector("select[name='workshop']")?.addEventListener("change", e => this.#set({ workshop: e.target.value }));
+    for (const input of root.querySelectorAll("input[data-mbf-stock]")) {
+      input.addEventListener("change", () => this.#set({ stock: { [input.dataset.mbfStock]: Number(input.value) } }));
     }
   }
 
-  static async #onReroll() {
-    this.#workshop = this.element.querySelector("select[name='workshop']")?.value ?? this.#workshop;
-    this.#draft = await rollStock();
-    this.render();
+  async #set({ name, workshop, stock }) {
+    if (shopState().open) {
+      await this.#save(() => updateShop({ name, workshop, stock }));
+      if (name === "") this.refresh(); // an empty name is not saved: show the old one again
+      return;
+    }
+    if (name !== undefined) this.#draft.name = name;
+    if (workshop) this.#draft.workshop = workshop;
+    if (stock) this.#draft.stock = cleanStock({ ...this.#draft.stock, ...stock });
+    this.refresh();
+  }
+
+  static async #onOpenShop() {
+    const { name, workshop, stock } = { ...shopState(), ...this.#draft };
+    if (await this.#save(() => openShop(name, cleanStock(stock), workshop))) this.#draft = {};
   }
 
   static async #onNewDay() {
-    const name = this.element.querySelector("input[name='name']")?.value?.trim();
-    await newDay(name || undefined);
+    await this.#save(() => newDay());
   }
 
-  // Not "close": Foundry reserves that action name for closing the window itself.
+  static async #onReroll() {
+    this.#draft.stock = await rollStock();
+    this.render();
+  }
+
   static async #onCloseShop() {
-    this.#draft = null; // the window re-renders on the shop change and rolls a fresh stock
-    await closeShop();
+    this.#draft = {}; // the window re-renders on the shop change and rolls a fresh stock
+    await this.#save(() => closeShop());
   }
 }
 
@@ -116,6 +126,6 @@ export function openShopManager() {
 export function registerShopManagerRefresh() {
   Hooks.on(SHOP_HOOK, () => {
     const app = foundry.applications.instances.get("mbf-shop-manager");
-    if (app?.rendered) app.render();
+    if (app?.rendered) app.refresh();
   });
 }

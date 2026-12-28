@@ -74,16 +74,17 @@ Default loot table (dice per player):
 
 ### Scrap Shack
 
-**Ferrond → Scrap Shack** (GM): name the shop and check the daily stock – rolled like the SRD,
-1d10 of each Shard, 1d8 of each Metal, 1d6 of each Component – then **Open shop**.
-Every number can be changed. **New day** rolls a new stock, **Close shop** closes it.
-One shop is open at a time.
+**Ferrond → Scrap Shack** (GM) shows the shop front, shutter down: write the name on the sign, check
+the daily stock on the shelves – rolled like the SRD, 1d10 of each Shard, 1d8 of each Metal, 1d6 of
+each Component – then **Open shop**. **Roll stock** rolls again. While the shop is open every change
+to name, workshop or stock saves at once; **New day** rolls a new stock, **Close shop** closes it,
+**Browse** shows the players' window. One shop is open at a time.
 
 **An open shop is the GM's approval.** Players open the shop from the Ferrond group or from the
 chat card and trade without asking:
 
-- **Buy**: pick quantities, see the total and your money; the button stays off if the money is
-  not enough. Payment makes change in Ferrond's ladder – a Gear (1 Bit) paid with a Chunk gives
+- **Buy**: pick pieces from the shelves; the receipt lists them with the total and what you have
+  left. The button stays off if the money is not enough. Payment makes change in Ferrond's ladder – a Gear (1 Bit) paid with a Chunk gives
   7 Bytes and 7 Bits back.
 - **Sell**: your scrap at its worth; sold pieces go into the shop's stock. **All** picks every piece of
   one kind of scrap or of a whole group, **Select all** everything you have.
@@ -219,8 +220,8 @@ Without a picture of its own a custom piece shows the blueprint picture.
 
 ### Having something built (Scrap Shack)
 
-The Scrap Shack window has the same look as the workbench: **Buy** and **Sell** with + / − and a
-basket bar, **Have it built** with a work order.
+In the Scrap Shack window every tab has its slip on the right: a receipt for **Buy** and **Sell**, a
+work order for **Have it built**. What you can order right now stands first.
 
 The GM gives the open shop a **workshop**: **Scraphead** (the body: metal, mechanics, current),
 **Patcher** (the Aether: everything with Crystal or Silver in its recipe) or **both**. The shop

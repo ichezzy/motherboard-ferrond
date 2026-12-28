@@ -1,45 +1,43 @@
-<div class="mb-gm-body">
+<div class="mb-app">
   <header class="mb-head is-compact">
     <div>
       <h2 class="mb-title">{{localize "MBF.UI.ShackTitle"}}</h2>
-      <div class="mb-sub">{{localize "MBF.Shop.ManagerSub"}} <span class="mb-chip {{#if open}}is-ready{{/if}}">{{statusChip}}</span></div>
+      <div class="mb-sub">{{localize "MBF.Shop.ManagerSub"}}</div>
     </div>
-    <span class="mb-brand">MOTHERBOARD</span>
+    <div class="mb-head-side"><span class="mb-brand">MOTHERBOARD</span></div>
   </header>
 
-  <div class="mb-gm-main mbf-shop-manager-body standard-form">
-    <div class="form-group">
-      <label>{{localize "MBF.Shop.Name"}}</label>
-      <div class="form-fields">
-        <input type="text" name="name" value="{{name}}" placeholder="{{localize 'MBF.Shop.DefaultName'}}">
-      </div>
-    </div>
-    <div class="form-group">
-      <label>{{localize "MBF.Commission.WorkshopLabel"}}</label>
-      <div class="form-fields">
-        <select name="workshop">
-          {{#each workshops}}<option value="{{key}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
-        </select>
-      </div>
-      <p class="hint">{{localize "MBF.Commission.WorkshopHint"}}</p>
-    </div>
-    <p class="mb-hint">{{#if open}}{{localize "MBF.Shop.OpenHint"}}{{else}}{{localize "MBF.Shop.StatusClosed"}}{{/if}}</p>
-
-    <div class="mbf-shop-groups">
-      {{#each groups}}
-      <section>
-        <div class="mb-section-head"><span class="mb-pill">{{label}}</span><span class="mb-caps">{{die}}</span></div>
-        <div class="mbf-stock-grid">
-          {{#each pieces}}
-          <label class="mbf-stock-card">
-            <img src="{{img}}" alt="">
-            <span class="mbf-stock-text"><span class="mbf-stock-name">{{name}}</span><span class="mbf-stock-price">{{priceText}}</span></span>
-            <input type="number" name="stock.{{key}}" value="{{stock}}" min="0" max="{{@root.max}}" step="1" aria-label="{{name}}">
-          </label>
-          {{/each}}
+  <main class="mb-main">
+    <section class="mbf-front {{#if open}}is-open{{/if}}">
+      <div class="mbf-shutter {{#if open}}is-up{{/if}}" aria-hidden="true"></div>
+      <div class="mbf-front-sign">
+        <input type="text" name="name" value="{{name}}" maxlength="80" placeholder="{{localize 'MBF.Shop.DefaultName'}}" aria-label="{{localize 'MBF.Shop.Name'}}" data-tooltip="{{localize 'MBF.Shop.Name'}}">
+        <div class="mbf-front-kind">
+          <select name="workshop" aria-label="{{localize 'MBF.Commission.WorkshopLabel'}}">
+            {{#each workshops}}<option value="{{key}}"{{#if selected}} selected{{/if}}>{{label}}</option>{{/each}}
+          </select>
+          <span class="mb-help" data-tooltip="{{localize 'MBF.Commission.WorkshopHint'}}" aria-label="{{localize 'MBF.Commission.WorkshopHint'}}">?</span>
         </div>
-      </section>
-      {{/each}}
+      </div>
+      <span class="mbf-front-state">{{status}}</span>
+      <div class="mbf-front-actions">
+        {{#if open}}
+        <button type="button" class="mb-btn" data-action="mbfNewDay"><i class="fa-solid fa-sun"></i> {{localize "MBF.Shop.NewDay"}}</button>
+        <button type="button" class="mb-btn is-ghost" data-action="mbfCloseShop"><i class="fa-solid fa-door-closed"></i> {{localize "MBF.Shop.Close"}}</button>
+        {{else}}
+        <button type="button" class="mb-btn" data-action="mbfOpenShop"><i class="fa-solid fa-door-open"></i> {{localize "MBF.Shop.Open"}}</button>
+        {{/if}}
+      </div>
+    </section>
+
+    <div class="mbf-front-stock">
+      <span class="mb-caps">{{localize "MBF.Shop.Stock"}} <span class="mb-help" data-tooltip="{{localize 'MBF.Shop.HelpStock'}}" aria-label="{{localize 'MBF.Shop.HelpStock'}}">?</span></span>
+      {{#if open}}
+      <button type="button" class="mb-btn is-ghost is-small" data-action="mbfBrowse"><i class="fa-solid fa-basket-shopping"></i> {{localize "MBF.Shop.Browse"}}</button>
+      {{else}}
+      <button type="button" class="mb-btn is-ghost is-small" data-action="mbfReroll"><i class="fa-solid fa-dice"></i> {{localize "MBF.Shop.Reroll"}}</button>
+      {{/if}}
     </div>
-  </div>
+    {{> "modules/motherboard-ferrond/templates/shop-shelves.hbs" shelves=groups}}
+  </main>
 </div>

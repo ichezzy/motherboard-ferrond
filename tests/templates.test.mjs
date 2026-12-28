@@ -29,6 +29,7 @@ const SELL = {
   ]
 };
 H.registerPartial("modules/motherboard-ferrond/templates/sell-list.hbs", fs.readFileSync(path.join(TEMPLATES, "sell-list.hbs"), "utf8"));
+H.registerPartial("modules/motherboard-ferrond/templates/shop-shelves.hbs", fs.readFileSync(path.join(TEMPLATES, "shop-shelves.hbs"), "utf8"));
 
 const SAMPLE = {
   sell: SELL,
@@ -268,13 +269,30 @@ test("the expenses statement: debt and charges stand below their character, the 
   assert.equal(rootCount(render({ ...base, hasRows: false, rows: [] })), 1);
 });
 
+test("the GM's shop front: closed offers Open shop, open offers New day and Close shop", () => {
+  const render = H.compile(fs.readFileSync(path.join(TEMPLATES, "shop-manager.hbs"), "utf8"));
+  const base = { name: "Rook's", workshops: [{ key: "both", label: "Both", selected: true }], status: "Closed", groups: [{ label: "Shards", die: "daily stock 1d10", rows: [{ key: "gear", name: "Gear", img: "g.webp", coin: "x", price: "1 Bit", edit: true, stock: 0, out: true, max: 99 }] }] };
+  const has = (html, ...actions) => actions.map(a => html.includes(`data-action="${a}"`));
+
+  const closed = render({ ...base, open: false });
+  assert.equal(rootCount(closed), 1);
+  assert.deepEqual(has(closed, "mbfOpenShop", "mbfReroll", "mbfNewDay", "mbfCloseShop", "mbfBrowse"), [true, true, false, false, false]);
+  assert.ok(closed.includes('data-mbf-stock="gear"') && !closed.includes("mbfQty"), "the GM types the stock, also of a sold-out piece");
+
+  const open = render({ ...base, open: true });
+  assert.deepEqual(has(open, "mbfOpenShop", "mbfReroll", "mbfNewDay", "mbfCloseShop", "mbfBrowse"), [false, false, true, true, true]);
+});
+
 test("the shop window renders one root element on every tab", () => {
   const template = H.compile(fs.readFileSync(path.join(TEMPLATES, "shop-window.hbs"), "utf8"));
   const shop = {
     ...SAMPLE,
     tabs: [{ id: "buy", icon: "fa-solid fa-cart-shopping", label: "Buy", active: true }],
-    buyGroups: [{ label: "Shards", rows: [{ key: "gear", name: "Gear", img: "g.webp", coin: "mbf-currency", price: "1 Bit", stockText: "7 in stock", out: false, qty: 1, canDec: true, canInc: true }] }],
-    basketLabel: "Basket", basketTotal: "1 Bit", basketNote: "change", basketButton: "Buy", basketAction: "mbfBuy", basketOff: false,
+    buyGroups: [{ label: "Shards", rows: [
+      { key: "gear", name: "Gear", img: "g.webp", coin: "mbf-currency", price: "1 Bit", stock: 7, stockText: "7 in stock", out: false, qty: 1, canDec: true, canInc: true },
+      { key: "coil", name: "Coil", img: "c.webp", coin: "mbf-currency", price: "2 Bits", stock: 0, stockText: "sold out", out: true, qty: 0 }
+    ] }],
+    receipt: { title: "Buy", empty: "Pick pieces.", lines: [{ qty: 1, name: "Gear", sum: "1 Bit" }], totalLabel: "Total", total: "1 Bit", after: "2 Bits", note: "", button: "Buy 1 piece", icon: "fa-cart-shopping", action: "mbfBuy", off: false },
     jobs: [{ key: "seilwinde", name: "Seilwinde", img: "s.webp", type: "Device", stage: "Common", total: "3 Chunks", chip: "Can order", chipCls: "is-ready", active: true, favour: true }],
     hasJob: true,
     job: { key: "flickblech", name: "Flickblech", img: "f.webp", type: "Consumable", stage: "Consumable", duration: "minutes", consumable: true, pieces: 2,
@@ -286,6 +304,17 @@ test("the shop window renders one root element on every tab", () => {
     const data = { ...shop, isBuy: false, isSell: false, isCommission: false, [tab]: true };
     assert.equal(rootCount(template(data)), 1, tab);
   }
+
+  // One slip with one button per tab; sold out has no − and +.
+  const count = (html, action) => html.split(`data-action="${action}"`).length - 1;
+  const buy = template({ ...shop, isBuy: true, isSell: false, isCommission: false });
+  assert.equal(count(buy, "mbfBuy"), 1);
+  assert.equal(count(buy, "mbfQty"), 2);
+  assert.ok(buy.includes("sold out") && buy.includes("1 × Gear") && !buy.includes("mbfCommission"));
+  assert.match(template({ ...shop, isBuy: true, isSell: false, isCommission: false, receipt: { ...shop.receipt, off: true } }), /mbfBuy"[^>]*disabled/);
+  const order = template({ ...shop, isBuy: false, isSell: false, isCommission: true, receipt: undefined });
+  assert.equal(count(order, "mbfCommission"), 1);
+  assert.ok(!order.includes("mbf-receipt"));
   assert.equal(rootCount(template({ ...shop, isBuy: false, isSell: true, sell: { any: false, total: "–" } })), 1, "nothing to sell");
   assert.equal(rootCount(template({ ...shop, actor: null })), 1, "no character");
 });

@@ -1,0 +1,29 @@
+<div class="mbf-shelves">
+  {{#each shelves}}
+  <section>
+    <div class="mb-section-head"><span class="mb-pill">{{label}}</span>{{#if die}}<span class="mb-caps">{{die}}</span>{{/if}}</div>
+    <div class="mbf-shelf">
+      {{#each rows}}
+      <div class="mbf-bin {{#if qty}}has-qty{{/if}} {{#if out}}is-out{{/if}}">
+        <img src="{{img}}" alt="">
+        <div class="mbf-bin-name">{{name}}</div>
+        <div class="mbf-bin-edge"><span class="mbf-tag"><i class="{{coin}}"></i>{{price}}</span></div>
+        <div class="mbf-bin-ctl">
+          {{#if edit}}
+          <input type="number" name="stock.{{key}}" value="{{stock}}" min="0" max="{{max}}" step="1" data-mbf-stock="{{key}}" aria-label="{{name}}">
+          {{else if out}}
+          <span class="mbf-bin-out">{{stockText}}</span>
+          {{else}}
+          <span class="mb-stepper">
+            <button type="button" data-action="mbfQty" data-key="{{key}}" data-delta="-1" aria-label="{{localize 'MBF.UI.Fewer'}}: {{name}}"{{#unless canDec}} disabled{{/unless}}>−</button>
+            <span data-tooltip="{{stockText}}">{{qty}}<small>/{{stock}}</small></span>
+            <button type="button" data-action="mbfQty" data-key="{{key}}" data-delta="1" aria-label="{{localize 'MBF.UI.More'}}: {{name}}"{{#unless canInc}} disabled{{/unless}}>+</button>
+          </span>
+          {{/if}}
+        </div>
+      </div>
+      {{/each}}
+    </div>
+  </section>
+  {{/each}}
+</div>
