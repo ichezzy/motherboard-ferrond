@@ -303,8 +303,8 @@
 .mbf-ui.mb-gm .mbf-reward-actors td { padding: 6px; border: none; }
 .mbf-ui.mb-gm .mbf-reward-actors td:first-child { border-radius: 6px 0 0 6px; }
 .mbf-ui.mb-gm .mbf-reward-actors td:last-child { border-radius: 0 6px 6px 0; }
-.mbf-ui.mb-gm .mbf-reward-actors td.mbf-col-name { font: 600 14px var(--mb-font-body); color: var(--mb-text); }
-.mbf-ui.mb-gm .mbf-reward-actors td.mbf-col-name img { width: 32px; height: 32px; border-radius: var(--mb-radius); }
+.mbf-ui.mb-gm .mbf-reward-actors td.mbf-col-name { position: relative; height: 46px; padding-left: 48px; font: 600 14px/1.2 var(--mb-font-body); color: var(--mb-text); text-align: left; vertical-align: middle; }
+.mbf-ui.mb-gm .mbf-reward-actors td.mbf-col-name img { position: absolute; left: 6px; top: calc(50% - 16px); width: 32px; height: 32px; margin: 0; border-radius: var(--mb-radius); }
 .mbf-ui.mb-gm .mbf-reward-actors input[type="number"] { width: 3.2em; }
 .mbf-ui.mb-gm .mbf-reward-actors tr:has(input[type="checkbox"]:not(:checked)) { opacity: .55; }
 .mbf-ui .mbf-kind-shard { color: var(--mb-shard) !important; }
@@ -891,10 +891,16 @@ body.crlngn-ui #mbf-calendar-display:has(+ #players:not(.crlngn-ui)) { margin-le
 /* The planner: a riveted panel with a mechanical key per day. A day that is over stays pressed in, today is lit
    from inside, notes are punched on label tape. */
 .mbf-ui .mbf-cal-panel {
-  padding: 10px 11px 13px;
+  padding: 14px 14px 16px;
   border: 1px solid #070707;
   border-radius: 3px;
-  background: var(--mb-mount);
+  /* The rivets sit closer to the corners here, or the keys would cover them */
+  background:
+    var(--mb-rivet) 1px 1px / 12px 12px no-repeat,
+    var(--mb-rivet) 1px calc(100% - 1px) / 12px 12px no-repeat,
+    var(--mb-rivet) calc(100% - 1px) 1px / 12px 12px no-repeat,
+    var(--mb-rivet) calc(100% - 1px) calc(100% - 1px) / 12px 12px no-repeat,
+    url(materials/plate-olive.webp) 120px 200px;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2px 0 rgb(0 0 0 / 0.35), 0 3px 8px rgb(0 0 0 / 0.5);
 }
 .mbf-ui .mbf-cal-grid {

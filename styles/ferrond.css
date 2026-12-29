@@ -90,7 +90,7 @@ button.icon.mbf-currency {
   display: flex; flex-direction: column; align-items: center;
   font-size: 0.75em; gap: 1px;
 }
-.mbf-card .mbf-slot input { width: 2.6em; height: 1.8em; text-align: center; font-size: 1.2em; }
+.mbf-card .mbf-slot input:not(#mb) { width: 2.6em; height: 1.8em; text-align: center; font-size: 1.2em; border: 1px solid #433d33; border-radius: 3px; background: #171715; box-shadow: inset 0 2px 5px rgb(0 0 0 / 60%), 0 1px 0 rgb(255 255 255 / 8%); color: #EDEAE2; }
 .mbf-card .mbf-slot-shard span { color: #c9772f; }
 .mbf-card .mbf-slot-metal span { color: #9aa3b2; }
 .mbf-card .mbf-slot-component span { color: #2fb3a6; }
