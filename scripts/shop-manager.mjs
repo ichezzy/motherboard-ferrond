@@ -18,7 +18,7 @@ export class ShopManager extends HandlebarsApplicationMixin(ApplicationV2) {
     id: "mbf-shop-manager",
     classes: ["mbf-shop-manager", "mbf-ui", "mb-gm"],
     window: { title: "MBF.Shop.ManagerTitle", icon: "fa-solid fa-store", resizable: true },
-    position: { width: 860, height: 884 },
+    position: { width: 886, height: 910 },
     // Every action starts with "mbf": Foundry handles "close" and "tab" itself.
     actions: {
       mbfOpenShop: ShopManager.#onOpenShop,

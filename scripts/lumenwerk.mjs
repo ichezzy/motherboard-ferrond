@@ -34,7 +34,7 @@ export class LumenwerkAnnouncement extends HandlebarsApplicationMixin(Applicatio
     id: APP_ID,
     classes: ["mbf-lumenwerk", "mbf-ui", "mb-gm"],
     window: { title: "MBF.Calendar.Announce.Title", icon: "fa-solid fa-tower-broadcast" },
-    position: { width: 520, height: "auto" },
+    position: { width: 546, height: "auto" },
     actions: {
       mbfRoll: LumenwerkAnnouncement.#onRoll,
       mbfAnnounce: LumenwerkAnnouncement.#onAnnounce

@@ -230,7 +230,7 @@ async function handleCommission({ actorUuid, key, pieces }, { user }) {
     const reason = approvalReason(r, hasBlueprint);
     if (reason && !user.isGM) {
       const ok = await ask({
-        title: L("MBF.Commission.ApproveTitle"), icon: "fa-gavel", img: productIcon(r.key), width: 480,
+        title: L("MBF.Commission.ApproveTitle"), icon: "fa-gavel", img: productIcon(r.key), width: 500,
         question: F("MBF.Commission.ApproveAsk", { user: esc(user.name), actor: esc(actor.name), item: esc(r.name), shop: esc(shop.name) }),
         note: `${esc(formatCost(order.cost))} · ${L(`MBF.Commission.Approve.${reason}`)}`,
         yes: L("MBF.Sell.Approve"), no: L("MBF.Sell.Deny")

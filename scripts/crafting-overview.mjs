@@ -46,7 +46,7 @@ export class CraftingOverview extends HandlebarsApplicationMixin(ApplicationV2) 
     id: APP_ID,
     classes: ["mbf-crafting-overview", "mbf-ui", "mb-gm"],
     window: { title: "MBF.Overview.Title", icon: "fa-solid fa-wrench", resizable: true },
-    position: { width: 1070, height: 720 },
+    position: { width: 1096, height: 746 },
     // Every action starts with "mbf": Foundry handles "close" and "tab" itself.
     actions: {
       mbfView: CraftingOverview.#onView,

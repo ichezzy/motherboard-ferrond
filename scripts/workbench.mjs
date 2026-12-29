@@ -59,7 +59,7 @@ export class Workbench extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     classes: ["mbf-workbench", "mbf-ui"],
     window: { title: "MBF.Crafting.Title", icon: "fa-solid fa-screwdriver-wrench", resizable: true },
-    position: { width: 1070, height: 760 },
+    position: { width: 1096, height: 786 },
     // Every action starts with "mbf": Foundry handles "close" and "tab" itself.
     actions: {
       mbfView: Workbench.#onView,
@@ -475,7 +475,7 @@ async function designDialog() {
   return foundry.applications.api.DialogV2.prompt({
     window: { title: L("MBF.Custom.DialogTitle"), icon: "fa-solid fa-lightbulb" },
     classes: ["mbf-ui", "mb-gm"],
-    position: { width: 520 },
+    position: { width: 540 },
     content,
     ok: {
       label: L("MBF.Custom.Send"),

@@ -4,6 +4,9 @@
  *
  *   node tools/kit.mjs <kit bundle.css> <kit tokens.json>
  *
+ * The kit's pictures (sheet metal, paper …) lie in materials/ beside its bundle.css.
+ * Those that the module's styles mention are copied to styles/materials/.
+ *
  * The kit's components are scoped to .mb-ui; here they are scoped to
  * Ferrond's root class, the tokens are declared on it, and the accent and
  * fonts are set to Ferrond's. Don't edit the generated file by hand:
@@ -67,4 +70,17 @@ ${lines.join("\n")}
 ${css}
 `;
 fs.writeFileSync(OUT, out);
+
+// The materials: only what one of the module's stylesheets uses
+const STYLES = path.join(ROOT, "styles");
+const from = path.join(path.dirname(path.resolve(bundlePath)), "materials");
+const to = path.join(STYLES, "materials");
+const used = new Set();
+for (const file of fs.readdirSync(STYLES).filter(f => f.endsWith(".css"))) {
+  for (const [, name] of fs.readFileSync(path.join(STYLES, file), "utf8").matchAll(/url\(["']?materials\/([\w.-]+)/g)) used.add(name);
+}
+fs.mkdirSync(to, { recursive: true });
+for (const name of used) fs.copyFileSync(path.join(from, name), path.join(to, name));
+for (const name of fs.readdirSync(to)) if (!used.has(name)) fs.rmSync(path.join(to, name));
+console.log(`Materials: ${[...used].sort().join(", ")}.`);
 console.log(`Wrote ${path.relative(ROOT, OUT)} (${tokens.color.tokens.length} colours, ${out.length} bytes).`);

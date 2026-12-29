@@ -193,7 +193,7 @@ function askToCollect(rows, weeks, date) {
       ${partsHtml(r)}${r.debt ? `<span class="mbf-exp-short">${esc(F("MBF.Expenses.Short", { amount: money(r.debt) }))}</span>` : ""}
     </li>`).join("");
   return ask({
-    title: L("MBF.Expenses.AskTitle"), icon: "fa-coins", width: 520, classes: ["mbf-expenses-ask"],
+    title: L("MBF.Expenses.AskTitle"), icon: "fa-coins", width: 540, classes: ["mbf-expenses-ask"],
     body: `<div class="mb-ticket mbf-exp-sheet">
       <div class="mbf-exp-bind"><strong>${esc(L("MBF.Calendar.CDBF"))}</strong><span>${esc(L("MBF.Expenses.Bank"))}</span><span class="mbf-exp-when">${esc(formatDate(date))}</span></div>
       <div class="mbf-exp-title"><h3>${esc(weeks > 1 ? F("MBF.Expenses.AskMany", { weeks }) : L("MBF.Expenses.AskOne"))}</h3></div>

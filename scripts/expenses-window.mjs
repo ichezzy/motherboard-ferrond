@@ -35,7 +35,7 @@ export class ExpensesWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     id: APP_ID,
     classes: ["mbf-expenses", "mbf-ui", "mb-gm"],
     window: { title: "MBF.Expenses.Title", icon: "fa-solid fa-wallet", resizable: true },
-    position: { width: 1100, height: 680 },
+    position: { width: 1126, height: 706 },
     actions: {
       mbfCollect: ExpensesWindow.#onCollect,
       mbfClearDebt: ExpensesWindow.#onClearDebt,
@@ -169,7 +169,7 @@ async function chargeDialog(actor, charge = null) {
   const data = await foundry.applications.api.DialogV2.prompt({
     window: { title: F(charge ? "MBF.Expenses.EditChargeOf" : "MBF.Expenses.AddChargeTo", { actor: actor.name }), icon: "fa-solid fa-file-invoice-dollar" },
     classes: ["mbf-ui", "mb-gm", "mbf-expenses-dialog"],
-    position: { width: 560 },
+    position: { width: 580 },
     content,
     ok: {
       label: L(charge ? "MBF.Calendar.Save" : "MBF.Expenses.AddCharge"),

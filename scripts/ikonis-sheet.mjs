@@ -129,7 +129,7 @@ async function onMake() {
   const choice = await foundry.applications.api.DialogV2.prompt({
     window: { title: F("MBF.Ikonis.MakeTitle", { ikonis: ikonisName() }), icon: "fa-solid fa-link" },
     classes: ["mbf-ui", "mb-gm"],
-    position: { width: 480 },
+    position: { width: 500 },
     content,
     ok: {
       label: F("MBF.Ikonis.Make", { ikonis: ikonisName() }),
@@ -145,7 +145,7 @@ async function onMake() {
 async function onUnmake() {
   const weapon = this.document;
   const yes = await ask({
-    title: ikonisName(), icon: "fa-link-slash", img: weapon.img, danger: true, width: 480,
+    title: ikonisName(), icon: "fa-link-slash", img: weapon.img, danger: true, width: 500,
     question: F("MBF.Ikonis.UnmakeHint", { weapon: esc(weapon.name), ikonis: esc(ikonisName()) }), note: L("MBF.Ikonis.UnmakeNote"),
     yes: F("MBF.Ikonis.UnmakeTitle", { ikonis: ikonisName() }), yesIcon: "fa-link-slash"
   });
@@ -169,7 +169,7 @@ async function onInstall() {
   const id = await foundry.applications.api.DialogV2.prompt({
     window: { title: L("MBF.Ikonis.InstallTitle"), icon: "fa-solid fa-plug" },
     classes: ["mbf-ui", "mb-gm"],
-    position: { width: 520 },
+    position: { width: 540 },
     content: `<div class="mb-gm-main"><p class="mbf-ask-note">${esc(L("MBF.Ikonis.InstallHint"))}</p><div class="mbf-augment-choices">${rows.join("")}</div></div>`,
     ok: { label: L("MBF.Ikonis.Install"), icon: "fa-solid fa-plug", callback: (event, button) => button.form.elements.augment.value },
     rejectClose: false

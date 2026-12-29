@@ -29,7 +29,7 @@ export class RecipeEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     tag: "form",
     classes: ["mbf-recipe-editor", "mbf-ui", "mb-gm"],
     window: { title: "MBF.Custom.EditorTitle", icon: "fa-solid fa-wrench", resizable: true },
-    position: { width: 760, height: 800 },
+    position: { width: 786, height: 826 },
     form: { handler: RecipeEditor.#onSubmit, closeOnSubmit: false },
     actions: {
       mbfDecline: RecipeEditor.#onDecline,
@@ -155,7 +155,7 @@ export const askDecline = (entry, actor) => ask({
 });
 
 export const askDelete = entry => ask({
-  title: L("MBF.Custom.DeleteTitle"), icon: "fa-trash", danger: true, width: 480,
+  title: L("MBF.Custom.DeleteTitle"), icon: "fa-trash", danger: true, width: 500,
   question: F("MBF.Custom.DeleteHint", { item: esc(entry.name) }), note: L("MBF.Custom.DeleteNote"),
   yes: L("MBF.Custom.DeleteTitle"), yesIcon: "fa-trash"
 });

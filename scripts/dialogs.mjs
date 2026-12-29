@@ -9,7 +9,7 @@ const L = key => game.i18n.localize(key);
  * Enter takes the main button; danger (something is lost for good): Enter leaves things as they are.
  * Resolves to true only for the main button.
  */
-export async function ask({ title, icon, img = "", question = "", note = "", body = "", yes, yesIcon = "fa-check", no = "", danger = false, width = 440, classes = [] }) {
+export async function ask({ title, icon, img = "", question = "", note = "", body = "", yes, yesIcon = "fa-check", no = "", danger = false, width = 460, classes = [] }) {
   const { escapeHTML } = foundry.utils;
   const text = question ? `<div class="mbf-ask">
       ${img ? `<img src="${escapeHTML(img)}" alt="">` : ""}

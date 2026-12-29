@@ -5,6 +5,8 @@
    generated from the Motherboard UI kit by tools/kit.mjs.
    ============================================================ */
 
+/* On paper a button is printed, not mounted */
+
 /* ---------- Workbench: start a new project ----------
    Ferrond's own buttons carry the kit's weight guard too: crlngn-ui colours every button's border on hover. */
 .mbf-ui .mbf-new-ticket:not(#mb):not(#mb) {
@@ -12,8 +14,8 @@
   min-height: 170px;
   padding: 0 var(--mb-space-8);
   border: 2px dashed var(--mb-line-2);
-  border-radius: var(--mb-radius);
-  background: transparent;
+  border-radius: var(--mb-radius-sm);
+  background: rgb(0 0 0 / 22%);
   color: var(--mb-text-2);
   display: flex;
   flex-direction: column;
@@ -55,13 +57,14 @@
   padding: var(--mb-space-8) var(--mb-space-12);
   border: none;
   border-left: 3px dashed var(--mb-perforation);
-  border-radius: var(--mb-radius-ticket);
-  background: var(--mb-paper-2);
+  border-radius: 2px;
+  background: var(--mb-paper-2) url(materials/slip.webp);
   color: var(--mb-ink);
   text-align: left;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.45);
 }
 .mbf-ui button.mbf-slip:not(#mb):not(#mb) { flex-wrap: nowrap; }
-.mbf-ui button.mbf-slip:not(#mb):not(#mb):hover { background: var(--mb-paper); }
+.mbf-ui button.mbf-slip:not(#mb):not(#mb):hover { background: var(--mb-paper) url(materials/paper.webp); }
 .mbf-ui button.mbf-slip:not(#mb):not(#mb) > i { margin: 0; color: var(--mb-ink-faint); }
 .mbf-ui .mbf-slip img { width: 42px; height: 42px; border: none; object-fit: contain; flex: none; }
 .mbf-ui .mbf-slip .mbf-slip-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -70,8 +73,6 @@
 .mbf-ui .mbf-slip .mb-boxes { margin: 0; gap: var(--mb-space-4); }
 .mbf-ui .mbf-slip .mb-box { width: 16px; height: 16px; border-width: 1.5px; font-size: 11px; }
 .mbf-ui .mbf-slip .mbf-slip-actions { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: var(--mb-space-8); }
-.mbf-ui .mbf-slip .mb-btn.is-ghost:not(#mb):not(#mb) { border-color: var(--mb-ink-line); color: var(--mb-ink); }
-.mbf-ui .mbf-slip .mb-btn.is-ghost:not(#mb):not(#mb):hover { background: var(--mb-paper); }
 .mbf-ui .mbf-study-next { margin-top: var(--mb-space-16); flex-wrap: wrap; }
 .mbf-ui .mbf-study-next > i { color: var(--mb-accent); font-size: 18px; }
 /* The piece that was just built, in the list it is installed from */
@@ -79,7 +80,7 @@
 
 /* Your pieces (Take Apart): bigger part chips */
 .mbf-ui .mbf-pouch { display: flex; flex-wrap: wrap; gap: var(--mb-space-8); }
-.mbf-ui .mbf-pouch .mb-part { background: var(--mb-card); padding-right: var(--mb-space-10); }
+.mbf-ui .mbf-pouch .mb-part { background: var(--mb-card); padding-right: var(--mb-space-10); border: 1px solid #0f0f0e; box-shadow: var(--mb-lip); }
 .mbf-ui .mbf-pouch .mb-part img { width: 28px; height: 28px; }
 
 /* ---------- Scrap Shack: stock rows and prices ---------- */
@@ -88,9 +89,10 @@
   align-items: center;
   gap: var(--mb-space-10);
   padding: var(--mb-space-6) var(--mb-space-10);
-  border-radius: var(--mb-radius);
+  border-radius: var(--mb-radius-sm);
   background: var(--mb-card);
-  border: 1px solid var(--mb-line);
+  border: 1px solid #0f0f0e;
+  box-shadow: var(--mb-lip);
 }
 .mbf-ui .mbf-shop-row.has-qty { border-color: var(--mb-accent); }
 .mbf-ui .mbf-shop-row img { width: 36px; height: 36px; border: none; }
@@ -113,13 +115,14 @@
   gap: var(--mb-space-22);
   min-height: 132px;
   padding: var(--mb-space-22) var(--mb-space-18) var(--mb-space-18);
-  border: 2px solid var(--mb-line-2);
-  border-radius: var(--mb-radius);
-  background: var(--mb-rail);
+  border: 1px solid #0a0a0a;
+  border-radius: var(--mb-radius-sm);
+  background: url(materials/plate-dark.webp) 30px 80px;
   overflow: hidden;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 2px 5px rgb(0 0 0 / 0.45);
 }
 /* Open: light from inside */
-.mbf-ui .mbf-front.is-open { padding-top: 30px; background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--mb-amber) 34%, transparent), transparent 75%), var(--mb-rail); }
+.mbf-ui .mbf-front.is-open { padding-top: 30px; background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--mb-amber) 34%, transparent), transparent 75%), url(materials/plate-dark.webp) 30px 80px; }
 .mbf-ui .mbf-front > .mbf-shutter { position: absolute; inset: 0 0 auto; }
 .mbf-ui .mbf-front > :not(.mbf-shutter) { position: relative; }
 .mbf-ui .mbf-front-sign { display: flex; flex-direction: column; gap: var(--mb-space-8); min-width: 0; }
@@ -135,7 +138,6 @@
 }
 .mbf-ui .mbf-front-kind { display: flex; align-items: center; gap: var(--mb-space-8); }
 .mbf-ui.mb-gm .mbf-front-kind select { flex: 1; background: var(--mb-bg); }
-.mbf-ui .mbf-front-kind .mb-help { background: var(--mb-bg); }
 /* The sign in the door */
 .mbf-ui .mbf-front-state {
   padding: var(--mb-space-8) var(--mb-space-14);
@@ -152,7 +154,6 @@
 .mbf-ui .mbf-front.is-open .mbf-front-state { background: var(--mb-teal); color: var(--mb-white); }
 .mbf-ui .mbf-front-actions { display: flex; flex-direction: column; gap: var(--mb-space-8); }
 .mbf-ui .mbf-front-actions .mb-btn:not(#mb):not(#mb) { width: 100%; margin: 0; }
-.mbf-ui .mbf-front-actions .mb-btn.is-ghost:not(#mb):not(#mb) { background: var(--mb-bg); }
 .mbf-ui .mbf-front-stock { display: flex; align-items: center; justify-content: space-between; gap: var(--mb-space-10); }
 
 /* The shelves: the pieces stand on a steel board, the price tags hang on its edge */
@@ -198,7 +199,7 @@
 .mbf-ui.mb-gm .mbf-bin-ctl input[type="number"] { width: 58px; height: 32px; }
 
 /* Choose on the left, the slip with sum and button on the right */
-.mbf-ui.mbf-shop-window { min-width: 760px; }
+.mbf-ui.mbf-shop-window { min-width: 786px; }
 .mbf-ui .mbf-shop-split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: var(--mb-space-22); }
 /* Jobs in a narrow window: the chip moves below the name instead of on top of it */
 .mbf-ui .mbf-shop-split > .mb-stack { min-width: 0; container: mbf-jobs / inline-size; }
@@ -210,12 +211,12 @@
 }
 /* The receipt: till paper, torn off at the bottom */
 .mbf-ui .mbf-receipt {
-  --mbf-till: #ECECE6;
+  --mbf-till: #45423A;
   display: flex;
   flex-direction: column;
   gap: var(--mb-space-8);
   padding: var(--mb-space-16) var(--mb-space-16) 26px;
-  background: var(--mbf-till);
+  background: var(--mbf-till) url(materials/till.webp);
   color: var(--mb-ink);
   font: 400 14px/1.35 var(--mb-font-mono);
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
@@ -233,8 +234,7 @@
 .mbf-ui .mbf-receipt-after > :last-child { text-align: right; }
 .mbf-ui .mbf-receipt-note { margin: 0; font: 700 14px var(--mb-font-body); color: var(--mb-ink-warn); }
 .mbf-ui .mbf-receipt .mb-btn:not(#mb):not(#mb) { width: 100%; margin: var(--mb-space-4) 0 0; }
-.mbf-ui .mbf-receipt .mb-btn.is-ghost:not(#mb):not(#mb) { margin: 0; border-color: var(--mb-ink-line); color: var(--mb-ink); }
-.mbf-ui .mbf-receipt .mb-btn.is-ghost:not(#mb):not(#mb):hover { background: var(--mb-paper-2); }
+.mbf-ui .mbf-receipt .mb-btn.is-ghost:not(#mb):not(#mb) { margin: 0; }
 
 /* Shop and sale columns wrap in a narrow window; a long list scrolls */
 .mbf-ui:is(.mbf-shop-window, .mbf-sell-window) .mb-grid-3 { grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
@@ -257,11 +257,12 @@
   flex-wrap: wrap;
   gap: var(--mb-space-8);
   margin: 6px 0 10px;
-  padding: var(--mb-space-6) var(--mb-space-8);
-  border-radius: var(--mb-radius);
-  background: var(--mb-head);
-  border: 1px solid var(--mb-seam);
-  border-bottom: 2px solid var(--mb-accent);
+  padding: var(--mb-space-8) var(--mb-space-10) calc(var(--mb-space-8) + var(--mb-head-line));
+  border-radius: var(--mb-radius-sm);
+  background: var(--mb-cable-art), url(materials/plate.webp) 60px 140px;
+  border: 1px solid #0a0a0a;
+  --mb-head-line: 9px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 2px 4px rgb(0 0 0 / 0.4);
 }
 .mbf-ui.mbf-workbench-bar .mb-btn { flex: none; }
 
@@ -286,6 +287,7 @@
   border-spacing: 0 4px;
   background: none;
 }
+.mbf-ui.mb-gm .mbf-reward-actors :is(thead, thead tr) { background: none; border: none; }
 .mbf-ui.mb-gm .mbf-reward-actors thead th {
   padding: 0 6px 2px;
   border: none;
@@ -335,7 +337,7 @@
 /* A button at the end of a section head, after the line */
 .mbf-ui .mb-section-head .mbf-head-btn { order: 3; flex: none; }
 /* What waits for the GM: a strip on top */
-.mbf-ui .mbf-waiting { padding: var(--mb-space-10) var(--mb-space-14); border-left: 5px solid var(--mb-accent); border-radius: var(--mb-radius); background: var(--mb-card-2); }
+.mbf-ui .mbf-waiting { padding: calc(var(--mb-space-10) + 6px) var(--mb-space-14) var(--mb-space-10); border-radius: var(--mb-radius-sm); background: repeating-linear-gradient(-45deg, var(--mb-accent) 0 9px, #141413 9px 18px) 0 0 / 100% 6px no-repeat, var(--mb-card-2); box-shadow: var(--mb-lip); }
 .mbf-ui .mbf-waiting h3:not(#mb):not(#mb) { margin: 0 0 var(--mb-space-4); border: none; font: 700 13px var(--mb-font-head); letter-spacing: 1.4px; text-transform: uppercase; color: var(--mb-accent-soft); }
 .mbf-ui .mbf-waiting-row { display: flex; align-items: center; gap: var(--mb-space-12); min-height: 44px; }
 .mbf-ui .mbf-waiting-row .mb-grow { flex: 1; min-width: 0; }
@@ -349,8 +351,10 @@
   gap: var(--mb-space-6) var(--mb-space-12);
   min-height: 48px;
   padding: var(--mb-space-6) var(--mb-space-10) var(--mb-space-6) var(--mb-space-14);
-  border-radius: var(--mb-radius);
+  border-radius: var(--mb-radius-sm);
   background: var(--mb-card);
+  border: 1px solid #0f0f0e;
+  box-shadow: var(--mb-lip);
 }
 .mbf-ui .mbf-bench-head h3:not(#mb):not(#mb) { margin: 0; border: none; font: 700 18px var(--mb-font-head); letter-spacing: 0.5px; color: var(--mb-white); overflow-wrap: anywhere; }
 .mbf-ui .mbf-bench-empty { font: 400 13px var(--mb-font-body); color: var(--mb-muted); }
@@ -364,9 +368,10 @@
 }
 .mbf-ui .mbf-slip-dc label { display: flex; align-items: center; gap: var(--mb-space-8); margin: 0; }
 .mbf-ui .mbf-slip-row .mb-fact-label { color: var(--mb-ink-label); letter-spacing: 1px; }
-.mbf-ui.mb-gm .mbf-slip-row input[type="number"]:not(#mb):not(#mb) { width: 48px; height: 32px; padding: 0 4px; text-align: center; background: var(--mb-white); color: var(--mb-ink); border: 1px solid var(--mb-perforation); }
+.mbf-ui.mb-gm .mbf-slip-row input[type="number"]:not(#mb):not(#mb) { width: 48px; height: 32px; padding: 0 4px; text-align: center; background: var(--mb-well); color: var(--mb-white); border: 1px solid #0b0b0b; box-shadow: var(--mb-well-edge); }
 .mbf-ui .mbf-slip-last { justify-self: end; }
-.mbf-ui .mbf-slip-row .mb-chip.is-warn { border-color: var(--mb-accent-dark); background: transparent; color: var(--mb-accent-dark); }
+.mbf-ui .mbf-slip-row .mb-chip.is-warn { border-color: var(--mb-ink-warn); background: transparent; color: var(--mb-ink-warn); }
+.mbf-ui .mbf-slip .mb-stamp:not(.is-ok) { color: var(--mb-ink-warn); }
 @container mbf-gm (max-width: 680px) {
   .mbf-ui .mbf-slip.mbf-slip-row:not(#mb):not(#mb) { grid-template-columns: 42px minmax(0, 1fr) auto; }
   .mbf-ui .mbf-slip-dc, .mbf-ui .mbf-slip-last { grid-column: 2 / 4; justify-self: start; }
@@ -377,7 +382,7 @@
 .mbf-ui .mbf-cell-item img { width: 36px; height: 36px; flex: none; border: none; object-fit: contain; }
 .mbf-ui .mbf-cell-item .mb-hint { display: block; margin-top: 2px; }
 .mbf-ui.mbf-crafting-overview .mb-table input[type="number"] { width: 4.5rem; }
-.mbf-ui.mbf-crafting-overview .mb-table input[type="checkbox"] { --checkbox-background-color: var(--mb-line-3); width: 18px; height: 18px; margin: 0; }
+
 /* Small countdown boxes on the dark table (the ticket's boxes are ink on paper). */
 .mbf-ui .mbf-mini-boxes { margin: 0 0 var(--mb-space-4); }
 .mbf-ui .mbf-mini-boxes .mb-box {
@@ -399,10 +404,11 @@
   align-items: center;
   gap: var(--mb-space-10);
   padding: var(--mb-space-6) var(--mb-space-8);
-  border-radius: var(--mb-radius);
+  border-radius: var(--mb-radius-sm);
   background: var(--mb-card);
-  border: 1px solid var(--mb-line);
+  border: 1px solid #0f0f0e;
   cursor: default;
+  box-shadow: var(--mb-lip);
 }
 .mbf-ui.mb-gm .mbf-stock-card img { width: 34px; height: 34px; border: none; object-fit: contain; flex: none; }
 .mbf-ui.mb-gm .mbf-stock-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -412,6 +418,8 @@
 .mbf-ui.mb-gm .mbf-stock-card:has(input[value="0"]) img { opacity: .45; }
 /* A fixed-height GM form: head and footer stay, only the form scrolls between them
    (otherwise the body shrinks and the footer lands on top of the overflowing fields). */
+/* Below this the names of the parts would run into their fields */
+.application.mbf-ui:is(.mbf-recipe-editor, .mbf-loot-table) { min-width: 740px; }
 .application.mbf-ui.mbf-recipe-editor .window-content { overflow: hidden; display: flex; flex-direction: column; }
 .mbf-ui.mbf-recipe-editor .mb-gm-body { flex: 1; min-height: 0; }
 .mbf-ui.mbf-recipe-editor .mb-gm-main { flex: 1; min-height: 0; overflow-y: auto; }
@@ -445,16 +453,18 @@
   grid-template-columns: 78px minmax(0, 1fr);
   grid-template-rows: 28px 460px 44px;
   padding: 12px 16px 6px 10px;
-  border: 2px solid var(--mb-line-2);
-  border-radius: 12px;
-  background: var(--mb-card);
+  border: 1px solid #0a0a0a;
+  border-radius: 6px;
+  background: url(materials/plate.webp) 200px 60px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 3px rgb(255 255 255 / 0.03), 0 4px 10px rgb(0 0 0 / 0.5);
 }
 .mbf-ui .mbf-rs-screw {
   position: absolute;
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: linear-gradient(135deg, transparent 4px, var(--mb-rail) 4px 6px, transparent 6px), var(--mb-faint);
+  background: linear-gradient(135deg, transparent 4px, #1b1712 4px 6px, transparent 6px), #8d8577;
+  box-shadow: 0 0 0 1.5px rgb(0 0 0 / 0.55);
 }
 .mbf-ui .mbf-rs-screw.is-tl { top: 7px; left: 7px; }
 .mbf-ui .mbf-rs-screw.is-tr { top: 7px; right: 5px; }
@@ -509,12 +519,13 @@
   height: 32px;
   padding: 0;
   border: 2px solid var(--mb-line-3);
-  border-radius: 4px;
-  background: var(--mb-rail);
+  border-radius: 3px;
+  background: var(--mb-well);
   color: var(--mb-accent);
   font-size: 19px;
   display: grid;
   place-items: center;
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.6);
 }
 .mbf-ui .mbf-rs-cell i { margin: 0; font-size: inherit; line-height: 1; }
 /* the tick mark from the box to the tube */
@@ -590,8 +601,8 @@
   font: 700 16px/1.2 var(--mb-font-mono);
   transform: rotate(-1.5deg);
 }
-.mbf-ui .mbf-rs-lamp { flex: none; box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--mb-rail); background: var(--mb-accent); }
-.mbf-ui .mbf-rs-monitor.is-dead .mbf-rs-lamp { background: var(--mb-line); }
+.mbf-ui .mbf-rs-lamp { flex: none; box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%; border: none; background: var(--mb-lamp-on); box-shadow: var(--mb-lamp-glow); }
+.mbf-ui .mbf-rs-monitor.is-dead .mbf-rs-lamp { background: var(--mb-lamp-off); box-shadow: var(--mb-lamp-ring); }
 
 /* Right: the stage, the key, the lookup */
 .mbf-ui .mbf-rs-panel { min-width: 0; display: flex; flex-direction: column; gap: var(--mb-space-18); }
@@ -622,12 +633,13 @@
   height: 26px;
   padding: 0;
   border: 2px solid var(--mb-faint);
-  border-radius: 4px;
-  background: var(--mb-rail);
+  border-radius: 3px;
+  background: var(--mb-well);
   color: var(--mb-white);
   font-size: 16px;
   display: grid;
   place-items: center;
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.6);
 }
 .mbf-ui .mbf-rs-tick i { margin: 0; font-size: inherit; line-height: 1; }
 .mbf-ui button.mbf-rs-tick:not(#mb):not(#mb):hover { border-color: var(--mb-accent); }
@@ -639,28 +651,31 @@
   width: auto;
   height: 40px;
   padding: 0;
-  border: 1.5px solid var(--mb-line-2);
+  border: 1px solid #0b0b0c;
   border-bottom: none;
-  border-radius: var(--mb-radius) var(--mb-radius) 0 0;
-  background: var(--mb-main);
+  border-radius: var(--mb-radius-sm) var(--mb-radius-sm) 0 0;
+  background: var(--mb-face);
   color: var(--mb-text-2);
   font: 700 13px var(--mb-font-head);
   letter-spacing: 0.5px;
   text-transform: uppercase;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+  text-shadow: 0 1px 0 #000;
 }
-.mbf-ui .mbf-rs-key:not(#mb):not(#mb):hover { color: var(--mb-white); background: var(--mb-card-2); }
-.mbf-ui .mbf-rs-key.is-on:not(#mb):not(#mb) { border-color: var(--mb-accent-soft); background: var(--mb-accent-soft); color: #10203A; }
+.mbf-ui .mbf-rs-key:not(#mb):not(#mb):hover { color: var(--mb-white); background: var(--mb-face-hover); }
+.mbf-ui .mbf-rs-key.is-on:not(#mb):not(#mb) { background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.2) 0 1px, transparent 1px 3px), linear-gradient(180deg, #1f4a86, var(--mbf-tube)); color: var(--mb-white); text-shadow: 0 0 9px color-mix(in srgb, var(--mb-lamp) 75%, transparent); box-shadow: inset 0 3px 6px rgb(0 0 0 / 0.7), 0 0 0 1px color-mix(in srgb, var(--mb-accent) 55%, transparent); }
 .mbf-ui .mbf-rs-screen {
   flex: 1 1 0;
   min-height: 128px;
   overflow-y: auto;
   padding: var(--mb-space-14) var(--mb-space-16);
-  border: 1.5px solid var(--mb-line-2);
-  border-top: 3px solid var(--mb-accent-soft);
-  border-radius: 0 0 var(--mb-radius-lg) var(--mb-radius-lg);
-  background: var(--mbf-tube);
+  border: 1px solid #0b0b0c;
+  border-top: 2px solid var(--mb-accent);
+  border-radius: 0 0 var(--mb-radius-sm) var(--mb-radius-sm);
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.2) 0 1px, transparent 1px 3px), var(--mbf-tube);
   color: #DCE9FA;
   font: 400 14px/1.5 var(--mb-font-body);
+  box-shadow: inset 0 0 22px rgb(0 0 0 / 0.55);
 }
 .mbf-ui .mbf-rs-screen p { margin: 0; }
 .mbf-ui .mbf-rs-screen p + p { margin-top: var(--mb-space-10); }
@@ -668,7 +683,7 @@
 .mbf-ui .mbf-rs-screen strong { color: var(--mb-white); }
 
 /* Stage 3 */
-.mbf-ui .mbf-rs-tape { height: 16px; margin-bottom: var(--mb-space-16); background: repeating-linear-gradient(-45deg, var(--mb-accent) 0 14px, var(--mb-bg) 14px 28px); }
+.mbf-ui .mbf-rs-tape { height: 14px; margin-bottom: var(--mb-space-16); background: url(materials/hazard.webp) 0 0 / 192px, var(--mb-accent); background-blend-mode: luminosity; }
 .mbf-ui .mbf-rs-blaze-title { font: 800 32px/1.05 var(--mb-font-head); text-transform: uppercase; color: var(--mb-white); }
 .mbf-ui .mbf-rs-blaze p { margin: var(--mb-space-10) 0 0; font: 400 16px/1.5 var(--mb-font-body); color: var(--mb-text-2); }
 .mbf-ui .mbf-rs-blaze strong { color: var(--mb-white); }
@@ -681,16 +696,17 @@
   flex-wrap: wrap;
   gap: var(--mb-space-10);
   padding: var(--mb-space-10) var(--mb-space-14);
-  border: 1.5px solid var(--mb-line);
-  border-radius: var(--mb-radius-lg);
-  background: var(--mb-head);
+  border: 1px solid #0a0a0a;
+  border-radius: var(--mb-radius-sm);
+  background: url(materials/plate-dark.webp) 90px 200px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
 }
 .mbf-ui .mbf-rs-care-text { flex: 1; min-width: 200px; display: flex; flex-direction: column; font: 400 13px/1.4 var(--mb-font-body); color: var(--mb-muted); }
 .mbf-ui .mbf-rs-care-text b { font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--mb-text); }
 .mbf-ui .mbf-rs-older { flex: none; font: 700 13px var(--mb-font-body); color: var(--mb-muted); cursor: help; }
 .mbf-ui .mbf-rs-slot { flex: none; box-sizing: border-box; width: 138px; height: 52px; display: flex; align-items: center; justify-content: center; border: 1.5px dashed var(--mb-rust-dark); border-radius: 4px; }
 .mbf-ui .mbf-rs-slot-label { font: 600 12px var(--mb-font-body); color: color-mix(in srgb, var(--mb-rust) 60%, var(--mb-white)); }
-.mbf-ui .mbf-rs-sticker { box-sizing: border-box; max-width: 128px; padding: 7px 11px; background: var(--mb-rust); color: var(--mb-ink); font: 800 13px/1.1 var(--mb-font-head); letter-spacing: 0.5px; text-align: center; text-transform: uppercase; transform: rotate(-3deg); }
+.mbf-ui .mbf-rs-sticker { box-sizing: border-box; max-width: 128px; padding: 7px 11px; background: var(--mb-rust); color: var(--mb-bg); font: 800 13px/1.1 var(--mb-font-head); letter-spacing: 0.5px; text-align: center; text-transform: uppercase; transform: rotate(-3deg); }
 .mbf-ui .mbf-rs-slot:nth-of-type(odd) .mbf-rs-sticker { transform: rotate(2deg); }
 .mbf-ui .mbf-rs-sticker :is(span, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mbf-ui .mbf-rs-sticker small { margin-top: 2px; font: 700 14px/1.05 var(--mb-font-mono); letter-spacing: 0; }
@@ -709,27 +725,29 @@
   gap: var(--mb-space-10);
   min-width: 0;
   padding: 10px;
-  border: 2px solid var(--mb-line-2);
-  border-radius: 12px;
-  background: var(--mb-card);
+  border: 1px solid #0a0a0a;
+  border-radius: 6px;
+  background: url(materials/plate.webp) 330px 220px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 3px 8px rgb(0 0 0 / 0.45);
 }
 /* isolate: the picture has layers of its own, the name tape lies above them */
 .mbf-ui .mbf-rs-set .mbf-rs-tube { isolation: isolate; height: 190px; border-radius: 12px; }
 .mbf-ui .mbf-rs-set .mbf-rs-nosignal { font-size: 17px; padding: 8px 12px; }
 .mbf-ui .mbf-rs-set-name { display: flex; align-items: center; justify-content: space-between; gap: var(--mb-space-10); margin-top: -24px; padding: 0 4px; position: relative; }
 .mbf-ui .mbf-rs-set-name .mbf-rs-lamp { margin-top: 22px; }
-.mbf-ui .mbf-rs-set.is-dead .mbf-rs-lamp { background: var(--mb-line); }
+.mbf-ui .mbf-rs-set.is-dead .mbf-rs-lamp { background: var(--mb-lamp-off); box-shadow: var(--mb-lamp-ring); }
 .mbf-ui .mbf-rs-set-stage { display: flex; align-items: center; justify-content: space-between; gap: var(--mb-space-10); min-height: 26px; }
 .mbf-ui .mbf-rs-set-stage strong { font: 800 22px/1.1 var(--mb-font-head); letter-spacing: 0.5px; text-transform: uppercase; color: var(--mb-white); }
 .mbf-ui .mbf-rs-set.is-dead .mbf-rs-set-stage strong { font-size: 17px; }
 .mbf-ui .mbf-rs-set .mbf-mini-boxes { margin: 0; gap: var(--mb-space-4); }
-.mbf-ui .mbf-rs-set-state { display: flex; align-items: center; gap: var(--mb-space-8); min-height: 40px; padding: 0 var(--mb-space-10); border: 1px solid var(--mb-line-2); border-radius: var(--mb-radius); font: 700 14px/1.2 var(--mb-font-body); color: var(--mb-muted); }
+.mbf-ui .mbf-rs-set-state { display: flex; align-items: center; gap: var(--mb-space-8); min-height: 40px; padding: 0 var(--mb-space-10); border: 1px solid #0f0f0e; border-radius: var(--mb-radius-sm); font: 700 14px/1.2 var(--mb-font-body); color: var(--mb-muted); background: var(--mb-well); box-shadow: var(--mb-well-edge); }
 .mbf-ui .mbf-rs-set-state span { flex: 1; min-width: 0; }
 .mbf-ui .mbf-rs-set-state.is-on { color: var(--mb-accent-soft); }
-.mbf-ui .mbf-rs-set-state.is-due { border-color: var(--mb-accent-soft); background: var(--mb-accent-soft); color: #10203A; }
-.mbf-ui .mbf-rs-set-state.is-due .mb-icon-btn:not(#mb):not(#mb) { color: #10203A; }
+/* Something is due: the field lights up behind its ribs */
+.mbf-ui .mbf-rs-set-state.is-due { background: var(--mb-ribs), radial-gradient(120% 150% at 40% 45%, #2c63ad, #173a6d 65%, #0f2748); color: var(--mb-white); text-shadow: 0 0 8px color-mix(in srgb, var(--mb-lamp) 60%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mb-lamp) 35%, transparent), 0 0 10px color-mix(in srgb, var(--mb-accent) 35%, transparent); }
+.mbf-ui .mbf-rs-set-state.is-due .mb-icon-btn:not(#mb):not(#mb) { color: inherit; }
 .mbf-ui .mbf-rs-switch { display: inline-flex; align-items: center; gap: var(--mb-space-8); min-height: 28px; margin: 0; font: 600 14px var(--mb-font-body); color: var(--mb-text); cursor: pointer; }
-.mbf-ui.mbf-rustling-overview .mbf-rs-switch input[type="checkbox"] { --checkbox-background-color: var(--mb-line-3); width: 18px; height: 18px; margin: 0; flex: none; }
+
 .mbf-ui .mbf-rs-set-care { min-height: 18px; font: 400 13px/1.35 var(--mb-font-mono); color: var(--mb-muted); overflow-wrap: anywhere; }
 .mbf-ui .mbf-rs-set-foot { display: flex; gap: var(--mb-space-8); margin-top: auto; }
 .mbf-ui .mbf-rs-set-foot .mb-btn:first-child { flex: 1; }
@@ -737,26 +755,67 @@
 .mbf-ui.mbf-workbench-bar .mbf-rs-bar-btn { margin-left: auto; }
 
 /* ============================================================
-   Calendar: the date above the player list (for everyone)
+   Flap digits: the date machine in the calendar window and the small one above the player list.
+   Every digit is a card in two halves; when it changes, the old upper half falls (data-old).
+   ============================================================ */
+.mbf-ui .mbf-flaps { --fw: 17px; --fh: 27px; display: inline-flex; align-items: center; gap: 2px; flex: none; perspective: 240px; }
+.mbf-ui .mbf-flaps.is-large { --fw: 56px; --fh: 82px; gap: 4px; }
+.mbf-ui .mbf-flap {
+  --flap: var(--mb-wear), linear-gradient(180deg, #3b3833 0, #2a2824 48.5%, #050505 48.5% 51.5%, #312e2a 51.5%, #1e1c19);
+  position: relative;
+  box-sizing: border-box;
+  width: var(--fw);
+  height: var(--fh);
+  border-radius: calc(var(--fw) * .1);
+  background: var(--flap);
+  box-shadow: 0 0 0 1px #000, inset 0 1px 0 rgb(255 255 255 / 16%), 0 2px 3px rgb(0 0 0 / 60%);
+  font: 800 calc(var(--fh) * .72)/var(--fh) var(--mb-font-head);
+  text-align: center;
+  color: #F3E6C8;
+}
+/* The hinge: a pin on each side */
+.mbf-ui .mbf-flaps.is-large .mbf-flap { background: linear-gradient(#0a0a0a, #0a0a0a) 0 50% / 4px 14px no-repeat, linear-gradient(#0a0a0a, #0a0a0a) 100% 50% / 4px 14px no-repeat, var(--flap); }
+.mbf-ui .mbf-flap-sep { font: 700 13px/1 var(--mb-font-head); color: var(--mb-muted); }
+.mbf-ui .mbf-flap[data-old]::before,
+.mbf-ui .mbf-flap[data-old]::after { content: attr(data-old); position: absolute; inset: 0; border-radius: inherit; background: var(--flap); backface-visibility: hidden; }
+.mbf-ui .mbf-flap[data-old]::before { clip-path: inset(0 0 50% 0); animation: mbf-flap-fall .24s ease-in forwards; }
+.mbf-ui .mbf-flap[data-old]::after { clip-path: inset(50% 0 0 0); animation: mbf-flap-land .2s .2s linear forwards; }
+.mbf-ui .mbf-flap[data-old]:nth-child(2)::before { animation-delay: .07s; }
+.mbf-ui .mbf-flap[data-old]:nth-child(2)::after { animation-delay: .27s; }
+@keyframes mbf-flap-fall { to { transform: rotateX(-90deg); filter: brightness(.35); } }
+@keyframes mbf-flap-land { to { clip-path: inset(100% 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .mbf-ui .mbf-flap[data-old]:is(.mbf-flap, .x)::before, .mbf-ui .mbf-flap[data-old]:is(.mbf-flap, .x)::after { display: none; } }
+/* A signal lamp: dark until something is on */
+.mbf-ui .mbf-cal-lamp { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--mb-lamp-off); box-shadow: var(--mb-lamp-ring); }
+
+/* ============================================================
+   Calendar: the date above the player list (for everyone): the date machine, small
    ============================================================ */
 #mbf-calendar-display {
   /* Bottom of the left column, right above the player list (the column spreads its children apart). */
-  margin-top: auto;
+  margin: auto 0 var(--mb-space-6);
   flex: none;
-  width: 200px;
+  box-sizing: border-box;
+  width: 192px;
   pointer-events: all;
-  padding: var(--mb-space-6) var(--mb-space-8);
-  background: color-mix(in srgb, var(--mb-head) 92%, transparent);
-  border: 1px solid var(--mb-line);
-  border-left: 3px solid var(--mb-accent);
-  border-radius: var(--mb-radius-lg);
+  padding: 9px 11px;
+  background:
+    var(--mb-rivet) 1px 1px / 10px 10px no-repeat,
+    var(--mb-rivet) calc(100% - 1px) 1px / 10px 10px no-repeat,
+    var(--mb-rivet) 1px calc(100% - 1px) / 10px 10px no-repeat,
+    var(--mb-rivet) calc(100% - 1px) calc(100% - 1px) / 10px 10px no-repeat,
+    url(materials/plate-olive.webp) 130px 60px;
+  border: 1px solid #0a0a0a;
+  border-radius: 3px;
   color: var(--mb-text);
   font: 400 12px/1.3 var(--mb-font-body);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -2px 0 rgb(0 0 0 / 0.35), 0 3px 9px rgb(0 0 0 / 0.55);
 }
-#mbf-calendar-display.is-grid-down { border-left-color: var(--mb-teal-light); }
-#mbf-calendar-display .mbf-cal-inner { display: flex; flex-direction: column; gap: var(--mb-space-4); }
-#mbf-calendar-display .mbf-cal-head { display: flex; align-items: center; gap: var(--mb-space-4); }
+/* Carolingian UI sets the player list's content in from the edge: the plate starts where the portraits start */
+body.crlngn-ui #mbf-calendar-display:has(+ #players) { margin-left: 8px; }
+body.crlngn-ui #mbf-calendar-display:has(+ #players:not(.crlngn-ui)) { margin-left: 16px; }
+#mbf-calendar-display .mbf-cal-inner { display: flex; flex-direction: column; gap: var(--mb-space-6); }
+#mbf-calendar-display .mbf-cal-head { display: flex; align-items: stretch; gap: var(--mb-space-4); }
 #mbf-calendar-display button:not(#mb):not(#mb) {
   height: auto;
   min-height: 0;
@@ -773,54 +832,51 @@
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--mb-space-8);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--mb-space-6);
   text-align: left;
 }
-/* The sheet of the wall calendar, small */
-#mbf-calendar-display .mbf-cal-leaf {
-  flex: none;
-  width: 32px;
-  height: 36px;
-  border-top: 7px solid var(--mb-accent-dark);
-  border-radius: var(--mb-radius-sm);
-  background: var(--mb-paper);
-  color: var(--mb-ink);
-  font: 800 20px/29px var(--mb-font-head);
-  text-align: center;
-}
-#mbf-calendar-display.is-debyte .mbf-cal-leaf { border-top-color: var(--mb-amber); }
-#mbf-calendar-display.is-grid-down .mbf-cal-leaf { border-top-color: var(--mb-teal); }
-#mbf-calendar-display.is-whiteout .mbf-cal-leaf { border-top-color: var(--mb-line-3); background: var(--mb-white); }
-#mbf-calendar-display .mbf-cal-open-text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-#mbf-calendar-display .mbf-cal-date { font: 700 17px/1 var(--mb-font-head); letter-spacing: 0.5px; color: var(--mb-white); }
+/* The slot the digits sit in */
+#mbf-calendar-display .mbf-flaps { padding: 3px 4px; border-radius: 3px; background: #090909; box-shadow: inset 0 2px 4px #000, 0 1px 0 rgb(255 255 255 / 0.16); }
+#mbf-calendar-display .mbf-flap:first-child { color: var(--mb-lamp); }
+#mbf-calendar-display .mbf-cal-open-text { min-width: 0; display: flex; align-items: center; gap: var(--mb-space-8); padding-left: 2px; }
 #mbf-calendar-display .mbf-cal-month {
-  font: 600 10px var(--mb-font-body);
-  letter-spacing: 1.2px;
+  font: 700 11px/1 var(--mb-font-mono);
+  letter-spacing: 1.6px;
   text-transform: uppercase;
-  color: var(--mb-muted);
+  color: var(--mb-paint);
+  text-shadow: 0 1px 0 #000;
 }
 #mbf-calendar-display .mbf-cal-month.is-beyond { color: var(--mb-amber); }
-#mbf-calendar-display .mbf-cal-open:not(#mb):not(#mb):hover .mbf-cal-date { color: var(--mb-accent-soft); }
-#mbf-calendar-display .mbf-cal-toggle:not(#mb):not(#mb) { flex: none; width: 20px; color: var(--mb-faint); font-size: 10px; }
-#mbf-calendar-display .mbf-cal-toggle:not(#mb):not(#mb):hover { color: var(--mb-white); }
+#mbf-calendar-display .mbf-cal-open:not(#mb):not(#mb):hover .mbf-flap { filter: brightness(1.22); }
+#mbf-calendar-display.is-debyte .mbf-cal-lamp { --mb-lamp: var(--mb-amber); --mb-cable: var(--mb-amber-dark); background: radial-gradient(circle at 38% 32%, #fff6dc, var(--mb-amber) 55%, var(--mb-amber-dark)); box-shadow: 0 0 0 1.5px #0a0a0a, 0 0 9px 1px color-mix(in srgb, var(--mb-amber) 62%, transparent); }
+#mbf-calendar-display.is-grid-down .mbf-cal-lamp { background: radial-gradient(circle at 38% 32%, #eafffb, var(--mb-teal-light) 55%, var(--mb-teal)); box-shadow: 0 0 0 1.5px #0a0a0a, 0 0 9px 1px color-mix(in srgb, var(--mb-teal-light) 62%, transparent); }
+#mbf-calendar-display.is-whiteout .mbf-cal-lamp { background: radial-gradient(circle at 38% 32%, #fff, #c9d6d3 70%); box-shadow: 0 0 0 1.5px #0a0a0a, 0 0 9px 1px rgb(220 240 235 / 0.6); }
+/* Folding it down: a small key of its own */
+#mbf-calendar-display .mbf-cal-toggle:not(#mb):not(#mb) { align-self: center; flex: none; width: 24px; height: 24px; border: 1px solid #0b0b0c; border-radius: 2px; background: var(--mb-face); box-shadow: var(--mb-up); color: var(--mb-text-2); font-size: 10px; }
+#mbf-calendar-display .mbf-cal-toggle:not(#mb):not(#mb):hover { background: var(--mb-face-hover); color: var(--mb-white); }
+#mbf-calendar-display .mbf-cal-toggle:not(#mb):not(#mb):active { box-shadow: var(--mb-down); transform: translateY(2px); }
 #mbf-calendar-display .mbf-cal-today {
-  font: 700 12px var(--mb-font-head);
-  letter-spacing: 1px;
+  font: 700 12px/1.25 var(--mb-font-head);
+  letter-spacing: 0.6px;
   text-transform: uppercase;
   color: var(--mb-accent-soft);
+  text-shadow: 0 1px 1px #000;
 }
 #mbf-calendar-display .mbf-cal-today.is-grid-down { color: var(--mb-teal-light); }
 #mbf-calendar-display .mbf-cal-today.is-whiteout { color: var(--mb-white); }
-#mbf-calendar-display .mbf-cal-line { display: flex; justify-content: space-between; gap: var(--mb-space-6); color: var(--mb-text-2); }
-#mbf-calendar-display .mbf-cal-in { color: var(--mb-muted); text-align: right; }
+/* What is coming: a small readout behind ribbed glass */
+#mbf-calendar-display .mbf-cal-readout { display: flex; flex-direction: column; gap: 3px; margin: 0 -3px; padding: 5px 7px; border-radius: 2px; background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.25) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, #2a1700, #140b00); box-shadow: inset 0 0 0 1px #000, inset 0 0 10px rgb(255 160 40 / 0.18), 0 1px 0 rgb(255 255 255 / 0.14); }
+#mbf-calendar-display .mbf-cal-line { display: flex; justify-content: space-between; gap: var(--mb-space-6); font: 600 11px/1.3 var(--mb-font-body); color: #FFB347; text-shadow: 0 0 6px rgb(255 160 40 / 0.4); }
+#mbf-calendar-display .mbf-cal-in { color: #D9964A; text-align: right; }
 
 /* ============================================================
-   Calendar window: a steel board with a month as 8 weeks × 8 days (notes are taped on, what is
-   over is struck out), beside it the tear-off sheet of the chosen day
+   Calendar window: the planner with a month as 8 weeks × 8 days, beside it the date machine that shows the
+   chosen day and prints what is on
    ============================================================ */
-.mbf-ui.mbf-calendar { min-width: 960px; } /* below that the notes in the fields break inside words */
+.mbf-ui.mbf-calendar { min-width: 986px; } /* below that the notes in the fields break inside words */
 .mbf-ui.mbf-calendar .mb-main { container: mbf-cal / inline-size; }
 .mbf-ui .mbf-cal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 264px; align-items: start; gap: var(--mb-space-18); }
 .mbf-ui .mbf-cal-side { display: flex; flex-direction: column; gap: var(--mb-space-18); min-width: 0; }
@@ -832,39 +888,60 @@
 .mbf-ui.mbf-calendar .mb-section-head { margin: 0 0 var(--mb-space-10); }
 .mbf-ui.mbf-calendar .mbf-cal-beyond i { color: var(--mb-amber); }
 .mbf-ui.mbf-calendar .mb-rail-btn.mbf-cal-beyond:not(#mb):not(#mb) { letter-spacing: 0; gap: var(--mb-space-6); }
+/* The planner: a riveted panel with a mechanical key per day. A day that is over stays pressed in, today is lit
+   from inside, notes are punched on label tape. */
+.mbf-ui .mbf-cal-panel {
+  padding: 10px 11px 13px;
+  border: 1px solid #070707;
+  border-radius: 3px;
+  background: var(--mb-mount);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2px 0 rgb(0 0 0 / 0.35), 0 3px 8px rgb(0 0 0 / 0.5);
+}
 .mbf-ui .mbf-cal-grid {
   display: grid;
-  grid-template-columns: 44px repeat(8, minmax(0, 1fr));
-  gap: var(--mb-space-4);
+  grid-template-columns: 36px repeat(8, minmax(0, 1fr));
+  gap: 5px 4px;
 }
-.mbf-ui .mbf-cal-corner { align-self: end; padding-bottom: var(--mb-space-4); font-size: 10px; }
+/* The scale above the keys: engraved, with a tick per eighth of a day */
+.mbf-ui .mbf-cal-corner { align-self: end; padding-bottom: 9px; font-size: 10px; color: var(--mb-text-2); }
 .mbf-ui .mbf-cal-col {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   min-height: 34px;
-  padding: 0 0 var(--mb-space-4) 2px;
-  border-bottom: 2px solid var(--mb-line);
+  padding: 0 0 9px 3px;
+  background: repeating-linear-gradient(90deg, rgb(243 230 200 / 0.42) 0 1px, transparent 1px calc((100% - 1px) / 8)) 0 100% / 100% 4px no-repeat, linear-gradient(90deg, #F3E6C8, #F3E6C8) 0 100% / 1px 8px no-repeat;
   font: 700 13px var(--mb-font-head);
-  color: var(--mb-muted);
+  color: var(--mb-paint);
+  text-shadow: 0 1px 1px #000;
 }
 .mbf-ui .mbf-cal-col-name { font: 700 10px/1.1 var(--mb-font-head); letter-spacing: 0; }
-.mbf-ui .mbf-cal-col.is-debyte { border-bottom-color: var(--mb-amber); color: var(--mb-amber); }
-.mbf-ui .mbf-cal-col.is-mendurance { border-bottom-color: var(--mb-teal-light); color: var(--mb-teal-light); }
+.mbf-ui .mbf-cal-col.is-debyte { color: #FFC46B; }
+.mbf-ui .mbf-cal-col.is-mendurance { color: #7FDCD0; }
+/* The week: a counting drum behind its window */
 .mbf-ui .mbf-cal-week {
+  align-self: center;
   display: flex;
   align-items: center;
   justify-content: center;
-  font: 700 14px var(--mb-font-head);
-  color: var(--mb-faint);
+  height: 26px;
+  border: 1px solid #040404;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #060606, #2b2926 38%, #35322d 50%, #2b2926 62%, #060606);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.18), inset 0 0 4px #000;
+  font: 700 15px var(--mb-font-mono);
+  color: #CFC3A8;
 }
 .mbf-ui .mbf-cal-week.is-beyond { color: var(--mb-amber); }
+.mbf-ui .mbf-cal-week.is-now { color: var(--mb-lamp); text-shadow: 0 0 8px color-mix(in srgb, var(--mb-lamp) 60%, transparent); }
+/* A day: a bakelite key in its socket */
 .mbf-ui .mbf-cal-day:not(#mb):not(#mb) {
+  --key: linear-gradient(180deg, #4d4a43, #35332e 55%, #2b2926);
   position: relative;
   height: auto;
-  min-height: 60px;
+  min-height: 53px;
   margin: 0;
-  padding: var(--mb-space-4);
+  padding: 4px 4px 6px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -872,45 +949,67 @@
   gap: 3px;
   overflow: hidden;
   text-align: left;
-  background: var(--mb-card);
-  border: 1px solid var(--mb-line);
-  border-radius: var(--mb-radius);
-  box-shadow: none;
+  background: var(--mb-wear), var(--key);
+  border: 1px solid #060606;
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.24), inset 1px 0 0 rgb(255 255 255 / 0.07), inset -1px 0 0 rgb(0 0 0 / 0.25), inset 0 -3px 0 rgb(0 0 0 / 0.32), 0 2px 0 #050505, 0 4px 5px rgb(0 0 0 / 0.5);
   color: var(--mb-text-2);
   font: 700 14px var(--mb-font-head);
   line-height: 1;
   cursor: pointer;
+  transition: transform .08s ease-out, box-shadow .08s ease-out, filter .15s;
 }
-.mbf-ui .mbf-cal-day:not(#mb):not(#mb):hover { border-color: var(--mb-line-3); color: var(--mb-white); }
-.mbf-ui .mbf-cal-day.is-debyte:not(#mb):not(#mb) { background: color-mix(in srgb, var(--mb-amber) 9%, var(--mb-card)); }
-/* The grid is down: the field is hatched */
-.mbf-ui .mbf-cal-day.is-mendurance:not(#mb):not(#mb) {
-  background: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--mb-teal) 34%, transparent) 6px 8px), var(--mb-card);
+.mbf-ui .mbf-cal-day:not(#mb):not(#mb):hover { filter: brightness(1.18); }
+.mbf-ui .mbf-cal-day:not(#mb):not(#mb):active { transform: translateY(2px); box-shadow: inset 0 3px 6px #000, 0 1px 0 rgb(255 255 255 / 0.12); }
+/* Its number on a small wheel, and a lamp that says whether something is on */
+.mbf-ui .mbf-cal-num {
+  min-width: 18px;
+  height: 17px;
+  box-sizing: border-box;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #050505, #25231f 45%, #25231f 58%, #050505);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.2), inset 0 0 0 1px #000;
+  font: 700 12px/17px var(--mb-font-head);
+  text-align: center;
+  color: #EADDBF;
 }
-/* Over: struck out by hand */
+.mbf-ui .mbf-cal-day-top { display: flex; justify-content: space-between; align-items: center; padding-right: 3px; }
+.mbf-ui .mbf-cal-day.has-events .mbf-cal-lamp { background: var(--mb-lamp-on); box-shadow: var(--mb-lamp-glow); }
+.mbf-ui .mbf-cal-day.is-debyte:not(#mb):not(#mb) { --key: linear-gradient(180deg, #7a5f2c, #574219 55%, #463412); }
+/* Mendurance Day: the grid is down – oxidised copper with louvres */
+.mbf-ui .mbf-cal-day.is-mendurance:not(#mb):not(#mb) { --key: repeating-linear-gradient(180deg, transparent 0 5px, rgb(0 0 0 / 0.5) 5px 7px, rgb(170 230 220 / 0.2) 7px 8px), linear-gradient(180deg, #2f5d58, #214642 55%, #1a3835); }
+/* Over: pressed in for good, its lamp dark */
 .mbf-ui .mbf-cal-day.is-past:not(#mb):not(#mb) {
-  background: linear-gradient(to bottom right, transparent calc(50% - 1px), var(--mb-line-3) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), var(--mb-rail);
-  color: var(--mb-faint);
+  background: linear-gradient(rgb(10 10 9 / 0.62), rgb(10 10 9 / 0.62)), var(--mb-wear), var(--key);
+  box-shadow: inset 0 4px 8px #000, inset 0 0 0 1px rgb(0 0 0 / 0.5), 0 1px 0 rgb(255 255 255 / 0.13);
+  transform: translateY(2px);
 }
-.mbf-ui .mbf-cal-day.is-past .mbf-cal-ev { opacity: 0.55; }
-.mbf-ui .mbf-cal-day.is-whiteout:not(#mb):not(#mb) { background: var(--mb-white); border-color: var(--mb-white); color: var(--mb-ink); }
-.mbf-ui .mbf-cal-white { font: 700 10px/1.2 var(--mb-font-head); color: var(--mb-ink); }
-/* Today is the sheet on the right, in small */
+.mbf-ui .mbf-cal-day.is-past .mbf-cal-num { background: #0a0a09; box-shadow: none; color: #9A9080; }
+.mbf-ui .mbf-cal-day.is-past .mbf-cal-ev { opacity: 0.82; box-shadow: none; }
+.mbf-ui .mbf-cal-day.is-past .mbf-cal-lamp:not(#mb) { background: var(--mb-lamp-off); box-shadow: var(--mb-lamp-ring); opacity: 0.6; }
+/* The Whiteout: frosted glass, cold light */
+.mbf-ui .mbf-cal-day.is-whiteout:not(#mb):not(#mb) { --key: radial-gradient(110% 100% at 50% 40%, #9fb0ac, #64736f 75%, #4a5653); color: #0f1413; }
+.mbf-ui .mbf-cal-white { font: 700 10px/1.2 var(--mb-font-head); color: #0b100f; }
+.mbf-ui .mbf-cal-mark { font-size: 12px; color: #0b100f; }
+/* Today: the one key that is lit */
 .mbf-ui .mbf-cal-day.is-today:not(#mb):not(#mb) {
-  background: linear-gradient(var(--mb-accent-dark) 0 5px, var(--mb-paper) 5px);
-  border-color: var(--mb-paper);
-  padding-top: 9px;
-  color: var(--mb-ink);
+  --key: var(--mb-ribs), radial-gradient(100% 95% at 50% 52%, color-mix(in srgb, var(--mb-lamp) 72%, var(--mb-accent)), var(--mb-accent) 48%, var(--mb-accent-dark) 92%);
+  background: var(--key);
+  color: #1b0d04;
 }
-.mbf-ui .mbf-cal-day.is-selected:not(#mb):not(#mb) { outline: 2px solid var(--mb-accent-soft); outline-offset: 1px; }
-.mbf-ui .mbf-cal-mark { font-size: 12px; color: var(--mb-ink); }
+.mbf-ui .mbf-cal-day.is-today:not(#mb):not(#mb)::after { content: ""; position: absolute; inset: 0; border-radius: 3px; pointer-events: none; box-shadow: inset 0 0 14px rgb(255 214 150 / 0.75); animation: mbf-cal-glow 3.6s ease-in-out infinite; }
+@keyframes mbf-cal-glow { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .mbf-ui .mbf-cal-day.is-today:not(#mb):not(#mb)::after { animation: none; } }
+.mbf-ui .mbf-cal-day.is-today.is-whiteout:not(#mb):not(#mb) { --key: var(--mb-ribs), radial-gradient(100% 95% at 50% 52%, #e4eeea, #a9bbb6 50%, #62736f 95%); }
+.mbf-ui .mbf-cal-day.is-selected:not(#mb):not(#mb) { outline: 2px solid var(--mb-paint); outline-offset: 1px; }
 .mbf-ui .mbf-cal-controls { display: flex; flex-direction: column; gap: var(--mb-space-10); }
 .mbf-ui .mbf-cal-row { display: flex; flex-wrap: wrap; gap: var(--mb-space-8); }
 .mbf-ui.mbf-calendar .form-fields { display: flex; align-items: center; gap: var(--mb-space-8); }
 .mbf-ui.mbf-calendar input[name="mbfDate"] { max-width: 160px; }
 .mbf-ui.mbf-calendar input[name="mbfWeeks"] { max-width: 80px; }
 /* The whole year: a row per month, a cell per week */
-.mbf-ui .mbf-year-grid { display: grid; grid-template-columns: 92px repeat(8, minmax(0, 1fr)); gap: var(--mb-space-4); }
+.mbf-ui .mbf-year-grid { display: grid; grid-template-columns: 88px repeat(8, minmax(0, 1fr)); gap: 7px 5px; }
 .mbf-ui .mbf-year-month:not(#mb):not(#mb) {
   height: auto;
   min-height: 0;
@@ -921,7 +1020,8 @@
   box-shadow: none;
   text-align: left;
   font: 700 13px var(--mb-font-head);
-  color: var(--mb-muted);
+  color: var(--mb-paint);
+  text-shadow: 0 1px 1px #000;
   cursor: pointer;
 }
 .mbf-ui .mbf-year-month:not(#mb):not(#mb):hover { color: var(--mb-white); }
@@ -933,106 +1033,79 @@
   align-items: flex-start;
   height: 46px;
   padding: var(--mb-space-4) var(--mb-space-6);
-  border: 1px dashed var(--mb-line);
-  border-radius: var(--mb-radius);
-  font: 700 14px var(--mb-font-head);
+  border: 1px solid #060606;
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.42);
+  box-shadow: inset 0 2px 5px #000, 0 1px 0 rgb(255 255 255 / 0.1);
+  font: 700 13px var(--mb-font-head);
   line-height: 1;
-  color: var(--mb-faint);
-  opacity: 0.45;
+  color: #8E8674;
+  opacity: 0.7;
 }
 .mbf-ui .mbf-year-marks { display: flex; align-items: center; gap: 3px; min-height: 8px; }
-.mbf-ui .mbf-year-mark { width: 7px; height: 7px; border-radius: 50%; background: var(--mb-accent); }
-.mbf-ui .mbf-year-mark.is-secret { background: none; border: 1px solid var(--mb-text-2); }
-.mbf-ui .mbf-cal-day:is(.is-today, .is-whiteout) .mbf-year-mark.is-secret { border-color: var(--mb-ink); }
-.mbf-ui .mbf-cal-day-top { display: flex; justify-content: space-between; align-items: center; }
+.mbf-ui .mbf-year-mark { width: 7px; height: 7px; border-radius: 50%; background: var(--mb-lamp-on); box-shadow: 0 0 0 1px #0a0a0a, 0 0 6px color-mix(in srgb, var(--mb-lamp) 45%, transparent); }
+.mbf-ui .mbf-cal-day.is-past .mbf-year-mark { background: var(--mb-lamp-off); box-shadow: 0 0 0 1px #0a0a0a; }
+.mbf-ui .mbf-year-mark.is-secret { background: #0d0d0c; border: 1px solid #CDBF9F; box-shadow: none; }
+/* Notes: label tape, the letters punched up white */
 .mbf-ui .mbf-cal-ev {
   display: block;
-  padding: 1px var(--mb-space-4);
+  margin: 0 -1px;
+  padding: 1px 3px 2px;
   border-radius: 1px;
-  background: var(--mb-paper-2);
-  color: var(--mb-ink);
-  font: 600 10px/1.25 var(--mb-font-body);
+  background: linear-gradient(180deg, #96401d, #743011 45%, #82381a);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(0 0 0 / 0.7);
+  color: #FFF1DD;
+  font: 700 10px/1.2 var(--mb-font-body);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.55);
   overflow-wrap: break-word;
+  transform: rotate(-0.8deg);
 }
-.mbf-ui .mbf-cal-ev.is-secret { background: transparent; border: 1px dashed var(--mb-line-3); color: var(--mb-text-2); }
+.mbf-ui .mbf-cal-ev + .mbf-cal-ev { transform: rotate(0.7deg); }
+.mbf-ui .mbf-cal-ev.is-secret { background: linear-gradient(180deg, #2b2a28, #171615 45%, #201f1d); outline: 1px dashed #8d8371; outline-offset: -2px; color: #E3D8C0; }
+.mbf-ui .mbf-cal-day.is-today .mbf-cal-ev:not(.is-secret) { background: linear-gradient(180deg, #2b2a28, #171615 45%, #201f1d); color: #FFD9B0; }
 .mbf-ui .mbf-cal-ev i:not(#mb) { font-size: 8px; }
-.mbf-ui .mbf-cal-more { font: 600 10px var(--mb-font-body); color: var(--mb-muted); }
-.mbf-ui .mbf-cal-day.is-today .mbf-cal-ev { box-shadow: 0 0 0 1px var(--mb-perforation); color: var(--mb-ink); }
+.mbf-ui .mbf-cal-more { font: 700 11px var(--mb-font-body); color: var(--mb-paint); }
+.mbf-ui .mbf-cal-day:is(.is-today, .is-whiteout) .mbf-cal-more { color: inherit; }
 
-/* The sheet of the chosen day: bound at the top, more sheets behind it, torn off along the dashes */
+/* The date machine: digits on flaps behind a window, below them the day's printout, then the levers of time */
 .mbf-ui .mbf-cal-sheet {
-  --mbf-bind: var(--mb-accent-dark);
   position: relative;
-  margin: 0 6px 6px 0;
-  padding: 0 var(--mb-space-14) var(--mb-space-14);
-  border-radius: var(--mb-radius-ticket);
-  background: var(--mb-paper);
+  padding: var(--mb-space-12) var(--mb-space-16) var(--mb-space-16);
+  border: 1px solid #070707;
+  border-radius: 3px;
+  background: var(--mb-rivet) 5px 5px / 12px 12px no-repeat, var(--mb-rivet) calc(100% - 5px) 5px / 12px 12px no-repeat, var(--mb-rivet) 5px calc(100% - 5px) / 12px 12px no-repeat, var(--mb-rivet) calc(100% - 5px) calc(100% - 5px) / 12px 12px no-repeat, linear-gradient(rgb(255 240 210 / 0.05), rgb(255 240 210 / 0.05)), url(materials/plate.webp) 310px 140px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), inset 0 -2px 0 rgb(0 0 0 / 0.35), 0 3px 8px rgb(0 0 0 / 0.5);
+}
+.mbf-ui .mbf-cal-maker { display: flex; justify-content: center; align-items: center; gap: var(--mb-space-10); min-height: 20px; margin-bottom: var(--mb-space-10); }
+.mbf-ui .mbf-cal-sheet.is-today .mbf-cal-lamp { background: var(--mb-lamp-on); box-shadow: var(--mb-lamp-glow); }
+.mbf-ui .mbf-cal-window { display: flex; justify-content: center; gap: 18px; padding: 12px 10px 7px; border: 1px solid #000; border-radius: 4px; background: linear-gradient(180deg, #050505, #14130f 60%, #0d0c0a); box-shadow: inset 0 4px 9px #000, 0 1px 0 rgb(255 255 255 / 0.2); }
+.mbf-ui .mbf-cal-dial { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.mbf-ui .mbf-cal-dial small { font: 700 10px/1 var(--mb-font-mono); letter-spacing: 2px; text-transform: uppercase; color: #B9AC91; }
+.mbf-ui .mbf-cal-dial:first-child .mbf-flap { color: var(--mb-lamp); }
+.mbf-ui .mbf-cal-sheet.is-debyte .mbf-cal-dial:first-child .mbf-flap { color: #FFC46B; }
+.mbf-ui .mbf-cal-sheet.is-mendurance .mbf-cal-dial:first-child .mbf-flap { color: #7FDCD0; }
+.mbf-ui .mb-sub.mbf-cal-sheet-when { width: auto; margin: var(--mb-space-10) 0 0; justify-content: center; letter-spacing: 1px; text-align: center; }
+.mbf-ui .mbf-cal-sheet-note { margin: var(--mb-space-10) 0 0; font: 700 13px/1.3 var(--mb-font-body); color: var(--mb-paint); text-shadow: 0 1px 1px #000; }
+.mbf-ui .mbf-cal-sheet.is-debyte .mbf-cal-sheet-note i { color: #FFC46B; }
+.mbf-ui .mbf-cal-sheet.is-mendurance .mbf-cal-sheet-note i { color: #7FDCD0; }
+/* The printout comes out of a slot */
+.mbf-ui .mbf-cal-events {
+  position: relative;
+  margin: var(--mb-space-14) 4px 0;
+  padding: var(--mb-space-12) var(--mb-space-12) 14px;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.55), transparent 9px), var(--mb-paper) url(materials/till.webp);
   color: var(--mb-ink);
-  box-shadow: 3px 3px 0 -1px var(--mb-paper-2), 3px 3px 0 0 var(--mb-ink-line), 6px 6px 0 -1px var(--mb-paper-2), 6px 6px 0 0 var(--mb-ink-line);
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 9px 100%;
 }
-.mbf-ui .mbf-cal-sheet.is-debyte { --mbf-bind: var(--mb-amber-dark); }
-.mbf-ui .mbf-cal-sheet.is-mendurance { --mbf-bind: var(--mb-teal); }
-.mbf-ui .mbf-cal-sheet.is-whiteout { --mbf-bind: var(--mb-line-3); background: var(--mb-white); }
-.mbf-ui .mbf-cal-bind {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 28px;
-  margin: 0 calc(-1 * var(--mb-space-14));
-  padding: 0 var(--mb-space-14);
-  border-radius: var(--mb-radius-ticket) var(--mb-radius-ticket) 0 0;
-  background:
-    radial-gradient(circle at calc(64% - 14px) 50%, var(--mb-bg) 0 4px, transparent 5px),
-    radial-gradient(circle at calc(64% + 14px) 50%, var(--mb-bg) 0 4px, transparent 5px),
-    var(--mbf-bind);
-  color: var(--mb-white);
-  font: 700 11px var(--mb-font-body);
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-}
-.mbf-ui .mbf-cal-sheet-top { display: flex; align-items: center; gap: var(--mb-space-14); padding: var(--mb-space-10) 0; }
-.mbf-ui .mbf-cal-sheet-day { font: 800 84px/0.9 var(--mb-font-title); color: var(--mb-ink); }
-.mbf-ui .mbf-cal-sheet-date { display: flex; flex-direction: column; gap: 3px; min-width: 0; font: 600 13px var(--mb-font-body); color: var(--mb-ink-soft); }
-.mbf-ui .mbf-cal-sheet-date strong { font: 800 20px/1.1 var(--mb-font-head); letter-spacing: 0.5px; text-transform: uppercase; color: var(--mb-ink); }
-.mbf-ui .mbf-cal-sheet-when { font: 700 13px var(--mb-font-mono); color: var(--mb-ink-warn); }
-.mbf-ui .mbf-cal-sheet-note { margin: 0 0 var(--mb-space-10); font: 700 13px/1.3 var(--mb-font-body); color: var(--mb-ink); }
-.mbf-ui .mbf-cal-sheet .mb-hint { padding: var(--mb-space-8) 0; border-top: 1px solid var(--mb-paper-line); color: var(--mb-ink-soft); }
+.mbf-ui .mbf-cal-sheet::after { content: none; }
+.mbf-ui .mbf-cal-events .mb-hint { margin: 0; color: var(--mb-ink-soft); }
 .mbf-ui .mbf-cal-sheet .mb-btn:not(#mb):not(#mb) { width: 100%; margin: 0; }
-.mbf-ui .mbf-cal-sheet .mb-btn.is-ghost:not(#mb):not(#mb) { border-color: var(--mb-ink-line); color: var(--mb-ink); }
-.mbf-ui .mbf-cal-sheet .mb-btn.is-ghost:not(#mb):not(#mb):hover { background: var(--mb-paper-2); }
-.mbf-ui .mbf-cal-sheet .mbf-cal-add:not(#mb):not(#mb) { margin-top: var(--mb-space-4); }
-.mbf-ui .mbf-cal-tear {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mb-space-8);
-  margin: var(--mb-space-14) calc(-1 * var(--mb-space-14)) 0;
-  padding: var(--mb-space-14) var(--mb-space-14) 0;
-  border-top: 2px dashed var(--mb-perforation);
-}
+.mbf-ui .mbf-cal-sheet .mbf-cal-add:not(#mb):not(#mb) { margin-top: var(--mb-space-12); }
+.mbf-ui .mbf-cal-tear { display: flex; flex-direction: column; gap: var(--mb-space-8); margin-top: var(--mb-space-12); padding-top: var(--mb-space-12); border-top: 1px solid rgb(0 0 0 / 0.7); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12); }
 .mbf-ui .mbf-cal-tear .mbf-cal-row { flex-wrap: nowrap; }
 .mbf-ui .mbf-cal-sheet .mbf-cal-back:not(#mb):not(#mb) { width: 44px; flex: none; padding: 0; }
-/* Time has moved on: the old sheet comes off */
-.mbf-ui .mbf-cal-sheet[data-torn]::after {
-  content: attr(data-torn);
-  position: absolute;
-  inset: 28px 0 0;
-  padding: var(--mb-space-10) var(--mb-space-14);
-  background: var(--mb-paper);
-  color: var(--mb-ink);
-  font: 800 84px/0.9 var(--mb-font-title);
-  transform-origin: 0 0;
-  pointer-events: none;
-  animation: mbf-cal-tear 0.5s ease-in forwards;
-}
-@keyframes mbf-cal-tear {
-  25% { transform: rotate(3deg); opacity: 1; }
-  100% { transform: translateY(90px) rotate(9deg); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mbf-ui .mbf-cal-sheet[data-torn]::after { display: none; }
-}
-.mbf-ui .mbf-cal-event { display: flex; align-items: flex-start; gap: var(--mb-space-6); padding: var(--mb-space-8) 0; border-top: 1px solid var(--mb-paper-line); }
-.mbf-ui .mbf-cal-event.is-secret { border-top-style: dashed; border-top-color: var(--mb-ink-line); }
+.mbf-ui .mbf-cal-event { display: flex; align-items: flex-start; gap: var(--mb-space-6); padding: var(--mb-space-8) 0; border-top: 1px dashed var(--mb-ink-line); }
+.mbf-ui .mbf-cal-event:first-child { padding-top: 0; border-top: none; }
 .mbf-ui .mbf-cal-event-main { flex: 1; min-width: 0; }
 .mbf-ui .mbf-cal-event-main strong { display: block; font: 700 15px/1.25 var(--mb-font-head); color: var(--mb-ink); overflow-wrap: anywhere; }
 .mbf-ui .mbf-cal-event-main small { display: block; margin-top: 2px; font: 600 12px var(--mb-font-body); color: var(--mb-ink-soft); }
@@ -1054,24 +1127,21 @@
   justify-content: center;
   gap: 2px;
   background: var(--mb-card);
-  border: 1px solid var(--mb-line);
-  border-radius: var(--mb-radius);
-  box-shadow: none;
+  border: 1px solid #0f0f0e;
+  border-radius: var(--mb-radius-sm);
+  box-shadow: var(--mb-lip);
   color: var(--mb-text);
   font: 400 13px var(--mb-font-body);
   text-align: left;
 }
 .mbf-ui button.mbf-cal-list-row:not(#mb):not(#mb) { cursor: pointer; }
-.mbf-ui button.mbf-cal-list-row:not(#mb):not(#mb):hover { border-color: var(--mb-line-3); }
-.mbf-ui .mbf-cal-list-row.is-secret:not(#mb):not(#mb) { border-style: dashed; }
+.mbf-ui button.mbf-cal-list-row:not(#mb):not(#mb):hover { background: var(--mb-card-2); }
+.mbf-ui .mbf-cal-list-row.is-secret:not(#mb):not(#mb) { border: 1px dashed var(--mb-line-3); }
 .mbf-ui .mbf-cal-list-row strong { font: 700 14px/1.25 var(--mb-font-head); color: var(--mb-white); overflow-wrap: anywhere; }
 .mbf-ui .mbf-cal-list-row small { font: 400 12px/1.4 var(--mb-font-body); color: var(--mb-muted); }
 .mbf-ui .mbf-cal-list-row small b { margin-right: var(--mb-space-4); font-weight: 700; color: var(--mb-accent-soft); }
 .mbf-ui .mbf-cal-list-row small i:not(#mb) { font-size: 10px; }
 .mbf-ui.mbf-calendar-dialog textarea { min-height: 72px; }
-
-/* Text areas keep the kit's colours next to Carolingian UI (the kit guards buttons and form rows, not these) */
-.mbf-ui.mb-gm textarea:not(#mb):not(#mb) { background: var(--mb-card); color: var(--mb-text); }
 
 /* ---------- Calendar: chat cards (bring their own ground, like a panel) ---------- */
 .mbf-ui.mbf-cal-card {
@@ -1079,10 +1149,10 @@
   flex-direction: column;
   gap: var(--mb-space-6);
   padding: var(--mb-space-8) var(--mb-space-10);
-  background: var(--mb-head);
-  border: 1px solid var(--mb-line);
+  background: url(materials/plate-dark.webp) 20px 250px;
+  border: 1px solid #0a0a0a;
   border-left: 3px solid var(--mb-accent);
-  border-radius: var(--mb-radius);
+  border-radius: var(--mb-radius-sm);
   color: var(--mb-text);
   font: 400 13px/1.45 var(--mb-font-body);
 }
@@ -1095,7 +1165,7 @@
 .mbf-ui.mbf-cal-card.is-debyte .mbf-cal-card-head i { color: var(--mb-amber); }
 .mbf-ui.mbf-cal-card.is-mendurance { border-left-color: var(--mb-teal-light); }
 .mbf-ui.mbf-cal-card.is-mendurance .mbf-cal-card-head i { color: var(--mb-teal-light); }
-.mbf-ui.mbf-cal-card.is-whiteout { border-left-color: var(--mb-white); background: color-mix(in srgb, var(--mb-white) 10%, var(--mb-head)); }
+.mbf-ui.mbf-cal-card.is-whiteout { border-left-color: #9fb0ac; }
 .mbf-ui.mbf-cal-card.is-whiteout .mbf-cal-card-head i { color: var(--mb-white); }
 .mbf-ui.mbf-cal-card.is-announce .mbf-cal-card-head i,
 .mbf-ui.mbf-cal-card.is-roll .mbf-cal-card-head i { color: var(--mb-teal-light); }
@@ -1129,7 +1199,6 @@
 .mbf-ui .mbf-exp-bind strong { font: 800 18px var(--mb-font-title); letter-spacing: 2px; }
 .mbf-ui .mbf-exp-when { margin-left: auto; font-weight: 700; text-align: right; }
 .mbf-ui .mbf-exp-title { display: flex; align-items: center; gap: var(--mb-space-10); padding: var(--mb-space-14) 0 var(--mb-space-10); }
-.mbf-ui .mbf-exp-sheet .mb-help { border-color: var(--mb-ink-line); color: var(--mb-ink-soft); }
 .mbf-ui .mbf-exp-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px minmax(0, 1.4fr) 64px; align-items: center; gap: var(--mb-space-12); }
 .mbf-ui .mbf-exp-cols { padding-bottom: var(--mb-space-6); }
 .mbf-ui .mbf-exp-cols > :last-child { text-align: right; }
@@ -1147,8 +1216,8 @@
 .mbf-ui .mbf-exp-item > :first-child { padding-left: var(--mb-space-14); }
 .mbf-ui .mbf-exp-item { min-height: 34px; font: 600 14px/1.25 var(--mb-font-body); overflow-wrap: anywhere; }
 .mbf-ui .mbf-exp-item.is-debt { color: var(--mb-ink-warn); }
-.mbf-ui.mb-gm .mbf-exp-sheet :is(select, input):not(#mb):not(#mb) { background: var(--mb-white); color: var(--mb-ink); border: 1px solid var(--mb-perforation); }
-.mbf-ui .mbf-exp-sheet option { background: var(--mb-white); color: var(--mb-ink); }
+.mbf-ui.mb-gm .mbf-exp-sheet :is(select, input):not(#mb):not(#mb) { background: var(--mb-well); color: var(--mb-white); border: 1px solid #0b0b0b; box-shadow: var(--mb-well-edge); }
+.mbf-ui .mbf-exp-sheet option { background: var(--mb-well); color: var(--mb-white); }
 .mbf-ui .mbf-exp-money { display: flex; align-items: center; gap: var(--mb-space-10); }
 .mbf-ui .mbf-exp-money label { display: inline-flex; align-items: center; gap: var(--mb-space-4); margin: 0; }
 .mbf-ui .mbf-exp-money input[type="number"] { width: 56px; flex: none; text-align: right; }
@@ -1166,7 +1235,7 @@
   margin: 0 calc(-1 * var(--mb-space-18));
   padding: var(--mb-space-14) var(--mb-space-18);
   border-top: 2px dashed var(--mb-perforation);
-  background: var(--mb-paper-2);
+  background: var(--mb-paper-2) url(materials/slip.webp);
 }
 .mbf-ui .mbf-exp-total { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .mbf-ui .mbf-exp-total strong { font: 800 24px/1.1 var(--mb-font-title); color: var(--mb-ink); }
@@ -1195,10 +1264,10 @@
 /* What a sum is made of, on its own line below it (window, question, chat card) */
 .mbf-ui .mbf-exp-parts { display: block; margin-top: 2px; font-size: 12px; color: var(--mb-muted); }
 /* Players, in the calendar: the bank's slip for each of their characters */
-.mbf-ui .mbf-cal-expenses .mbf-cal-list-row:not(#mb):not(#mb) { padding: var(--mb-space-10) var(--mb-space-12); background: var(--mb-paper); border: none; border-left: 5px solid var(--mb-amber-dark); border-radius: var(--mb-radius-ticket); color: var(--mb-ink); }
+.mbf-ui .mbf-cal-expenses .mbf-cal-list-row:not(#mb):not(#mb) { padding: var(--mb-space-10) var(--mb-space-12); background: var(--mb-paper) url(materials/paper.webp); border: none; border-left: 5px solid var(--mb-amber-dark); border-radius: 2px; color: var(--mb-ink); }
 .mbf-ui .mbf-cal-expenses .mbf-cal-list-row strong { color: var(--mb-ink); }
 .mbf-ui .mbf-cal-expenses .mbf-cal-list-row small { color: var(--mb-ink-soft); }
-.mbf-ui .mbf-cal-expenses .mb-chip.is-warn { margin-top: var(--mb-space-4); border-color: var(--mb-accent-dark); background: transparent; color: var(--mb-accent-dark); }
+.mbf-ui .mbf-cal-expenses .mb-chip.is-warn { margin-top: var(--mb-space-4); border-color: var(--mb-ink-warn); background: transparent; color: var(--mb-ink-warn); }
 
 /* ---------- Buttons in chat lines (Foundry's chat, 211px of text) ---------- */
 .mbf-ui.mbf-next { display: flex; flex-direction: column; gap: var(--mb-space-6); margin-top: var(--mb-space-8); }
@@ -1206,9 +1275,6 @@
 .mbf-ui:is(.mbf-violent-fear, .mbf-design-card, .mbf-shop-open) { margin-top: var(--mb-space-8); }
 .mbf-ui:is(.mbf-next, .mbf-violent-fear, .mbf-design-card, .mbf-shop-open) .mb-btn:not(#mb):not(#mb) { width: 100%; margin: 0; padding: var(--mb-space-6) var(--mb-space-10); line-height: 1.2; letter-spacing: 1px; white-space: normal; }
 .mbf-ui.mbf-next .mb-btn small { display: block; margin-top: 1px; font: 600 12px/1.25 var(--mb-font-body); letter-spacing: 0; text-transform: none; }
-/* A chat line may be light: the outlined button brings its own dark ground */
-.mbf-ui.mbf-next .mb-btn.is-ghost:not(#mb):not(#mb) { background: var(--mb-card); }
-.mbf-ui.mbf-next .mb-btn.is-ghost:not(#mb):not(#mb):hover:not(:disabled) { background: var(--mb-line-2); }
 .mbf-ui:is(.mbf-cyware-pick, .mbf-break) .mb-btn:not(#mb):not(#mb) { flex: 1 1 auto; margin: 0; padding: 0 var(--mb-space-6); letter-spacing: 0.4px; }
 
 /* ---------- Questions (dialogs.mjs): what happens in large type, the consequence below ---------- */
@@ -1220,7 +1286,7 @@
 
 /* Picking an augment or an armor part */
 .mbf-ui .mbf-augment-choices { gap: var(--mb-space-8); max-height: 52vh; }
-.mbf-ui .mbf-augment-choice { gap: var(--mb-space-12); padding: var(--mb-space-8) var(--mb-space-12); border-color: var(--mb-line); border-radius: var(--mb-radius); background: var(--mb-card); font: 400 13px/1.4 var(--mb-font-body); color: var(--mb-text-2); }
+.mbf-ui .mbf-augment-choice { gap: var(--mb-space-12); padding: var(--mb-space-8) var(--mb-space-12); border-radius: var(--mb-radius-sm); background: var(--mb-card); font: 400 13px/1.4 var(--mb-font-body); color: var(--mb-text-2); border: 1px solid #0f0f0e; box-shadow: var(--mb-lip); }
 .mbf-ui .mbf-augment-choice:hover { background: var(--mb-card-2); }
 .mbf-ui .mbf-augment-choice:has(input:checked) { border-color: var(--mb-accent); background: var(--mb-card-2); box-shadow: inset 4px 0 0 var(--mb-accent); }
 .mbf-ui .mbf-augment-choice:has(input:focus-visible) { outline: 2px solid var(--mb-accent-soft); outline-offset: 1px; }

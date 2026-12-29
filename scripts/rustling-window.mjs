@@ -27,7 +27,7 @@ export class RustlingWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     classes: ["mbf-rustling", "mbf-ui"],
     window: { title: "MBF.Rustling.Title", icon: "fa-solid fa-wave-square", resizable: true },
-    position: { width: 900, height: 802 },
+    position: { width: 926, height: 828 },
     // Every action starts with "mbf": Foundry handles "close" and "tab" itself.
     actions: {
       mbfBox: RustlingWindow.#onBox,
@@ -241,7 +241,7 @@ export async function maintenanceDialog(actor) {
   const data = await foundry.applications.api.DialogV2.prompt({
     window: { title: L("MBF.Rustling.MaintenanceTitle"), icon: "fa-solid fa-syringe" },
     classes: ["mbf-ui", "mb-gm", "mbf-rustling"],
-    position: { width: 460 },
+    position: { width: 480 },
     content,
     ok: {
       label: L("MBF.Rustling.MaintenanceOk"),

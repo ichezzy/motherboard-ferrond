@@ -4,7 +4,6 @@
       <h2 class="mb-title">{{today}}</h2>
       <div class="mb-sub">{{sub}}</div>
     </div>
-    <div class="mb-head-side"><span class="mb-brand">MOTHERBOARD</span></div>
   </header>
 
   <div class="mb-body">
@@ -63,6 +62,7 @@
           <span class="mb-caps">{{yearInfo}}</span>
           <span class="mb-help" data-tooltip="{{localize 'MBF.Calendar.HelpYear'}}" aria-label="{{localize 'MBF.Calendar.HelpYear'}}">?</span>
         </div>
+        <div class="mbf-cal-panel">
         <div class="mbf-year-grid">
           {{#each yearView}}
           {{#if first}}
@@ -82,6 +82,7 @@
           {{/each}}
           {{/each}}
         </div>
+        </div>
       </section>
       {{else}}
       <section>
@@ -90,22 +91,24 @@
           <span class="mb-caps">{{monthRange}}</span>
           <span class="mb-help" data-tooltip="{{#if beyondView}}{{localize 'MBF.Calendar.HelpBeyond'}}{{else}}{{localize 'MBF.Calendar.HelpGrid'}}{{/if}}" aria-label="{{localize 'MBF.Calendar.HelpGrid'}}">?</span>
         </div>
+        <div class="mbf-cal-panel">
         <div class="mbf-cal-grid" role="grid" aria-label="{{monthTitle}}">
           <div class="mbf-cal-corner mb-caps">{{localize "MBF.Calendar.Week"}}</div>
           {{#each columns}}
           <div class="mbf-cal-col {{cls}}"><span class="mbf-cal-col-day">{{day}}</span>{{#if named}}<span class="mbf-cal-col-name">{{name}}</span>{{/if}}</div>
           {{/each}}
           {{#each rows}}
-          <div class="mbf-cal-week{{#if beyond}} is-beyond{{/if}}">{{week}}</div>
+          <div class="mbf-cal-week{{#if beyond}} is-beyond{{/if}}{{#if now}} is-now{{/if}}">{{week}}</div>
           {{#each days}}
           <button type="button" class="mbf-cal-day {{cls}}" data-action="mbfSelect" data-week="{{week}}" data-day="{{day}}" aria-label="{{label}}">
-            <span class="mbf-cal-day-top"><span class="mbf-cal-num">{{day}}</span>{{#if whiteout}}<i class="fa-solid fa-sun mbf-cal-mark"></i>{{/if}}</span>
+            <span class="mbf-cal-day-top"><span class="mbf-cal-num">{{day}}</span>{{#if whiteout}}<i class="fa-solid fa-sun mbf-cal-mark"></i>{{else}}<span class="mbf-cal-lamp"></span>{{/if}}</span>
             {{#if whiteout}}<span class="mbf-cal-white">{{localize "MBF.Calendar.Whiteout"}}</span>{{/if}}
             {{#each events}}<span class="mbf-cal-ev{{#if gmOnly}} is-secret{{/if}}">{{#if gmOnly}}<i class="fa-solid fa-eye-slash"></i> {{/if}}{{#if repeat}}<i class="fa-solid fa-repeat"></i> {{/if}}{{title}}</span>{{/each}}
             {{#if more}}<span class="mbf-cal-more">{{more}}</span>{{/if}}
           </button>
           {{/each}}
           {{/each}}
+        </div>
         </div>
       </section>
       {{/if}}
@@ -114,15 +117,13 @@
 
       <aside class="mbf-cal-side">
         <section class="mbf-cal-sheet {{chosen.cls}}">
-          <div class="mbf-cal-bind"><span>{{localize "MBF.Calendar.Lumenwerk"}}</span><span>{{chosen.year}}</span></div>
-          <div class="mbf-cal-sheet-top">
-            <span class="mbf-cal-sheet-day">{{chosen.day}}</span>
-            <div class="mbf-cal-sheet-date">
-              <strong>{{chosen.week}}</strong>
-              <span>{{chosen.month}}</span>
-              <span class="mbf-cal-sheet-when">{{chosen.when}}</span>
-            </div>
+          {{!-- The date machine: flap digits, a strip that says when, and the day's printout --}}
+          <div class="mbf-cal-maker"><span class="mb-brand">{{localize "MBF.Calendar.Lumenwerk"}}</span><span class="mbf-cal-lamp"></span></div>
+          <div class="mbf-cal-window" role="img" aria-label="{{chosen.week}} · {{localize 'MBF.UI.Day'}} {{chosen.day}}">
+            <div class="mbf-cal-dial"><span class="mbf-flaps is-large">{{#each chosen.dayFlaps}}<span class="mbf-flap">{{this}}</span>{{/each}}</span><small>{{localize "MBF.UI.Day"}}</small></div>
+            <div class="mbf-cal-dial"><span class="mbf-flaps is-large">{{#each chosen.weekFlaps}}<span class="mbf-flap">{{this}}</span>{{/each}}</span><small>{{localize "MBF.Calendar.Week"}}</small></div>
           </div>
+          <div class="mb-sub mbf-cal-sheet-when">{{chosen.month}} · {{chosen.when}}</div>
           {{#if chosen.note}}<p class="mbf-cal-sheet-note"><i class="fa-solid {{chosen.icon}}"></i> {{chosen.note}}</p>{{/if}}
           <div class="mbf-cal-events">
             {{#each chosen.events}}

@@ -13,7 +13,7 @@ export class LootTableEditor extends HandlebarsApplicationMixin(ApplicationV2) {
     tag: "form",
     classes: ["mbf-loot-table", "mbf-ui", "mb-gm"],
     window: { title: "MBF.Table.Title", icon: "fa-solid fa-table", resizable: true },
-    position: { width: 800, height: "auto" },
+    position: { width: 826, height: "auto" },
     form: { handler: LootTableEditor.#onSubmit, closeOnSubmit: true },
     actions: { reset: LootTableEditor.#onReset }
   };

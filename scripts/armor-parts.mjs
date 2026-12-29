@@ -155,7 +155,7 @@ async function onInstall() {
   const id = await foundry.applications.api.DialogV2.prompt({
     window: { title: L("MBF.ArmorPart.InstallTitle"), icon: "fa-solid fa-shield-halved" },
     classes: ["mbf-ui", "mb-gm"],
-    position: { width: 520 },
+    position: { width: 540 },
     content: `<div class="mb-gm-main"><div class="mbf-augment-choices">${rows.join("")}</div></div>`,
     ok: { label: L("MBF.ArmorPart.Install"), icon: "fa-solid fa-wrench", callback: (event, button) => button.form.elements.part.value },
     rejectClose: false

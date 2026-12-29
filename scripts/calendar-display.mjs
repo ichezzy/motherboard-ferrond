@@ -24,6 +24,16 @@ export function durationText(n) {
   return `${w}, ${d}`;
 }
 
+/** The digits a flap display shows now (read before it is drawn again). */
+export const flapDigits = root => [...(root?.querySelectorAll(".mbf-flap") ?? [])].map(el => el.textContent);
+
+/** After drawing: every flap whose digit changed drops its old one (the stylesheet animates data-old). */
+export function turnFlaps(root, before) {
+  const now = [...root.querySelectorAll(".mbf-flap")];
+  if (before.length !== now.length) return;
+  now.forEach((el, i) => { if (el.textContent !== before[i]) el.dataset.old = before[i]; });
+}
+
 export const monthLabel = d => (d.beyond ? L("MBF.Calendar.Beyond") : F("MBF.Calendar.MonthN", { n: d.month }));
 export const namedLabel = name => L(name === "debyte" ? "MBF.Calendar.Debyte" : "MBF.Calendar.Mendurance");
 
@@ -42,9 +52,9 @@ function context() {
   const toWhiteout = daysUntil("whiteout", d);
   const { note: todayLabel, icon: todayIcon } = dayNote(d.whiteout ? "whiteout" : d.named);
   return {
-    day: d.day,
     debyte: d.named === "debyte",
     date: formatDate(d),
+    flaps: [...formatDate(d)].map(char => ({ char, digit: char !== "/" })),
     month: monthLabel(d),
     beyond: d.beyond,
     collapsed,
@@ -77,7 +87,9 @@ export async function renderCalendarDisplay() {
   el.classList.toggle("is-grid-down", ctx.gridDown);
   el.classList.toggle("is-debyte", ctx.debyte);
   el.classList.toggle("is-whiteout", ctx.whiteout);
+  const before = flapDigits(el);
   el.innerHTML = await foundry.applications.handlebars.renderTemplate(`modules/${MODULE_ID}/templates/calendar-display.hbs`, ctx);
+  turnFlaps(el, before);
 }
 
 async function onClick(event) {

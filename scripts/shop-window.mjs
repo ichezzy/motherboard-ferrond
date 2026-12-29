@@ -50,7 +50,7 @@ export class ShopWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     id: ID,
     classes: ["mbf-shop-window", "mbf-ui"],
     window: { title: "MBF.Shop.Title", icon: "fa-solid fa-store", resizable: true },
-    position: { width: 1140, height: 780 },
+    position: { width: 1166, height: 806 },
     // Every action starts with "mbf": Foundry handles "close" and "tab" itself.
     actions: {
       mbfTab: ShopWindow.#onTab,

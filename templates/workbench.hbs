@@ -15,7 +15,6 @@
         {{#if studyReady}}{{localize "MBF.UI.StudyReady"}}{{else}}{{localize "MBF.UI.StudyNotReady"}}{{/if}}
         {{#if isGM}}<button type="button" data-action="mbfGrant" data-kind="study" data-ready="{{#if studyReady}}false{{else}}true{{/if}}" data-tooltip="{{#if studyReady}}{{localize 'MBF.Crafting.TakeBack'}}{{else}}{{localize 'MBF.Crafting.AllowStudy'}}{{/if}}" aria-label="{{#if studyReady}}{{localize 'MBF.Crafting.TakeBack'}}{{else}}{{localize 'MBF.Crafting.AllowStudy'}}{{/if}}"><i class="fa-solid {{#if studyReady}}fa-ban{{else}}fa-plus{{/if}}"></i></button>{{/if}}
       </span>
-      <span class="mb-brand">MOTHERBOARD</span>
     </div>
   </header>
 

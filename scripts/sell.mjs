@@ -68,7 +68,7 @@ export class SellWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     classes: ["mbf-sell-window", "mbf-ui"],
     window: { title: "MBF.Sell.Title", icon: "fa-solid fa-hand-holding-dollar", resizable: true },
-    position: { width: 1080, height: "auto" },
+    position: { width: 1106, height: "auto" },
     actions: {
       mbfSellQty: SellWindow.#onQty,
       mbfSellAll: SellWindow.#onAll,
@@ -165,7 +165,7 @@ async function handleSell({ actorUuid, items }, { user }) {
     if (!user.isGM) {
       const parts = sale.pieces.map(({ item, qty }) => `<span class="mb-part"><img src="${esc(item.img)}" alt="">${qty} ${esc(item.name)}</span>`).join("");
       const approved = await ask({
-        title: L("MBF.Sell.RequestTitle"), icon: "fa-hand-holding-dollar", width: 480,
+        title: L("MBF.Sell.RequestTitle"), icon: "fa-hand-holding-dollar", width: 500,
         question: F("MBF.Sell.Request", { user: esc(user.name), actor: `<strong>${esc(actor.name)}</strong>` }),
         body: `<div class="mbf-pouch">${parts}</div>
           <div><div class="mb-caps">${esc(L("MBF.Sell.For"))}</div><div class="mb-bar-total">${esc(formatCost(sale.earned))}</div></div>`,

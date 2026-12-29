@@ -31,7 +31,7 @@ export class RustlingOverview extends HandlebarsApplicationMixin(ApplicationV2) 
     id: APP_ID,
     classes: ["mbf-rustling-overview", "mbf-rustling", "mbf-ui", "mb-gm"],
     window: { title: "MBF.Rustling.GMTitle", icon: "fa-solid fa-wave-square", resizable: true },
-    position: { width: 1100, height: 700 },
+    position: { width: 1126, height: 726 },
     actions: {
       mbfOpen: RustlingOverview.#onOpen,
       mbfMaintain: RustlingOverview.#onMaintain,

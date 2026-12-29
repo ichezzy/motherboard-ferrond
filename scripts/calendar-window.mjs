@@ -16,7 +16,7 @@ import {
   DAYS_PER_WEEK, FULL_WEEKS, MAX_WEEKS, NAMED_DAYS, TITLE_MAX, TEXT_MAX, REPEATS, monthsOfYear, weeksOfMonth, monthOfWeek, yearRows,
   isBeyond, formatDate, parseDate, eventsOn, upcomingEvents, daysBetween
 } from "./calendar-rules.mjs";
-import { dayNote, durationText, monthLabel, namedLabel } from "./calendar-display.mjs";
+import { dayNote, durationText, flapDigits, monthLabel, namedLabel, turnFlaps } from "./calendar-display.mjs";
 import { run } from "./rustling-window.mjs";
 import { openAnnouncement } from "./lumenwerk.mjs";
 import { EXPENSES_HOOK, expenseView } from "./expenses.mjs";
@@ -33,7 +33,7 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     id: APP_ID,
     classes: ["mbf-calendar", "mbf-ui", "mb-gm"],
     window: { title: "MBF.Calendar.Title", icon: "fa-solid fa-calendar-days", resizable: true },
-    position: { width: 1240, height: 780 },
+    position: { width: 1266, height: 806 },
     actions: {
       mbfYear: CalendarWindow.#onYear,
       mbfControls: CalendarWindow.#onControls,
@@ -61,8 +61,8 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   #month = null;
   /** What the board shows: a "month", the whole "year" or the GM's "controls". */
   #view = "month";
-  /** Today as it was drawn last: when time has moved on since, the old sheet comes off. */
-  #drawn = null;
+  /** The digits the date machine showed last: those that change turn over. */
+  #digits = null;
   /** The chosen day: { week, day } of the running year; null = today. */
   #selected = null;
   /** The year the window was drawn for (a new year resets month and choice). */
@@ -107,6 +107,7 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const rows = weeksOfMonth(month, weeks).map(week => ({
       week,
       beyond: isBeyond(week),
+      now: week === today.week,
       days: columns.map(({ day }) => {
         const offset = (week - today.week) * DAYS_PER_WEEK + (day - today.day);
         const whiteout = today.weeks !== null && week === today.weeks && day === DAYS_PER_WEEK;
@@ -164,9 +165,10 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     const selWhiteout = today.weeks !== null && sel.week === today.weeks && sel.day === DAYS_PER_WEEK;
     const chosen = {
       day: sel.day,
+      dayFlaps: [String(sel.day)],
+      weekFlaps: [...String(sel.week).padStart(2, "0")],
       week: F("MBF.Calendar.WeekN", { n: sel.week }),
       month: monthLabel({ beyond: isBeyond(sel.week), month: monthOfWeek(sel.week) }),
-      year: today.year,
       cls: [selWhiteout ? "is-whiteout" : selName ? `is-${selName}` : "", offset === 0 ? "is-today" : ""].filter(Boolean).join(" "),
       ...dayNote(selWhiteout ? "whiteout" : selName),
       when: offset === 0 ? L("MBF.Calendar.Today")
@@ -226,15 +228,11 @@ export class CalendarWindow extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
-  /** Enter in a field presses its button. */
+  /** The date machine turns to the chosen day. Enter in a field presses its button. */
   _onRender(context, options) {
     super._onRender?.(context, options);
-    const { day, week, year } = getDate();
-    const before = this.#drawn;
-    this.#drawn = { day, week, year };
-    if (before && (year - before.year || week - before.week || day - before.day) > 0) {
-      this.element.querySelector(".mbf-cal-sheet.is-today")?.setAttribute("data-torn", before.day);
-    }
+    if (this.#digits) turnFlaps(this.element, this.#digits);
+    this.#digits = flapDigits(this.element);
     for (const [name, action] of [["mbfDate", "mbfSetDate"], ["mbfWeeks", "mbfYearLength"]]) {
       this.element.querySelector(`input[name='${name}']`)?.addEventListener("keydown", event => {
         if (event.key !== "Enter") return;
@@ -364,7 +362,7 @@ async function eventDialog(ev) {
   const data = await foundry.applications.api.DialogV2.prompt({
     window: { title: L(ev.id ? "MBF.Calendar.EditEvent" : "MBF.Calendar.AddEvent"), icon: "fa-solid fa-calendar-plus" },
     classes: ["mbf-ui", "mb-gm", "mbf-calendar-dialog"],
-    position: { width: 480 },
+    position: { width: 500 },
     content,
     // The end only makes sense for an event that repeats.
     render: (event, dialog) => {

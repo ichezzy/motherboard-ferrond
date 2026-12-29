@@ -29,7 +29,7 @@ export class ScrapRewardDialog extends HandlebarsApplicationMixin(ApplicationV2)
     tag: "form",
     classes: ["mbf-reward", "mbf-ui", "mb-gm"],
     window: { title: "MBF.Reward.Title", icon: "fa-solid fa-gears", resizable: true },
-    position: { width: 560, height: "auto" },
+    position: { width: 586, height: "auto" },
     form: { handler: ScrapRewardDialog.#onSubmit, closeOnSubmit: true }
   };
 

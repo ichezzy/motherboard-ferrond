@@ -1,9 +1,9 @@
 <div class="mbf-cal-inner">
 <div class="mbf-cal-head">
   <button type="button" class="mbf-cal-open" data-mbf-cal="open" data-tooltip="{{localize 'MBF.Calendar.OpenHint'}}" aria-label="{{localize 'MBF.Calendar.OpenHint'}}">
-    <span class="mbf-cal-leaf">{{day}}</span>
+    <span class="mbf-flaps" role="img" aria-label="{{date}}">{{#each flaps}}{{#if digit}}<span class="mbf-flap">{{char}}</span>{{else}}<span class="mbf-flap-sep">{{char}}</span>{{/if}}{{/each}}</span>
     <span class="mbf-cal-open-text">
-      <span class="mbf-cal-date">{{date}}</span>
+      <span class="mbf-cal-lamp"></span>
       <span class="mbf-cal-month{{#if beyond}} is-beyond{{/if}}">{{month}}</span>
     </span>
   </button>
@@ -13,7 +13,9 @@
 </div>
 {{#if todayLabel}}<div class="mbf-cal-today{{#if gridDown}} is-grid-down{{/if}}{{#if whiteout}} is-whiteout{{/if}}"><i class="fa-solid {{todayIcon}}"></i> {{todayLabel}}</div>{{/if}}
 {{#unless collapsed}}
+<div class="mbf-cal-readout">
 <div class="mbf-cal-line"><span>{{nextName}}</span><span class="mbf-cal-in">{{nextIn}}</span></div>
 <div class="mbf-cal-line is-whiteout"><span>{{localize "MBF.Calendar.Whiteout"}}</span><span class="mbf-cal-in">{{whiteoutIn}}</span></div>
+</div>
 {{/unless}}
 </div>
