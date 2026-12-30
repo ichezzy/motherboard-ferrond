@@ -2,7 +2,8 @@
 
 A Foundry VTT module for the Daggerheart campaign *White Signal*, set in Ferrond.
 It holds the setting's house rules: money, scrap loot, the scrap trade, the Ikonis, crafting and the
-Rustling Transformation.
+Rustling Transformation. Every window is a device somebody in Ferrond put together from scrap: sheet
+metal and rust, keys, lamps and a cable. Quest Log and Data Carrier Journal share the look.
 
 - Foundry VTT 14, Daggerheart system 2.12.9
 - Replaces [dh-ikonis](https://git.geeks.gay/cosmo/dh-ikonis): Ferrond brings its own Ikonis. Switch dh-ikonis off.
@@ -298,8 +299,9 @@ falls on 8/67/489, the third week of the Overdraft.
   next Debyte or Mendurance Day and the countdown to the Whiteout, with a small calendar sheet. On a
   Mendurance Day it shows that the grid is down. The arrow folds it; a click on the date opens the calendar.
 - **The calendar** (everyone): the months of the running year on the left – weeks past 64 are the
-  *Overdraft*, all of them in one block – and a month as 8 weeks × 8 days. Today is a sheet of paper,
-  days that are over are struck out, on Mendurance Days the field is hatched, the Whiteout is white.
+  *Overdraft*, all of them in one block – and a month as 8 weeks × 8 days. Every day is a key: today's
+  is lit, days that are over stay pressed in, Mendurance Days are oxidised copper, the Whiteout is
+  frosted glass.
   On the right hangs the **tear-off sheet** of the chosen day with its events: today's, until you click
   another day (*Back to today* returns). Below it, **Next events** lists the next eight. Earlier years
   cannot be looked at.
